@@ -366,9 +366,13 @@ const HINGE_EDGE=100,CUP_R=17.5,CUP_IN=22.5;
 function hingeZs(H,n){if(n<=1)return[H/2];const m=H>=400?HINGE_EDGE:Math.max(40,H*0.2);return Array.from({length:n},(_,k)=>m+k*(H-2*m)/(n-1))}
 function makeHinges(parts){const num=(v,d)=>{const n=parseFloat(v);return isFinite(n)?n:(d||0)};
  const out=[];let i=parts.length;
- for(const d of parts){const pv=d.pv;if(d.cat!=='front'||pv.HT==null||pv.HT===''||pv.HT==='0')continue;
-  const n=Math.round(num(pv.HQ,2));if(!(n>0))continue;const dir=Math.round(num(pv.openDirection,0));if(dir<0||dir>3)continue;
-  const SX=Math.abs(d.size[0])||1,SZ=Math.abs(d.size[2])||1,ht=String(pv.HT).trim();
+ for(const d of parts){const pv=d.pv;if(d.cat!=='front')continue;
+  // flap panels often come without HT / HQ / openDirection: lift-up flaps hinge on the top edge, flap-down on the bottom edge
+  const flap=/^LF_DR|^FL_UP|lift\s*up/i.test(d.code+' '+d.name)?2:/^FL_DR|^FL_DOWN|flap\s*down/i.test(d.code+' '+d.name)?3:null;
+  const hasHT=pv.HT!=null&&pv.HT!==''&&pv.HT!=='0';if(!hasHT&&flap==null)continue;
+  const n=Math.round(num(pv.HQ,2));if(!(n>0))continue;const dir=pv.openDirection!=null&&pv.openDirection!==''?Math.round(num(pv.openDirection,0)):flap;if(dir==null||dir<0||dir>3)continue;
+  if(!hasHT)d.hingeGuess=true;
+  const SX=Math.abs(d.size[0])||1,SZ=Math.abs(d.size[2])||1,ht=hasHT?String(pv.HT).trim():'1';
   // 0 = hinged on the left edge, 1 = right edge, 2 = top edge (lift-up flap), 3 = bottom edge (drop-down flap)
   const vert=dir<2,cover=num([pv.lCover,pv.rCover,pv.uCover,pv.dCover][dir],18);
   const edge=dir===0?0:dir===1?SX:dir===2?SZ:0,sg=dir===0||dir===3?1:-1;
@@ -396,9 +400,9 @@ function makeHinges(parts){const num=(v,d)=>{const n=parseFloat(v);return isFini
    B(m0,m0+10,22,70,-8,8);
    B(m0,m0+2.5,35,51,-24,24);
    for(const s of[-17,17])cyl('u',43,s,3.6,m0+2.5,m0+4.5,8);
-   const h={i:i++,line:d.line+'.H'+(k+1),code:'HINGE',name:(HINGE_TYPES[ht]||'Hinge type '+ht)+' ('+(k+1)+' of '+n+')',finish:'Hinge',count:1,pv:{HT:ht,HQ:String(n)},ins:d.ins,ori:d.ori,unit:d.unit,size:[35,74,56],cat:'hinge',door:d,hz:z,fixedBoxes:boxes,fixedSegs:segs};
+   const h={i:i++,line:d.line+'.H'+(k+1),code:'HINGE',name:(HINGE_TYPES[ht]||'Hinge type '+ht)+' ('+(k+1)+' of '+n+')',finish:'Hinge',count:1,pv:{HT:ht,HQ:String(n)},ins:d.ins,ori:d.ori,unit:d.unit,size:[35,74,56],cat:'hinge',door:d,hz:z,hdir:dir,fixedBoxes:boxes,fixedSegs:segs};
    out.push(h)});
-  d.hinges=zs.length}
+  d.hinges=zs.length;d.hdirD=dir}
  return out}
 function resolveCore(p){
  const pv=p.pv,wall=p.box?p.box[2]>1250:false,pick=(a,b)=>wall?(pv[a]||pv[b]):(pv[b]||pv[a]);
@@ -1045,7 +1049,7 @@ function noSel(){
 }
 function hingeProps(p){const d=p.door,n=d.hinges;
  return `<header class="ph2"><div><p class="k">Hinge</p><h2>${esc(HINGE_TYPES[p.pv.HT]||'Hinge type '+p.pv.HT)}</h2></div><button class="x" aria-label="Close">×</button></header><div class="acts"><button class="pri" data-act="zoom">Zoom</button><button data-act="hide">Hide</button><button data-act="part" data-i="${d.i}">Select door</button></div>
- <div class="pb"><div class="grp"><dl class="kv"><dt>Hinge type (HT)</dt><dd>${esc(p.pv.HT)}</dd><dt>Hinges on this door (HQ)</dt><dd>${n}</dd><dt>This hinge</dt><dd>${p.line.split('.H')[1]} of ${n}, ${mm(p.hz)} mm from the ${+d.pv.openDirection>1?'left':'bottom'} of the door</dd><dt>Door</dt><dd>${esc(d.name)}, ${mm(Math.abs(d.size[2]))} mm high</dd><dt>Hinge side</dt><dd>${['Left','Right','Top (lift-up flap)','Bottom (drop-down flap)'][+d.pv.openDirection]||'—'}</dd></dl></div>
+ <div class="pb"><div class="grp"><dl class="kv"><dt>Hinge type (HT)</dt><dd>${esc(p.pv.HT)}</dd><dt>Hinges on this door (HQ)</dt><dd>${n}</dd><dt>This hinge</dt><dd>${p.line.split('.H')[1]} of ${n}, ${mm(p.hz)} mm from the ${p.hdir>1?'left':'bottom'} of the door</dd><dt>Door</dt><dd>${esc(d.name)}, ${mm(Math.abs(d.size[2]))} mm high</dd><dt>Hinge side</dt><dd>${['Left','Right','Top (lift-up flap)','Bottom (drop-down flap)'][p.hdir]||'—'}</dd>${d.hingeGuess?'<dt>Source</dt><dd>No HT / HQ in the file for this flap, so 2 standard hinges are shown</dd>':''}</dl></div>
  <div class="note">Hinge positions are ${HINGE_EDGE} mm from the top and bottom of the door, with the rest spaced evenly. The cup, arm and plate sizes are typical for Hettich concealed hinges, not read from the file.</div></div>`}
 function partProps(p){if(p.cat==='hinge')return hingeProps(p);
  const pv=p.pv,t=p.pair||p,u=state.unitMap.get(p.unit),L=p.lam||{},core=state.cores.get(p.core);
@@ -1061,7 +1065,7 @@ function partProps(p){if(p.cat==='hinge')return hingeProps(p);
  const other=['SM_WU','SM_BU','D_CM','BP_W_CM','BP_B_CM','DR_BP_CM','PU_CM','CM','CM1','CM2_Double_thick'].filter(k=>pv[k]&&k!==p.coreField);
  const board=`<div class="grp"><h3>Core material</h3><div class="chip"><span class="sw" style="width:26px;height:26px;border-radius:50%;background:${esc(core?core.color:'#d1d5db')}"></span><span class="t"><b>${esc(p.core)}</b><span class="m">${p.coreField?'From '+esc(p.coreField):'No core field in the file'}${pv.Thicknesss?', '+(+pv.Thicknesss)+' mm finished':''}</span>${expectedThk(p)?`<span class="m">Expected ${esc(expectedThk(p))}</span>`:''}</span></div>${other.length?`<p class="note" style="margin-top:7px">Other core fields: ${other.map(k=>esc(k)+' '+esc(pv[k])).join(', ')}</p>`:''}</div>`;
  const edge=pv.EC?`<div class="grp"><h3>Edge band</h3><dl class="kv"><dt>Code</dt><dd>${esc(pv.EC)}${esc(pv.ET1||'')}</dd>${pv.ST?`<dt>Thickness</dt><dd>${esc(pv.ST)} mm</dd>`:''}<dt>Laminate</dt><dd>${L.EC&&L.EC.length?L.EC.slice(0,3).map(e=>esc(e.name)).join(', '):'Not listed in the database'}</dd></dl></div>`:'';
- const hrow=p.hinges?`<dt>Hinges</dt><dd>${p.hinges} × ${esc(HINGE_TYPES[pv.HT]||'type '+pv.HT)}, ${['left','right','top','bottom'][+pv.openDirection]} edge</dd>`:'';
+ const hrow=p.hinges?`<dt>Hinges</dt><dd>${p.hinges} × ${esc(HINGE_TYPES[pv.HT||'1']||'type '+pv.HT)}, ${['left','right','top','bottom'][p.hdirD]} edge</dd>`:'';
  const place=`<div class="grp"><h3>Placement</h3><dl class="kv">${hrow}<dt>Cabinet</dt><dd>${u&&p.unit!=='—'?`<button class="linkbtn" data-act="cab" data-u="${esc(p.unit)}">${esc(u.kind)} ${esc(p.unit)}</button>`:'None'}</dd><dt>Finish</dt><dd>${esc(p.finish)}</dd><dt>Size</dt><dd>${p.size.map(v=>mm(Math.abs(v))).join(' × ')} mm</dd><dt>Position</dt><dd>${p.cat==='top'?(t.placed==='auto'?'Fitted on cabinets below':'Not in the file'):p.ins.map(mm).join(', ')}</dd><dt>Rotation</dt><dd>${p.ori.join(', ')}°</dd><dt>Code</dt><dd>${esc(p.code)}</dd><dt>Line</dt><dd>${esc(p.line)}</dd>${pv.installCode?`<dt>Install code</dt><dd>${esc(pv.installCode)}</dd>`:''}${p.block?`<dt>Edge block</dt><dd>Line ${esc(p.block.line)}</dd>`:''}</dl>${p.cat==='top'?`<p class="note" style="margin:10px 0 6px">Move this top if it isn't in the right place</p><div class="acts" style="padding:0">${[['-1,0','Left'],['1,0','Right'],['0,1','Back'],['0,-1','Front'],['r','Rotate'],['up','Up'],['dn','Down']].map(([n,l])=>`<button data-n="${n}" data-t="${t.i}">${l}</button>`).join('')}</div>`:''}</div>`;
  const keys=Object.keys(pv).sort();
  const raw=`<div class="grp"><details class="raw"><summary>All data in the file (${keys.length} fields)</summary><table>${keys.map(k=>`<tr><td>${esc(k)}</td><td>${esc(pv[k])}</td></tr>`).join('')}</table></details></div>`;
