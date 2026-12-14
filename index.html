@@ -348,7 +348,7 @@ function parseXML(text){
  if(!sets.length)throw new Error('No <Set> parts found. Is this a FabSketch ListBuilder export?');
  const g=(s,t)=>{const e=s.getElementsByTagName(t)[0];return e?e.textContent.trim():''};
  const num=(v,d)=>{const n=parseFloat(v);return isFinite(n)?n:(d||0)};
- return sets.map((s,i)=>{
+ const parts=sets.map((s,i)=>{
   const pv={};for(const kv of g(s,'PVarString').split('|')){const k=kv.indexOf(':=');if(k>0)pv[kv.slice(0,k)]=kv.slice(k+2)}
   const v3=t=>{const a=g(s,t).split(',').map(x=>num(x));while(a.length<3)a.push(0);return a.slice(0,3)};
   const code=g(s,'Pname');
@@ -358,7 +358,29 @@ function parseXML(text){
   if(!p.finish)p.finish=p.cat==='hw'?'Hardware':'Unspecified';
   return p;
  });
+ return parts.concat(makeHinges(parts));
 }
+/* hinges: a door's HT is the hinge type and HQ the number of hinges. Each hinge is drawn as a 35 mm cup in the door, an arm and a mounting plate on the side panel, spaced along the hinge edge. Sizes are typical for Hettich concealed hinges, not read from the file. */
+const HINGE_TYPES={1:'Onsys 4447i hinge, 0 crank',2:'Onsys 4447i hinge, 9.5 crank',3:'Onsys 4447i hinge, 16 crank',4:'Sensys W90 corner hinge',5:'Sensys 8657i hinge',6:'Base 12.5 (crank 0°)',7:'Base 3 (crank 9.5°)'};
+const HINGE_EDGE=100,CUP_R=17.5,CUP_IN=22.5;
+function hingeZs(H,n){if(n<=1)return[H/2];const m=H>=400?HINGE_EDGE:Math.max(40,H*0.2);return Array.from({length:n},(_,k)=>m+k*(H-2*m)/(n-1))}
+function makeHinges(parts){const num=(v,d)=>{const n=parseFloat(v);return isFinite(n)?n:(d||0)};
+ const out=[];let i=parts.length;
+ for(const d of parts){const pv=d.pv;if(d.cat!=='front'||pv.HT==null||pv.HT===''||pv.HT==='0')continue;
+  const n=Math.round(num(pv.HQ,2));if(!(n>0))continue;const dir=Math.round(num(pv.openDirection,0));if(dir!==0&&dir!==1)continue;
+  const SX=Math.abs(d.size[0])||1,SZ=Math.abs(d.size[2])||1,ht=String(pv.HT).trim();
+  const sg=dir===0?1:-1,xe=dir===0?0:SX,cover=num(dir===0?pv.lCover:pv.rCover,18);
+  const X=(a,b)=>{const p=xe+sg*a,q=xe+sg*b;return[Math.min(p,q),Math.max(p,q)]};
+  const zs=hingeZs(SZ,n);
+  zs.forEach((z,k)=>{const boxes=[],L=(x0,x1,y0,y1,z0,z1)=>boxes.push(aabbCorners(x0,x1,y0,y1,z0,z1).map(c=>add(d.ins,rotP(c,d.ori))));
+   const cx=xe+sg*CUP_IN;
+   const r=CUP_R,r2=r*0.72;L(cx-r2,cx+r2,0,2,z-r,z+r);L(cx-r,cx+r,0,2,z-r2,z+r2);
+   const[a0,a1]=X(Math.min(cover,CUP_IN)+2,Math.max(cover+12,CUP_IN+8));L(a0,a1,2,62,z-8,z+8);
+   const[p0,p1]=X(cover,cover+11);L(p0,p1,26,74,z-18,z+18);
+   const h={i:i++,line:d.line+'.H'+(k+1),code:'HINGE',name:(HINGE_TYPES[ht]||'Hinge type '+ht)+' ('+(k+1)+' of '+n+')',finish:'Hinge',count:1,pv:{HT:ht,HQ:String(n)},ins:d.ins,ori:d.ori,unit:d.unit,size:[35,74,36],cat:'hinge',door:d,hz:z,fixedBoxes:boxes};
+   out.push(h)});
+  d.hinges=zs.length}
+ return out}
 function resolveCore(p){
  const pv=p.pv,wall=p.box?p.box[2]>1250:false,pick=(a,b)=>wall?(pv[a]||pv[b]):(pv[b]||pv[a]);
  if(pv.BP_B_CM)return[pv.BP_B_CM,'BP_B_CM'];
@@ -459,7 +481,7 @@ function boxMinus(A,O){const out=[];let[x0,y0,z0,x1,y1,z1]=A;const[ox0,oy0,oz0,o
  if(oy0>y0)out.push([mx0,y0,z0,mx1,oy0,z1]);if(oy1<y1)out.push([mx0,oy1,z0,mx1,y1,z1]);const my0=Math.max(y0,oy0),my1=Math.min(y1,oy1);
  if(oz0>z0)out.push([mx0,my0,z0,mx1,my1,oz0]);if(oz1<z1)out.push([mx0,my0,oz1,mx1,my1,z1]);return out}
 function cutGrooves(parts){
- const byUnit=new Map();for(const p of parts){if(!p.boxes||p.cat==='top'||p.cat==='asm'||p.cat==='hw')continue;if(!byUnit.has(p.unit))byUnit.set(p.unit,[]);byUnit.get(p.unit).push(p)}
+ const byUnit=new Map();for(const p of parts){if(!p.boxes||p.cat==='top'||p.cat==='asm'||p.cat==='hw'||p.cat==='hinge')continue;if(!byUnit.has(p.unit))byUnit.set(p.unit,[]);byUnit.get(p.unit).push(p)}
  for(const ps of byUnit.values()){
   for(const ins of ps.filter(isInsert)){if(!isOrtho(ins))continue;const B=ins.box;
    for(const h of ps){if(h===ins||isInsert(h)||!isOrtho(h)||h.cat==='front')continue;const A=h.box;
@@ -478,8 +500,8 @@ function build(parts){
  for(const p of parts){
   if(p.cat==='top')continue;
   const s=p.size.map(v=>Math.abs(v)||1);
-  p.boxes=[boxCorners(p.ins,p.ori,s[0],s[1],s[2])];p.segs=null;
-  p.box=bbNew();for(const c of p.boxes[0])bbAdd(p.box,c);
+  p.boxes=p.fixedBoxes||[boxCorners(p.ins,p.ori,s[0],s[1],s[2])];p.segs=null;
+  p.box=bbNew();for(const b of p.boxes)for(const c of b)bbAdd(p.box,c);
  }
  cutGrooves(parts);
  const units=new Map();
@@ -517,6 +539,7 @@ function build(parts){
  // finishes + cores
  const fins=new Map(),cores=new Map();
  for(const p of parts){
+  if(p.cat==='hinge'){p.core='Hinge';p.coreField=null;p.issues=[];p.sev=null;p.warn=null;continue}
   if(!fins.has(p.finish)){const c=finishColor(p.finish);fins.set(p.finish,{name:p.finish,color:c,guess:c,user:false,count:0,visible:true})};fins.get(p.finish).count++;
   const[c,f]=resolveCore(p.pair||p);p.core=c;p.coreField=f;p.issues=checkPart(p);p.sev=p.issues.some(x=>x.sev==='error')?'error':p.issues.length?'warn':null;p.warn=p.issues.length?p.issues[0].msg:null;
   if(!cores.has(c))cores.set(c,{name:c,count:0,visible:true,th:new Map(),fields:new Set()});const C=cores.get(c);C.count++;if(f)C.fields.add(f);
@@ -553,12 +576,13 @@ const UNI={};const uni=(p,n)=>{const k=(p===PF?'f':p===PL?'l':'k')+n;if(!(k in U
 const BUF={};function up(name,arr){if(!BUF[name])BUF[name]=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,BUF[name]);gl.bufferData(gl.ARRAY_BUFFER,arr,gl.DYNAMIC_DRAW);return BUF[name]}
 function bindAttr(p,name,buf,size){const l=loc(p,name);if(l<0)return;gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,size,gl.FLOAT,false,0,0)}
 let G={},selG=null;
-const legendOf=p=>prefs.mode==='core'?state.cores.get(p.core):state.fins.get(p.finish);
+const HINGE_LEG={name:'Hinge',color:'#A7B0BA',visible:true,count:0};
+const legendOf=p=>p.cat==='hinge'?HINGE_LEG:prefs.mode==='core'?state.cores.get(p.core):state.fins.get(p.finish);
 function partVisible(p){
  const F=state.flags,f=legendOf(p);
  if(p.cat==='asm'||!f||!f.visible||!drawn(p))return false;
  if(state.hidden.has(p.i))return false;
- if(p.cat==='front'&&!F.front)return false;if(p.cat==='top'&&!F.top)return false;if(p.cat==='hw'&&!F.hw)return false;
+ if(p.cat==='front'&&!F.front)return false;if(p.cat==='top'&&!F.top)return false;if((p.cat==='hw'||p.cat==='hinge')&&!F.hw)return false;
  if(p.placed!=='tray'&&p.box&&p.box[2]>state.cut)return false;
  return true;
 }
@@ -918,7 +942,7 @@ addEventListener('keydown',e=>{
 });
 
 /* ---------- shared bits ---------- */
-const KIND={asm:'Drawer box assembly',carcass:'Panel',front:'Shutter or front',profile:'Profile',hw:'Hardware',top:'Countertop'};
+const KIND={hinge:'Hinge',asm:'Drawer box assembly',carcass:'Panel',front:'Shutter or front',profile:'Profile',hw:'Hardware',top:'Countertop'};
 const plural=(n,a,b)=>n+' '+(n===1?a:(b||a+'s'));
 function lamColor(e){if(!e||!state)return null;for(const f of state.fins.values())if(f.lamE===e)return f.color;return null}
 function swatchHTML(e,color,size){const s=size||44,a=e&&LAM.avg.get(e.img),bg=color||(a&&a!=='x'?a:null)||lamColor(e);
@@ -994,7 +1018,11 @@ function noSel(){
  <div class="grp"><h3>This file</h3><dl class="kv"><dt>Parts</dt><dd>${S.parts.length}</dd><dt>Cabinets</dt><dd>${cabs}</dd><dt>Core grades</dt><dd>${S.cores.size}</dd><dt>Finishes</dt><dd>${S.fins.size}</dd><dt>Errors</dt><dd style="color:${S.errParts.size?'var(--red)':'inherit'}">${S.errParts.size}</dd><dt>Warnings</dt><dd style="color:${S.warnParts.size?'var(--orange)':'inherit'}">${S.warnParts.size}</dd></dl></div>
  <div class="grp"><h3>Shortcuts</h3><dl class="kv"><dt>Zoom to a part</dt><dd>Double-click</dd><dt>Pan</dt><dd>Right-drag or two fingers</dd><dt>Hide, isolate</dt><dd><kbd>H</kbd> <kbd>I</kbd></dd><dt>Unhide all</dt><dd><kbd>U</kbd></dd><dt>Zoom to selection</dt><dd><kbd>F</kbd></dd><dt>Clear selection</dt><dd><kbd>Esc</kbd></dd></dl></div></div>`;
 }
-function partProps(p){
+function hingeProps(p){const d=p.door,n=d.hinges;
+ return `<header class="ph2"><div><p class="k">Hinge</p><h2>${esc(HINGE_TYPES[p.pv.HT]||'Hinge type '+p.pv.HT)}</h2></div><button class="x" aria-label="Close">×</button></header><div class="acts"><button class="pri" data-act="zoom">Zoom</button><button data-act="hide">Hide</button><button data-act="part" data-i="${d.i}">Select door</button></div>
+ <div class="pb"><div class="grp"><dl class="kv"><dt>Hinge type (HT)</dt><dd>${esc(p.pv.HT)}</dd><dt>Hinges on this door (HQ)</dt><dd>${n}</dd><dt>This hinge</dt><dd>${p.line.split('.H')[1]} of ${n}, ${mm(p.hz)} mm from the bottom of the door</dd><dt>Door</dt><dd>${esc(d.name)}, ${mm(Math.abs(d.size[2]))} mm high</dd><dt>Hinge side</dt><dd>${+d.pv.openDirection===0?'Left':'Right'}</dd></dl></div>
+ <div class="note">Hinge positions are ${HINGE_EDGE} mm from the top and bottom of the door, with the rest spaced evenly. The cup, arm and plate sizes are typical for Hettich concealed hinges, not read from the file.</div></div>`}
+function partProps(p){if(p.cat==='hinge')return hingeProps(p);
  const pv=p.pv,t=p.pair||p,u=state.unitMap.get(p.unit),L=p.lam||{},core=state.cores.get(p.core);
  const head=`<header class="ph2"><div><p class="k">${esc(KIND[p.cat]||'Part')}${u&&p.unit!=='—'?` in ${esc(u.kind.toLowerCase())} ${esc(p.unit)}`:''}</p><h2>${esc(p.name)}</h2></div><button class="x" aria-label="Close">×</button></header>`;
  const acts=`<div class="acts"><button class="pri" data-act="zoom">Zoom</button><button data-act="hide">Hide</button><button data-act="iso">Isolate</button>${u&&p.unit!=='—'?`<button data-act="cab" data-u="${esc(p.unit)}">Cabinet</button>`:''}</div>`;
@@ -1008,7 +1036,8 @@ function partProps(p){
  const other=['SM_WU','SM_BU','D_CM','BP_W_CM','BP_B_CM','DR_BP_CM','PU_CM','CM','CM1','CM2_Double_thick'].filter(k=>pv[k]&&k!==p.coreField);
  const board=`<div class="grp"><h3>Core material</h3><div class="chip"><span class="sw" style="width:26px;height:26px;border-radius:50%;background:${esc(core?core.color:'#d1d5db')}"></span><span class="t"><b>${esc(p.core)}</b><span class="m">${p.coreField?'From '+esc(p.coreField):'No core field in the file'}${pv.Thicknesss?', '+(+pv.Thicknesss)+' mm finished':''}</span>${expectedThk(p)?`<span class="m">Expected ${esc(expectedThk(p))}</span>`:''}</span></div>${other.length?`<p class="note" style="margin-top:7px">Other core fields: ${other.map(k=>esc(k)+' '+esc(pv[k])).join(', ')}</p>`:''}</div>`;
  const edge=pv.EC?`<div class="grp"><h3>Edge band</h3><dl class="kv"><dt>Code</dt><dd>${esc(pv.EC)}${esc(pv.ET1||'')}</dd>${pv.ST?`<dt>Thickness</dt><dd>${esc(pv.ST)} mm</dd>`:''}<dt>Laminate</dt><dd>${L.EC&&L.EC.length?L.EC.slice(0,3).map(e=>esc(e.name)).join(', '):'Not listed in the database'}</dd></dl></div>`:'';
- const place=`<div class="grp"><h3>Placement</h3><dl class="kv"><dt>Cabinet</dt><dd>${u&&p.unit!=='—'?`<button class="linkbtn" data-act="cab" data-u="${esc(p.unit)}">${esc(u.kind)} ${esc(p.unit)}</button>`:'None'}</dd><dt>Finish</dt><dd>${esc(p.finish)}</dd><dt>Size</dt><dd>${p.size.map(v=>mm(Math.abs(v))).join(' × ')} mm</dd><dt>Position</dt><dd>${p.cat==='top'?(t.placed==='auto'?'Fitted on cabinets below':'Not in the file'):p.ins.map(mm).join(', ')}</dd><dt>Rotation</dt><dd>${p.ori.join(', ')}°</dd><dt>Code</dt><dd>${esc(p.code)}</dd><dt>Line</dt><dd>${esc(p.line)}</dd>${pv.installCode?`<dt>Install code</dt><dd>${esc(pv.installCode)}</dd>`:''}${p.block?`<dt>Edge block</dt><dd>Line ${esc(p.block.line)}</dd>`:''}</dl>${p.cat==='top'?`<p class="note" style="margin:10px 0 6px">Move this top if it isn't in the right place</p><div class="acts" style="padding:0">${[['-1,0','Left'],['1,0','Right'],['0,1','Back'],['0,-1','Front'],['r','Rotate'],['up','Up'],['dn','Down']].map(([n,l])=>`<button data-n="${n}" data-t="${t.i}">${l}</button>`).join('')}</div>`:''}</div>`;
+ const hrow=p.hinges?`<dt>Hinges</dt><dd>${p.hinges} × ${esc(HINGE_TYPES[pv.HT]||'type '+pv.HT)}, ${+pv.openDirection===0?'left':'right'} side</dd>`:'';
+ const place=`<div class="grp"><h3>Placement</h3><dl class="kv">${hrow}<dt>Cabinet</dt><dd>${u&&p.unit!=='—'?`<button class="linkbtn" data-act="cab" data-u="${esc(p.unit)}">${esc(u.kind)} ${esc(p.unit)}</button>`:'None'}</dd><dt>Finish</dt><dd>${esc(p.finish)}</dd><dt>Size</dt><dd>${p.size.map(v=>mm(Math.abs(v))).join(' × ')} mm</dd><dt>Position</dt><dd>${p.cat==='top'?(t.placed==='auto'?'Fitted on cabinets below':'Not in the file'):p.ins.map(mm).join(', ')}</dd><dt>Rotation</dt><dd>${p.ori.join(', ')}°</dd><dt>Code</dt><dd>${esc(p.code)}</dd><dt>Line</dt><dd>${esc(p.line)}</dd>${pv.installCode?`<dt>Install code</dt><dd>${esc(pv.installCode)}</dd>`:''}${p.block?`<dt>Edge block</dt><dd>Line ${esc(p.block.line)}</dd>`:''}</dl>${p.cat==='top'?`<p class="note" style="margin:10px 0 6px">Move this top if it isn't in the right place</p><div class="acts" style="padding:0">${[['-1,0','Left'],['1,0','Right'],['0,1','Back'],['0,-1','Front'],['r','Rotate'],['up','Up'],['dn','Down']].map(([n,l])=>`<button data-n="${n}" data-t="${t.i}">${l}</button>`).join('')}</div>`:''}</div>`;
  const keys=Object.keys(pv).sort();
  const raw=`<div class="grp"><details class="raw"><summary>All data in the file (${keys.length} fields)</summary><table>${keys.map(k=>`<tr><td>${esc(k)}</td><td>${esc(pv[k])}</td></tr>`).join('')}</table></details></div>`;
  const grv=p.grooves&&p.grooves.length?`<div class="grp"><h3>Grooves</h3><dl class="kv">${p.grooves.map(g=>`<dt>${esc(g.by.name)}</dt><dd>${fmt(g.width)} wide × ${fmt(g.depth)} deep × ${mm(g.len)} long</dd>`).join('')}</dl></div>`:'';
@@ -1046,7 +1075,7 @@ function renderChrome(){
  $('#cErr').textContent=state.issues.error.length;$('#cWarn').textContent=state.issues.warn.length;$('#cNote').textContent=state.issues.note.length;
  $('#cMat').textContent=list.length;$('#cCab').textContent=state.units.filter(u=>u.id!=='—').length;$('#cParts').textContent=state.parts.length;$('#cLam').textContent=(state.lamUsed||[]).length;
  const miss=(state.lamUsed||[]).filter(u=>!u.res.e).length,d=$('#dbDot');d.className='dot'+(miss?' bad':'');d.title=miss?plural(miss,'decor')+' missing from the database':'Every decor found in the database';
- $('#sub').textContent=`${plural(state.parts.length,'part')}, ${plural(state.units.filter(u=>u.id!=='—').length,'cabinet')}`;
+ const nh=state.parts.filter(p=>p.cat==='hinge').length;$('#sub').textContent=`${plural(state.parts.length-nh,'part')}, ${plural(state.units.filter(u=>u.id!=='—').length,'cabinet')}${nh?', '+plural(nh,'hinge'):''}`;
  $('#mCore').classList.toggle('on',core);$('#mFin').classList.toggle('on',!core);
  $('#stErr').textContent=e?plural(e,'panel')+' with errors':'No errors';$('#stErr').style.color=e?'':'var(--green)';
  renderIssues();vpLabel();updateStatus();
@@ -1178,7 +1207,7 @@ const pretty=n=>n.replace(/\.xml$/i,'').replace(/^[0-9a-f]{8}-/,'').replace(/PJ-
 function renderFiles(){$('#filesel').innerHTML=docs.map((d,i)=>`<option value="${i}" ${i===cur?'selected':''}>${esc(d.name)}${d.n?' ('+d.n+' parts)':''}</option>`).join('')}
 function openDoc(i){
  const d=docs[i];if(!d)return;
- try{const parts=parseXML(d.text);cur=i;d.n=parts.length;
+ try{const parts=parseXML(d.text);cur=i;d.n=parts.filter(p=>p.cat!=='hinge').length;
   build(parts);linkLam();$('#msg').style.display='none';
   ['#bFronts','#bTops','#bHw','#bEdges'].forEach(i=>$(i).classList.add('on'));$('#bOutline').classList.toggle('on',state.flags.outline);$('#bShaded').classList.add('on');$('#bWire').classList.remove('on');$('#bXray').classList.remove('on');
   closeDD();rebuild();renderStats();partsShown=150;renderTab();renderInfo();updateChrome();isoStep=0;document.querySelector('[data-view=iso]').classList.remove('on');setView('iso');renderFiles();document.title=d.name+' | FabSketch XML Viewer';
