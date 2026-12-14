@@ -372,12 +372,30 @@ function makeHinges(parts){const num=(v,d)=>{const n=parseFloat(v);return isFini
   const sg=dir===0?1:-1,xe=dir===0?0:SX,cover=num(dir===0?pv.lCover:pv.rCover,18);
   const X=(a,b)=>{const p=xe+sg*a,q=xe+sg*b;return[Math.min(p,q),Math.max(p,q)]};
   const zs=hingeZs(SZ,n);
-  zs.forEach((z,k)=>{const boxes=[],L=(x0,x1,y0,y1,z0,z1)=>boxes.push(aabbCorners(x0,x1,y0,y1,z0,z1).map(c=>add(d.ins,rotP(c,d.ori))));
-   const cx=xe+sg*CUP_IN;
-   const r=CUP_R,r2=r*0.72;L(cx-r2,cx+r2,0,2,z-r,z+r);L(cx-r,cx+r,0,2,z-r2,z+r2);
-   const[a0,a1]=X(Math.min(cover,CUP_IN)+2,Math.max(cover+12,CUP_IN+8));L(a0,a1,2,62,z-8,z+8);
-   const[p0,p1]=X(cover,cover+11);L(p0,p1,26,74,z-18,z+18);
-   const h={i:i++,line:d.line+'.H'+(k+1),code:'HINGE',name:(HINGE_TYPES[ht]||'Hinge type '+ht)+' ('+(k+1)+' of '+n+')',finish:'Hinge',count:1,pv:{HT:ht,HQ:String(n)},ins:d.ins,ori:d.ori,unit:d.unit,size:[35,74,36],cat:'hinge',door:d,hz:z,fixedBoxes:boxes};
+  zs.forEach((z,k)=>{const boxes=[],segs=[],W=pt=>add(d.ins,rotP(pt,d.ori)),P=(u,v,w)=>[xe+sg*u,v,z+w];
+   const hex=(bot,ax)=>{let q=bot;const n=cross(sub(q[1],q[0]),sub(q[2],q[0]));if(dot(n,ax)<0)q=[q[0],q[3],q[2],q[1]];const t=q.map(p=>add(p,ax));const c=[q[0],q[1],q[3],q[2],t[0],t[1],t[3],t[2]].map(W);boxes.push(c);return c};
+   const B=(u0,u1,v0,v1,w0,w1)=>{const[x0,x1]=X(u0,u1);const c=aabbCorners(x0,x1,v0,v1,z+w0,z+w1).map(W);boxes.push(c);for(const e of EDGES)segs.push([c[e[0]],c[e[1]]])};
+   // prism: axis 'u','v' or 'w'; centre (a,b) in the other two axes; from t0 to t1
+   const cyl=(axis,a,b,r,t0,t1,n=12,rot=0)=>{const ring=[];for(let j=0;j<n;j++){const th=rot+j*2*Math.PI/n,ca=a+r*Math.cos(th),cb=b+r*Math.sin(th);ring.push(axis==='u'?P(t0,ca,cb):axis==='v'?P(ca,t0,cb):P(ca,cb,t0))}
+    const top=axis==='u'?sub(P(t1,0,0),P(t0,0,0)):axis==='v'?[0,t1-t0,0]:[0,0,t1-t0];
+    for(let j=1;j+2<n+1;j+=2){const q=[ring[0],ring[j],ring[(j+1)%n],ring[(j+2)%n]];hex(q,top)}
+    for(let j=0;j<n;j++){const p0=ring[j],p1=ring[(j+1)%n];segs.push([W(p0),W(p1)],[W(add(p0,top)),W(add(p1,top))])}};
+   const c=cover,m0=c,arm0=c+10,arm1=c+16;
+   // door side: cup sunk in the door, wing plate with octagon boss and two screws
+   cyl('v',CUP_IN,0,CUP_R,-11.5,0,12);
+   B(CUP_IN-12,CUP_IN+12,0,1.2,-28,28);
+   cyl('v',CUP_IN,0,15,1.2,7,8,Math.PI/8);
+   for(const s of[-22,22])cyl('v',CUP_IN,s,3.6,1.2,3,8);
+   // link from the cup to the knuckle, knuckle pin, arm
+   B(Math.min(CUP_IN,arm0)-4,Math.max(CUP_IN,arm1),4,13,-6.5,6.5);
+   cyl('w',arm0+3,10,5,-7,7,10);
+   B(arm0,arm1,8,66,-7,7);
+   cyl('u',56,0,2.8,arm1,arm1+3,8);
+   // mounting plate on the side panel: bar, cross wing, two screws
+   B(m0,m0+10,22,70,-8,8);
+   B(m0,m0+2.5,35,51,-24,24);
+   for(const s of[-17,17])cyl('u',43,s,3.6,m0+2.5,m0+4.5,8);
+   const h={i:i++,line:d.line+'.H'+(k+1),code:'HINGE',name:(HINGE_TYPES[ht]||'Hinge type '+ht)+' ('+(k+1)+' of '+n+')',finish:'Hinge',count:1,pv:{HT:ht,HQ:String(n)},ins:d.ins,ori:d.ori,unit:d.unit,size:[35,74,56],cat:'hinge',door:d,hz:z,fixedBoxes:boxes,fixedSegs:segs};
    out.push(h)});
   d.hinges=zs.length}
  return out}
@@ -500,7 +518,7 @@ function build(parts){
  for(const p of parts){
   if(p.cat==='top')continue;
   const s=p.size.map(v=>Math.abs(v)||1);
-  p.boxes=p.fixedBoxes||[boxCorners(p.ins,p.ori,s[0],s[1],s[2])];p.segs=null;
+  p.boxes=p.fixedBoxes||[boxCorners(p.ins,p.ori,s[0],s[1],s[2])];p.segs=p.fixedSegs||null;
   p.box=bbNew();for(const b of p.boxes)for(const c of b)bbAdd(p.box,c);
  }
  cutGrooves(parts);
@@ -576,7 +594,7 @@ const UNI={};const uni=(p,n)=>{const k=(p===PF?'f':p===PL?'l':'k')+n;if(!(k in U
 const BUF={};function up(name,arr){if(!BUF[name])BUF[name]=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,BUF[name]);gl.bufferData(gl.ARRAY_BUFFER,arr,gl.DYNAMIC_DRAW);return BUF[name]}
 function bindAttr(p,name,buf,size){const l=loc(p,name);if(l<0)return;gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,size,gl.FLOAT,false,0,0)}
 let G={},selG=null;
-const HINGE_LEG={name:'Hinge',color:'#A7B0BA',visible:true,count:0};
+const HINGE_LEG={name:'Hinge',color:'#B9C0C8',visible:true,count:0};
 const legendOf=p=>p.cat==='hinge'?HINGE_LEG:prefs.mode==='core'?state.cores.get(p.core):state.fins.get(p.finish);
 function partVisible(p){
  const F=state.flags,f=legendOf(p);
@@ -1211,7 +1229,7 @@ function openDoc(i){
   build(parts);linkLam();$('#msg').style.display='none';
   ['#bFronts','#bTops','#bHw','#bEdges'].forEach(i=>$(i).classList.add('on'));$('#bOutline').classList.toggle('on',state.flags.outline);$('#bShaded').classList.add('on');$('#bWire').classList.remove('on');$('#bXray').classList.remove('on');
   closeDD();rebuild();renderStats();partsShown=150;renderTab();renderInfo();updateChrome();isoStep=0;document.querySelector('[data-view=iso]').classList.remove('on');setView('iso');renderFiles();document.title=d.name+' | FabSketch XML Viewer';
-  window.__viewer={state,cam,pick};
+  window.__viewer={state,cam,pick,afterSel,focusSel};
  }catch(err){msg(d.name+': '+err.message)}
 }
 function addFiles(list){
