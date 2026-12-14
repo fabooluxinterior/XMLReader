@@ -354,7 +354,7 @@ function parseXML(text){
   const code=g(s,'Pname');
   const p={i,line:s.getAttribute('LineNo')||String(i+1),code,name:g(s,'ARTICLE_TEXT_INFO1')||code,finish:(g(s,'ARTICLE_TEXT_INFO2')||'').trim(),count:num(g(s,'Count'),1),pv,ins:v3('PInsertion'),ori:v3('POrntation'),unit:pv.___MERGEARTICLE&&pv.___MERGEARTICLE!=='null'?pv.___MERGEARTICLE:'—'};
   p.size=[num(pv.ART_SIZEX!=null?pv.ART_SIZEX:pv.Width),num(pv.ART_SIZEY!=null?pv.ART_SIZEY:pv.Depth),num(pv.ART_SIZEZ!=null?pv.ART_SIZEZ:pv.Height)];
-  p.cat=(code==='TM'||code==='TMZK')?'top':/^DB_\d/i.test(code)?'asm':(/^HE/.test(code)||code==='0'||(!p.finish&&!pv.Thicknesss))?'hw':/^Gola_H/.test(code)?'profile':/DOOR|^FL_|DR_F$|Facia/i.test(code)?'front':'carcass';
+  p.cat=(code==='TM'||code==='TMZK')?'top':/^DB_\d/i.test(code)?'asm':(/^HE/.test(code)||code==='0'||(!p.finish&&!pv.Thicknesss))?'hw':/^Gola_H/.test(code)?'profile':(/DOOR|^FL_|^LF_DR|^SW_DR|DR_F$|Facia/i.test(code)||pv.doorType!=null||(pv.HT!=null&&pv.HQ!=null)||/\bdoor\b/i.test(p.name))?'front':'carcass';
   if(!p.finish)p.finish=p.cat==='hw'?'Hardware':'Unspecified';
   return p;
  });
