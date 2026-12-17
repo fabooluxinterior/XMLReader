@@ -265,6 +265,19 @@ details.raw td:first-child{color:var(--mute);width:42%}
 .callout.big li button:hover,.callout.big li button.cur{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18)}
 .callout.big .nm{font-weight:600;color:#fff}
 .callout.big .ms{opacity:.9}
+.app.full{grid-template-columns:0 minmax(0,1fr) 0!important;grid-template-rows:0 0 0 minmax(0,1fr) 0!important}
+.app.full>.tb,.app.full>.rtabs,.app.full>.ribbon,.app.full>.sb,.app.full>.rt,.app.full>.status,.app.full>.insp{display:none!important}
+.fullx{position:absolute;left:10px;top:10px;z-index:32;display:flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 9px;border:1px solid #3d434b;border-radius:8px;background:rgba(27,29,33,.92);color:#e8eaed;font:inherit;font-size:12.5px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.fullx svg{width:16px;height:16px}.fullx:hover{border-color:#3d8bfd}
+.grip{flex:none;align-self:stretch;width:12px;margin:-2px 2px -2px -2px;cursor:grab;border-radius:4px;background-image:radial-gradient(circle,#7d848e 1.1px,transparent 1.3px);background-size:5px 5px;background-position:center;background-repeat:repeat-y;opacity:.8;touch-action:none}
+.grip:hover{opacity:1;background-color:rgba(255,255,255,.06)}
+.callout .grip{position:absolute;left:0;top:0;width:100%;height:24px;margin:0;background:none}
+.callout.big b{cursor:grab;user-select:none}
+.selbar .sbl{cursor:grab}
+.ddbar .grip{height:36px;align-self:flex-start;margin:0}
+.moved{transition:none!important}
+.callout,.selbar,.ddbar{user-select:none;-webkit-user-select:none}
+.callout.moved>i{display:none}
 </style>
 </head>
 <body>
@@ -275,7 +288,7 @@ details.raw td:first-child{color:var(--mute);width:42%}
   <label class="tbtn" title="Open XML files"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V6.5A1.5 1.5 0 0 1 5.5 5H10l2 2h6.5A1.5 1.5 0 0 1 20 8.5V10"/><path d="M4 19l2.6-7.2A1.5 1.5 0 0 1 8 11h12.2a1 1 0 0 1 .95 1.3L19 19z"/></svg><span>Open</span><input id="file" type="file" accept=".xml,text/xml" multiple hidden></label>
   <span class="dbst" title="Laminate database"><span class="dot" id="dbDot"></span></span>
   <button class="ib" id="tgLeft" title="Show or hide the scene panel" aria-label="Show or hide the scene panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9.5 4.5v15"/></svg></button>
-  <button class="ib" id="tgRight" title="Show or hide the errors panel" aria-label="Show or hide the errors panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 12 20 7.5 20 16.5 12 21" fill="currentColor" fill-opacity=".9" stroke="none"/><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg></button>
+  <button class="ib" id="tgRight" title="Show or hide the errors panel" aria-label="Show or hide the errors panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 12 20 7.5 20 16.5 12 21" fill="currentColor" fill-opacity=".9" stroke="none"/><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg></button><button class="ib" id="tgFull" title="Full view: hide all panels (Tab)" aria-label="Full view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
  </header>
  <nav class="rtabs" role="tablist" aria-label="Tools">
   <button role="tab" class="on" data-rt="view">View</button><button role="tab" data-rt="select">Select</button><button role="tab" data-rt="display">Display</button><button role="tab" data-rt="check">Check <span class="bd e" id="bErr">0</span><span class="bd w" id="bWarn">0</span></button><button role="tab" data-rt="measure">Measure</button><button role="tab" data-rt="mat">Materials</button>
@@ -298,7 +311,7 @@ details.raw td:first-child{color:var(--mute);width:42%}
  <main class="stage" id="stage">
   <div class="msg" id="msg">Loading the model…</div>
   <div class="drop" id="drop">Drop XML files to open them</div>
-  <div class="selbar" id="selbar" hidden><span class="sbl"></span><button data-a="open" title="Open shutters / pull out drawers (O)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3.5h9v17H4z"/><path d="M13 3.5 19.5 6v15.5L13 20.5"/><path d="M16.5 12v2"/></svg><span>Open</span></button><button data-a="zoom" title="Zoom to selection (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M8 10.5h5M10.5 8v5"/></svg><span>Zoom</span></button><button data-a="hide" title="Hide (H)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.1A9.8 9.8 0 0 1 12 6c5.2 0 9 6 9 6a15.6 15.6 0 0 1-2.9 3.4M6.5 6.6C4.2 8.2 3 12 3 12s3.8 6 9 6a8.7 8.7 0 0 0 4.3-1.1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg><span>Hide</span></button><button data-a="iso" title="Isolate (I)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 9.2 14.5 10.6v2.8L12 14.8 9.5 13.4v-2.8z"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/></svg><span>Isolate</span></button><button data-a="unhide" title="Unhide all (U)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12s3.8-6 9-6 9 6 9 6-3.8 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="3"/></svg><span>Unhide all</span></button><button data-a="dims" title="Show dimensions (D)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7v10M20 7v10M4 12h16"/><path d="M7.5 9.5 4.5 12l3 2.5M16.5 9.5l3 2.5-3 2.5"/></svg><span>Dims</span></button><button data-a="measure" title="Measure point to point (M)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 16.5 16.5 3.5l4 4-13 13z"/><path d="M7.5 12.5l2 2M10.5 9.5l1.5 1.5M13.5 6.5l2 2"/></svg><span>Measure</span></button><button data-a="clear" title="Clear selection (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span></span></button></div>
+  <div class="selbar" id="selbar" hidden><span class="sbl"></span><button data-a="open" title="Open or close shutters and drawers (O or Ctrl+O)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3.5h9v17H4z"/><path d="M13 3.5 19.5 6v15.5L13 20.5"/><path d="M16.5 12v2"/></svg><span>Open</span></button><button data-a="zoom" title="Zoom to selection (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M8 10.5h5M10.5 8v5"/></svg><span>Zoom</span></button><button data-a="hide" title="Hide (H)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.1A9.8 9.8 0 0 1 12 6c5.2 0 9 6 9 6a15.6 15.6 0 0 1-2.9 3.4M6.5 6.6C4.2 8.2 3 12 3 12s3.8 6 9 6a8.7 8.7 0 0 0 4.3-1.1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg><span>Hide</span></button><button data-a="iso" title="Isolate (I)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 9.2 14.5 10.6v2.8L12 14.8 9.5 13.4v-2.8z"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/></svg><span>Isolate</span></button><button data-a="unhide" title="Unhide all (U)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12s3.8-6 9-6 9 6 9 6-3.8 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="3"/></svg><span>Unhide all</span></button><button data-a="dims" title="Show dimensions (D)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7v10M20 7v10M4 12h16"/><path d="M7.5 9.5 4.5 12l3 2.5M16.5 9.5l3 2.5-3 2.5"/></svg><span>Dims</span></button><button data-a="measure" title="Measure point to point (M)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 16.5 16.5 3.5l4 4-13 13z"/><path d="M7.5 12.5l2 2M10.5 9.5l1.5 1.5M13.5 6.5l2 2"/></svg><span>Measure</span></button><button data-a="clear" title="Clear selection (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span></span></button></div>
   <div class="ctx" id="ctx" role="menu" hidden></div>
   <div class="vplabel" id="vplabel">[ Iso ] [ Ortho ] [ Core ]</div>
   <div class="ddbar">
@@ -910,6 +923,20 @@ function placeLabels(){
 }
 /* ---------- selection bar and right-click menu ---------- */
 const selBar=$('#selbar'),ctx=$('#ctx');
+/* any floating panel can be dragged by its handle; a drag never counts as a click; double-click the handle to put it back */
+function dragify(el,handle,onMove,onReset){
+ el.addEventListener('pointerdown',e=>{const h=e.target.closest(handle);if(!h||!el.contains(h)||e.button!==0)return;e.preventDefault();getSelection&&getSelection().removeAllRanges();
+  const par=el.offsetParent||el.parentElement,pr=par.getBoundingClientRect(),r=el.getBoundingClientRect(),sx=e.clientX,sy=e.clientY;let moving=false;
+  const mv=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;if(!moving&&Math.hypot(dx,dy)<5)return;moving=true;el.classList.add('moved');
+   const l=Math.max(0,Math.min(pr.width-r.width,r.left-pr.left+dx)),t=Math.max(0,Math.min(pr.height-r.height,r.top-pr.top+dy));
+   el.style.transform='none';el.style.right='auto';el.style.bottom='auto';el.style.left=l+'px';el.style.top=t+'px';onMove&&onMove(l,t)};
+  const end=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);
+   if(moving){const stop=c=>{c.stopPropagation();c.preventDefault()};el.addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>el.removeEventListener('click',stop,{capture:true}),50)}};
+  addEventListener('pointermove',mv);addEventListener('pointerup',end);addEventListener('pointercancel',end);e.stopPropagation()});
+ el.addEventListener('dblclick',e=>{if(!e.target.closest(handle))return;el.classList.remove('moved');el.style.transform='';el.style.left='';el.style.top='';el.style.right='';el.style.bottom='';onReset&&onReset();dirty=true})}
+selBar.insertAdjacentHTML('afterbegin','<span class="grip" title="Drag to move · double-click to dock"></span>');
+dragify(selBar,'.grip,.sbl',()=>{},()=>{});
+{const dd=document.querySelector('.ddbar');if(dd){dd.insertAdjacentHTML('afterbegin','<span class="grip" title="Drag to move · double-click to dock"></span>');dragify(dd,'.grip')}}
 function placeSelBar(){
  if(!state||!state.sel.size||prefs.measure){selBar.hidden=true;return}
  const b=selBox();if(!b){selBar.hidden=true;return}
@@ -917,6 +944,7 @@ function placeSelBar(){
  if(x0>1e8){selBar.hidden=true;return}
  selBar.hidden=false;const n=state.hidden.size;selBar.querySelector('[data-a=unhide]').hidden=!n;selBar.querySelector('[data-a=dims]').classList.toggle('on',prefs.dims);{const fr=selFronts(),ob=selBar.querySelector('[data-a=open]');if(ob){ob.hidden=!fr.length;const op=fr.length&&!fr.some(f=>!(f.openT>.5));ob.querySelector('span').textContent=op?'Close':fr.every(isDrawerFront)?'Pull out':'Open'}}
  selBar.querySelector('.sbl').textContent=selLabel();
+ if(selBar.classList.contains('moved'))return;
  const w=selBar.offsetWidth,h=selBar.offsetHeight;let left=(x0+x1)/2-w/2,top=y0-h-14;
  if(top<40)top=40;left=Math.max(8,Math.min(left,W-w-8));selBar.style.left=left+'px';selBar.style.top=top+'px';
 }
@@ -951,11 +979,14 @@ function errUnitSet(){const S=new Set();if(state)for(const p of state.parts)if(p
 function buildCallouts(){callLayer.innerHTML='';if(!state)return;let u=selCab();if(u)state.popPin=null;else if(state.popPin&&state.sel.size&&[...state.sel].every(i=>state.parts[i].unit===state.popPin))u=state.unitMap.get(state.popPin);else state.popPin=null;if(!u||state.popOff===u.id)return;const xs=cabIssues(u);if(!xs.length)return;
  const ne=xs.filter(e=>e[1].sev==='error').length,nw=xs.length-ne;
  callLayer.innerHTML=`<div class="callout big" data-u="${esc(u.id)}"><button class="cx" aria-label="Close">×</button><b>${esc(u.kind)} ${esc(u.id)}: ${ne?plural(ne,'error'):''}${ne&&nw?', ':''}${nw?plural(nw,'warning'):''}</b><ul>${xs.map(([p,x])=>`<li><button data-i="${p.i}" class="${x.sev}${state.popPin&&state.popCur===p.i?' cur':''}"><span class="nm">${esc(p.name)}</span><span class="ms">${esc(x.msg)}</span></button></li>`).join('')}</ul><i></i></div>`;
- const el=callLayer.firstChild;el.querySelector('.cx').onclick=e=>{e.stopPropagation();state.popOff=u.id;buildCallouts();dirty=true};
+ const el=callLayer.firstChild;el.insertAdjacentHTML('afterbegin','<span class="grip" title="Drag to move · double-click to dock"></span>');
+ if(state.popPos){el.classList.add('moved');el.style.transform='none';el.style.left=state.popPos[0]+'px';el.style.top=state.popPos[1]+'px'}
+ dragify(el,'.grip,b',(l,t)=>{state.popPos=[l,t]},()=>{state.popPos=null});
+ el.querySelector('.cx').onclick=e=>{e.stopPropagation();state.popOff=u.id;buildCallouts();dirty=true};
  el.querySelectorAll('li button').forEach(b=>b.onclick=e=>{e.stopPropagation();const i=+b.dataset.i;state.popPin=u.id;state.popCur=i;state.sel.clear();state.sel.add(i);afterSel()});
  el.addEventListener('pointerdown',e=>e.stopPropagation());el.addEventListener('wheel',e=>e.stopPropagation(),{passive:true});dirty=true}
 function placeCallouts(){if(!state){callLayer.hidden=true;return}callLayer.hidden=false;
- callLayer.querySelectorAll('.callout').forEach(el=>{const u=state.unitMap.get(el.dataset.u);if(!u||!u.box)return;if(!u){el.hidden=true;return}const b=u.box,q=project([(b[0]+b[3])/2,(b[1]+b[4])/2,b[5]]);
+ callLayer.querySelectorAll('.callout').forEach(el=>{if(el.classList.contains('moved')){el.hidden=false;return}const u=state.unitMap.get(el.dataset.u);if(!u||!u.box)return;if(!u){el.hidden=true;return}const b=u.box,q=project([(b[0]+b[3])/2,(b[1]+b[4])/2,b[5]]);
   if(!q||q[0]<-50||q[0]>W+50||q[1]<-50||q[1]>H+50){el.hidden=true;return}el.hidden=false;const hw=el.offsetWidth/2,x=Math.max(hw+4,Math.min(W-hw-4,q[0])),y=Math.max(el.offsetHeight+18,q[1]);el.style.left=x+'px';el.style.top=y+'px';el.querySelector('i').style.left=`calc(50% + ${Math.max(-hw+14,Math.min(hw-14,q[0]-x))}px)`})}
 
 /* ---------- open shutters, pull out drawers ---------- */
@@ -996,6 +1027,11 @@ function setOpen(list,on){
   rebuild();refreshDims();if(k<1)requestAnimationFrame(step);else afterSel()})(t0);
  return true}
 function selFronts(){return state?[...state.sel].map(i=>state.parts[i]).filter(p=>p&&(isDoorFront(p)||isDrawerFront(p))):[]}
+/* open / close every shutter and drawer of the selected cabinets, or of all visible cabinets when nothing is selected */
+function toggleOpenCabs(){let fr;
+ if(state.sel.size){const us=new Set([...state.sel].map(i=>state.parts[i].unit));fr=state.parts.filter(p=>(isDoorFront(p)||isDrawerFront(p))&&partVisible(p)&&(state.sel.has(p.i)||p.unit!=='—'&&us.has(p.unit)))}
+ else fr=state.parts.filter(p=>(isDoorFront(p)||isDrawerFront(p))&&partVisible(p));
+ if(fr.length)setOpen(fr,fr.some(f=>!(f.openT>.5)))}
 function toggleOpenSel(){const fr=selFronts();if(!fr.length)return;setOpen(fr,fr.some(f=>!(f.openT>.5)))}
 
 /* ---------- dimensions ---------- */
@@ -1286,10 +1322,11 @@ cv.addEventListener('pointerup',up2);cv.addEventListener('pointercancel',up2);
 cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,Math.exp(e.deltaY*.0012))},{passive:false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='o'&&!e.shiftKey){e.preventDefault();e.stopPropagation();if(state)toggleOpenCabs();return}
  if(!state||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;const k=e.key.toLowerCase();
  if(/^[1-6]$/.test(k)){setView(['iso','front','top','left','right','back'][+k-1]);return}
  if(k==='n'){stepIssue(1);return}if(k==='w'){setWire(!state.flags.wire);return}if(k==='d'){setDims(!prefs.dims);return}if(k==='m'){setMeasure(!prefs.measure);return}if(k==='escape'&&prefs.measure){setMeasure(false);return}if(k==='p'){stepIssue(-1);return}
- if(k==='u'||(k==='h'&&e.altKey))unhideAll();else if(k==='h'){hideSel();e.preventDefault()}else if(k==='i')isolateSel();else if(k==='f')focusSel();else if(k==='o')toggleOpenSel();else if(k==='b')setBox(!prefs.box);else if(k==='escape'&&state.sel.size){state.sel.clear();afterSel()}
+ if(k==='u'||(k==='h'&&e.altKey))unhideAll();else if(k==='h'){hideSel();e.preventDefault()}else if(k==='i')isolateSel();else if(k==='f')focusSel();else if(k==='o')toggleOpenCabs();else if(k==='b')setBox(!prefs.box);else if(e.key==='Tab'){e.preventDefault();setFull(!$('#app').classList.contains('full'))}else if(k==='escape'&&state.sel.size){state.sel.clear();afterSel()}
 });
 
 /* ---------- shared bits ---------- */
@@ -1574,6 +1611,9 @@ $('#bMulti').onclick=e=>{prefs.multi=!prefs.multi;e.currentTarget.classList.togg
 $('#bUnhide').onclick=unhideAll;
 $('#dbBtn').onclick=()=>showTab('lam');
 $('#tgLeft').onclick=()=>$('#app').classList.toggle('noleft');
+function setFull(on){$('#app').classList.toggle('full',on);fullX.hidden=!on;$('#tgFull').classList.toggle('on',on);setTimeout(()=>{dispatchEvent(new Event('resize'));dirty=true},30)}
+const fullX=document.createElement('button');fullX.className='fullx';fullX.hidden=true;fullX.title='Exit full view (Tab)';fullX.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span>Exit full view</span>';fullX.onclick=()=>setFull(false);$('#stage').appendChild(fullX);
+$('#tgFull').onclick=()=>setFull(!$('#app').classList.contains('full'));
 $('#tgRight').onclick=()=>$('#app').classList.toggle('noright');
 const tog=(id,k)=>{$(id).onclick=e=>{if(!state)return;state.flags[k]=!state.flags[k];e.currentTarget.classList.toggle('on',state.flags[k]);e.currentTarget.setAttribute('aria-pressed',state.flags[k]);rebuild()}};
 tog('#bFronts','front');tog('#bTops','top');tog('#bHw','hw');tog('#bEdges','edges');tog('#bXray','xray');
