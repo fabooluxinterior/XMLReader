@@ -366,7 +366,7 @@ function hingeZs(H,n){if(n<=1)return[H/2];const m=H>=400?HINGE_EDGE:Math.max(40,
 /* cam lock fittings from EC1..EC4: each non-zero edge gets cam housings in the panel's inner face
    and a bolt running out through that edge into the neighbouring panel.
    Edge 2 / 4 are the ends of the panel's first axis (X, or Z when X is the thickness), edge 1 / 3 the ends of the other axis. */
-const CAM_IN=24,CAM_R=7.5,CAM_D=12.5;
+const CAM_H=1500,CAM_IN=24,CAM_R=7.5,CAM_D=12.5;
 function camPos(L){if(L<=140)return[L/2];if(L<=700)return[50,L-50];const n=Math.ceil((L-100)/450)+1;return Array.from({length:n},(_,k)=>50+k*(L-100)/(n-1))}
 function makeCams(parts,i0){
  const out=[];let i=i0;const uc=new Map();
@@ -379,6 +379,11 @@ function makeCams(parts,i0){
   // which face is inside the cabinet
   const ub=uc.get(d.unit),W=L=>add(d.ins,rotP(L,d.ori));let inHi=true;
   if(ub&&bbOk(ub)&&d.unit!=='—'){const m=[(ub[0]+ub[3])/2,(ub[1]+ub[4])/2,(ub[2]+ub[5])/2],mid=[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,(lo[2]+hi[2])/2],a=[...mid],b=[...mid];a[T]=lo[T];b[T]=hi[T];inHi=Math.hypot(...sub(W(b),m))<=Math.hypot(...sub(W(a),m))}
+  // flat panels: cams go on the top face above 1500 mm and on the bottom face below it (out of sight).
+  // LOCKD in the file is read as the face FabSketch used: 3 = top face, 4 = bottom face.
+  const wlo=[...lo],whi=[...hi];const mid=[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,(lo[2]+hi[2])/2],pa=[...mid],pb=[...mid];pa[T]=lo[T];pb[T]=hi[T];const za=W(pa)[2],zb=W(pb)[2];
+  if(Math.abs(za-zb)>S[T]*.7){const upHi=zb>za,zc=(za+zb)/2,want=zc>CAM_H?'top':'bottom',lk=String(pv.LOCKD||'').trim(),has=lk==='3'||lk==='4',got=has?(lk==='3'?'top':'bottom'):want;
+   inHi=got==='top'?upHi:!upHi;d.camFace={got,want,z:zc,lockd:has?lk:null,bad:got!==want}}
   const tIn=inHi?hi[T]:lo[T],tSg=inHi?1:-1,th=S[T];
   // edges: [axis across the edge, value at the edge, inward sign]
   const E={1:[Bx,lo[Bx],1],2:[A,hi[A],-1],3:[Bx,hi[Bx],-1],4:[A,lo[A],1]};
@@ -396,7 +401,7 @@ function makeCams(parts,i0){
     // bolt through the panel edge into the next panel, with its threaded sleeve
     const hm=-th/2,bolt=(r,a0b,a1b,n)=>prism(ring(t=>P(a0b,sp+r*Math.cos(t),hm+r*Math.sin(t)),n),sub(P(a1b,0,0),P(a0b,0,0)),n);
     bolt(3.2,CAM_IN,-1,10);bolt(4.5,-1,-12,10);
-    out.push({i:i++,line:d.line+'.C'+(k+1)+'.'+(j+1),code:'CAM',kind:'cam',name:'Cam lock, edge '+(k+1)+' ('+(j+1)+' of '+camPos(L).length+')',finish:'Cam lock',count:1,pv:{EC:String(type),edge:String(k+1)},ins:d.ins,ori:d.ori,unit:d.unit,size:[15,15,15],cat:'hinge',panel:d,cpos:sp,clen:L,fixedBoxes:boxes,fixedSegs:segs})});
+    out.push({i:i++,line:d.line+'.C'+(k+1)+'.'+(j+1),code:'CAM',kind:'cam',name:'Cam lock, edge '+(k+1)+' ('+(j+1)+' of '+camPos(L).length+')',finish:'Cam lock',count:1,pv:{EC:String(type),edge:String(k+1)},ins:d.ins,ori:d.ori,unit:d.unit,size:[15,15,15],cat:'hinge',panel:d,bad:!!(d.camFace&&d.camFace.bad),cpos:sp,clen:L,fixedBoxes:boxes,fixedSegs:segs})});
   });
   d.cams=ec}
  return out}
@@ -475,7 +480,10 @@ function effThk(p){const pv=p.pv,t=parseFloat(pv.Thicknesss);if(isFinite(t))retu
  if(p.cat==='front'){const T=parseFloat(pv.T);if(isFinite(T))return T;const y=Math.abs(parseFloat(pv.ART_SIZEY));if(isFinite(y)&&y<=40)return y}
  return NaN}
 const isBPField=f=>/^BP_|^DR_BP_CM$/.test(f||'');
-function checkPart(p){
+function camIssues(p){const c=p.camFace;if(!c||!c.bad)return[];
+ return[{sev:'warn',rule:'camdir',is:c.got==='top'?'Top':'Bottom',should:c.want==='top'?'Cams on top':'Cams on bottom',msg:`Cam locks are on the ${c.got} face (LOCKD ${c.lockd}) but this panel is at ${mm(c.z)} mm. ${c.want==='top'?'Above':'At or below'} ${CAM_H} mm they should be on the ${c.want} face.`}]}
+function checkPart(p){return checkPart0(p).concat(camIssues(p))}
+function checkPart0(p){
  const pv=p.pv,out=[];if(p.cat==='top'||p.cat==='hw'||p.cat==='asm'||isMirror(p))return out;
  const t=effThk(p),hasT=isFinite(t);
  if(isBPField(p.coreField)){
@@ -636,8 +644,8 @@ const UNI={};const uni=(p,n)=>{const k=(p===PF?'f':p===PL?'l':'k')+n;if(!(k in U
 const BUF={};function up(name,arr){if(!BUF[name])BUF[name]=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,BUF[name]);gl.bufferData(gl.ARRAY_BUFFER,arr,gl.DYNAMIC_DRAW);return BUF[name]}
 function bindAttr(p,name,buf,size){const l=loc(p,name);if(l<0)return;gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,size,gl.FLOAT,false,0,0)}
 let G={},selG=null;
-const HINGE_LEG={name:'Hinge',color:'#B9C0C8',visible:true,count:0},CAM_LEG={name:'Cam lock',color:'#C9CED4',visible:true,count:0};
-const legendOf=p=>p.cat==='hinge'?(p.kind==='cam'?CAM_LEG:HINGE_LEG):prefs.mode==='core'?state.cores.get(p.core):state.fins.get(p.finish);
+const HINGE_LEG={name:'Hinge',color:'#B9C0C8',visible:true,count:0},CAM_LEG={name:'Cam lock',color:'#C9CED4',visible:true,count:0},CAM_BAD={name:'Cam lock (wrong face)',color:'#FF2D46',visible:true,count:0};
+const legendOf=p=>p.cat==='hinge'?(p.kind==='cam'?(p.bad?CAM_BAD:CAM_LEG):HINGE_LEG):prefs.mode==='core'?state.cores.get(p.core):state.fins.get(p.finish);
 function partVisible(p){
  const F=state.flags,f=legendOf(p);
  if(p.cat==='asm'||!f||!f.visible||!drawn(p))return false;
@@ -1094,9 +1102,10 @@ function buildIssues(){
  S.errParts=new Set(I.error.map(o=>o.p.i));S.warnParts=new Set(I.warn.map(o=>o.p.i).filter(i=>!S.errParts.has(i)));
 }
 function updateHingeGeo(){
- G.hng=null;if(!state||!state.flags.hingeThru)return;
- const ps=state.parts.filter(p=>p.cat==='hinge'&&p.kind!=='cam'&&partVisible(p));let m=0;for(const p of ps)m+=geomOf(p).seg.length/3;if(!m)return;
- const LP=new Float32Array(m*3),LC=new Float32Array(m*4);let o=0;for(const p of ps){const g=geomOf(p);LP.set(g.seg,o*3);const k=g.seg.length/3;for(let j=0;j<k;j++){const c=(o+j)*4;LC[c]=1;LC[c+1]=.74;LC[c+2]=.18;LC[c+3]=.9}o+=k}
+ G.hng=null;if(!state)return;
+ // amber: hinges seen through doors; red: cam locks on the wrong face, seen through panels
+ const ps=state.parts.filter(p=>p.cat==='hinge'&&partVisible(p)&&(p.kind==='cam'?p.bad&&state.flags.outline:state.flags.hingeThru));let m=0;for(const p of ps)m+=geomOf(p).seg.length/3;if(!m)return;
+ const LP=new Float32Array(m*3),LC=new Float32Array(m*4);let o=0;for(const p of ps){const g=geomOf(p),bad=p.kind==='cam';LP.set(g.seg,o*3);const k=g.seg.length/3;for(let j=0;j<k;j++){const c=(o+j)*4;LC[c]=1;LC[c+1]=bad?.17:.74;LC[c+2]=bad?.27:.18;LC[c+3]=.95}o+=k}
  G.hng={n:m,bufs:[up('hP',LP),up('hC',LC)]};dirty=true}
 function updateErrGeo(){
  G.err=null;if(!state||!state.flags.outline||!state.errParts||!state.errParts.size)return;
@@ -1133,7 +1142,7 @@ function hingeProps(p){const d=p.door,n=d.hinges;
  <div class="note">Hinge positions are ${HINGE_EDGE} mm from the top and bottom of the door, with the rest spaced evenly. The cup, arm and plate sizes are typical for Hettich concealed hinges, not read from the file.</div></div>`}
 function camProps(p){const d=p.panel,n=camPos(p.clen).length;
  return `<header class="ph2"><div><p class="k">Cam lock</p><h2>Edge ${esc(p.pv.edge)}, connection type ${esc(p.pv.EC)}</h2></div><button class="x" aria-label="Close">×</button></header><div class="acts"><button class="pri" data-act="zoom">Zoom</button><button data-act="hide">Hide</button><button data-act="part" data-i="${d.i}">Select panel</button></div>
- <div class="pb"><div class="grp"><dl class="kv"><dt>Panel</dt><dd>${esc(d.name)} (${esc(d.code)})</dd><dt>Edge</dt><dd>EC${esc(p.pv.edge)} = ${esc(p.pv.EC)}</dd><dt>All edges</dt><dd>EC1 ${d.cams[0]}, EC2 ${d.cams[1]}, EC3 ${d.cams[2]}, EC4 ${d.cams[3]}</dd><dt>This cam</dt><dd>${p.line.split('.').pop()} of ${n}, ${mm(p.cpos)} mm along a ${mm(p.clen)} mm edge</dd></dl></div>
+ <div class="pb"><div class="grp"><dl class="kv"><dt>Panel</dt><dd>${esc(d.name)} (${esc(d.code)})</dd><dt>Edge</dt><dd>EC${esc(p.pv.edge)} = ${esc(p.pv.EC)}</dd><dt>All edges</dt><dd>EC1 ${d.cams[0]}, EC2 ${d.cams[1]}, EC3 ${d.cams[2]}, EC4 ${d.cams[3]}</dd>${d.camFace?`<dt>Face</dt><dd>${d.camFace.got==='top'?'Top':'Bottom'} face${d.camFace.lockd?' (LOCKD '+d.camFace.lockd+')':' (by height rule)'}, panel at ${mm(d.camFace.z)} mm${d.camFace.bad?` <b style="color:var(--orange)">should be ${d.camFace.want}</b>`:''}</dd>`:''}<dt>This cam</dt><dd>${p.line.split('.').pop()} of ${n}, ${mm(p.cpos)} mm along a ${mm(p.clen)} mm edge</dd></dl></div>
  <div class="note">Cams are ${CAM_IN} mm in from the edge, Ø15 × ${CAM_D} mm deep in the inside face, 50 mm from each end of the edge, with more added on edges over 700 mm. These are standard minifix sizes, not read from the file.</div></div>`}
 function partProps(p){if(p.cat==='hinge')return p.kind==='cam'?camProps(p):hingeProps(p);
  const pv=p.pv,t=p.pair||p,u=state.unitMap.get(p.unit),L=p.lam||{},core=state.cores.get(p.core);
@@ -1222,7 +1231,7 @@ function renderIssues(){
  const rows=issRows();
  if(!rows.length){T.innerHTML=`<div class="ok"><b>${issFilter==='warn'?'No warnings':issFilter==='error'?'No errors':'No problems'}</b>${issFilter==='error'&&I.warn.length?plural(I.warn.length,'warning')+' to review':'Every panel thickness matches its core.'}</div>`;return}
  T.innerHTML=`<table><colgroup><col style="width:18px"><col><col style="width:40px"><col style="width:90px"><col style="width:40px"><col style="width:78px"></colgroup><thead><tr><th class="s"></th><th>Part</th><th>Cab</th><th>Core</th><th>Is</th><th>Should be</th></tr></thead><tbody>`+
-  rows.slice(0,400).map(([o,sev])=>{const p=o.p,t=effThk(p);return`<tr class="${sev==='warn'?'w':''} ${state.sel.has(p.i)?'sel':''}" data-p="${p.i}" title="${esc(o.x.msg)}"><td class="s"><i style="background:${sev==='error'?'var(--red)':'var(--orange)'}"></i></td><td>${esc(p.name)}</td><td>${p.unit!=='—'?esc(p.unit):'–'}</td><td>${esc(p.core)}</td><td>${isFinite(t)?fmt(t):'–'}</td><td class="p">${esc(shortProb(o))}</td></tr>`}).join('')+`</tbody></table>`;
+  rows.slice(0,400).map(([o,sev])=>{const p=o.p,t=effThk(p);return`<tr class="${sev==='warn'?'w':''} ${state.sel.has(p.i)?'sel':''}" data-p="${p.i}" title="${esc(o.x.msg)}"><td class="s"><i style="background:${sev==='error'?'var(--red)':'var(--orange)'}"></i></td><td>${esc(p.name)}</td><td>${p.unit!=='—'?esc(p.unit):'–'}</td><td>${esc(p.core)}</td><td>${o.x.is?esc(o.x.is):isFinite(t)?fmt(t):'–'}</td><td class="p">${esc(o.x.should||shortProb(o))}</td></tr>`}).join('')+`</tbody></table>`;
  T.querySelectorAll('[data-p]').forEach(r=>r.onclick=()=>setSel([+r.dataset.p],true));
 }
 function syncIssSel(){document.querySelectorAll('#issTbl [data-p]').forEach(r=>r.classList.toggle('sel',state.sel.has(+r.dataset.p)))}
@@ -1304,7 +1313,7 @@ $('#bMeasure').onclick=()=>state&&setMeasure(!prefs.measure);
 $('#bDimClear').onclick=()=>{if(!state)return;state.dims=[];refreshDims();updateStatus()};
 $('#bPrev').onclick=()=>stepIssue(-1);$('#bNext').onclick=()=>stepIssue(1);
 $('#bOnlyErr').onclick=()=>{if(!state||!state.errParts.size)return;for(const p of state.parts){if(state.errParts.has(p.i))state.hidden.delete(p.i);else state.hidden.add(p.i)}afterVis();fitBox(visibleBox()||state.wb)};
-$('#bOutline').onclick=e=>{if(!state)return;state.flags.outline=!state.flags.outline;e.currentTarget.classList.toggle('on',state.flags.outline);updateErrGeo()};
+$('#bOutline').onclick=e=>{if(!state)return;state.flags.outline=!state.flags.outline;e.currentTarget.classList.toggle('on',state.flags.outline);updateErrGeo();updateHingeGeo()};
 $('#bStrict').onclick=e=>{if(!state)return;prefs.strict=!prefs.strict;e.currentTarget.classList.toggle('on',prefs.strict);recheck()};
 $('#bCoreList').onclick=()=>{if(!state)return;setMode('core');showTab('mat')};$('#bFinList').onclick=()=>{if(!state)return;setMode('finish');showTab('mat')};
 $('#bCabList').onclick=()=>showTab('cab');$('#bPartList').onclick=()=>showTab('parts');
