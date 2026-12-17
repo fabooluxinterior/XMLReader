@@ -408,7 +408,7 @@ function resolveCore(p){
  const pv=p.pv,wall=p.box?p.box[2]>1250:false,pick=(a,b)=>wall?(pv[a]||pv[b]):(pv[b]||pv[a]);
  if(pv.BP_B_CM)return[pv.BP_B_CM,'BP_B_CM'];
  if(pv.BP_W_CM)return[pv.BP_W_CM,'BP_W_CM'];
- if(pv.CM2_Double_thick)return[pv.CM2_Double_thick,'CM2_Double_thick'];
+ if(pv.CM2_Double_thick&&!(parseFloat(pv.Thicknesss)<25&&pv.CM1))return[pv.CM2_Double_thick,'CM2_Double_thick'];
  if(/^DR_BP/i.test(p.code)&&pv.DR_BP_CM)return[pv.DR_BP_CM,'DR_BP_CM'];
  if(pv.CM1)return[pv.CM1,'CM1'];
  if(pv.D_CM)return[pv.D_CM,'D_CM'];
@@ -429,7 +429,8 @@ const isMirror=p=>/^\s*mirror\b/i.test(p.finish||'')||/^\s*mirror\b/i.test(p.nam
 const isArc=p=>/^ARC_/i.test(p.code)||/architrave/i.test(p.name||'');
 const DOUBLE_THK={32:34};
 const isSF=p=>/^SF_|_SF$|_SF_/i.test(p.code)||/shutter finish/i.test(p.name||'');
-const carcassExp=(p,k)=>isSF(p)?SF_THK:CARCASS_THK[k];
+const isTTP=p=>/TTP$/i.test(p.code)||/table\s*top/i.test(p.name||'');
+const carcassExp=(p,k)=>isTTP(p)?18:isSF(p)?SF_THK:CARCASS_THK[k];
 const BP_THK={'BWP6.4':8,'BWR6.4':8,'MULTIWOOD8':9.6,'HDHMR8':9.6,'WPC8':9.6};
 const SF_BP_THK={'BWP6.4':8.4,'BWR6.4':8.4,'MULTIWOOD8':10,'HDHMR8':10,'WPC8':10};
 function effThk(p){const pv=p.pv,t=parseFloat(pv.Thicknesss);if(isFinite(t))return t;
@@ -457,9 +458,9 @@ function checkPart(p){
  }else if(hasT&&p.coreField==='CM2_Double_thick'&&n!=null&&DOUBLE_THK[n]!=null){const e=DOUBLE_THK[n];
   if(Math.abs(t-e)>0.05){const near=t>e&&t-e<=2.5;out.push({sev:near&&!prefs.strict?'warn':'error',rule:near?'lamvar':'double',msg:`Double-thick panel is ${fmt(t)} mm with ${p.core}. It should be ${fmt(e)} mm.`})}
  }else if(hasT&&CARCASS_THK[ck]!=null&&p.coreField!=='CM2_Double_thick'){
-  const b=carcassExp(p,ck),kind=isSF(p)?'Shutter-finish panel':'Carcass panel';
+  const b=carcassExp(p,ck),kind=isTTP(p)?'Table top panel':isSF(p)?'Shutter-finish panel':'Carcass panel';
   if(Math.abs(t-b)>0.05){
-   const bad184=!isSF(p)&&is184(t),lamv=!bad184&&LAM_VARIANTS.some(v=>Math.abs(t-v)<0.05);
+   const bad184=(!isSF(p)||isTTP(p))&&is184(t),lamv=!bad184&&LAM_VARIANTS.some(v=>Math.abs(t-v)<0.05);
    out.push({sev:lamv&&!prefs.strict?'warn':'error',rule:bad184?'sf184':lamv?'lamvar':'carcass',msg:`${fmt(t)} mm thick. ${kind} with ${p.core} should be ${fmt(b)} mm.${bad184?SF_ONLY:''}`});
   }
  }else if(hasT&&n!=null){const hi=n>=30?5:2.5,d=t-n,rng=`${fmt(n-0.5)} to ${fmt(n+hi)} mm`;
@@ -467,7 +468,7 @@ function checkPart(p){
   else if(d>hi+1.5)out.push({sev:'error',rule:'thick',msg:`${fmt(t)} mm thick but the core is ${p.core}. ${p.core} needs ${rng}.`});
   else if(d>hi)out.push({sev:'warn',rule:'near',msg:`${fmt(t)} mm thick with ${p.core}. Expected ${rng}.`})}
  const fam=v=>((v||'').toUpperCase().match(/^[A-Z]+/)||[''])[0];
- if(pv.CM1&&pv.CM2_Double_thick&&fam(pv.CM1)!==fam(pv.CM2_Double_thick))out.push({sev:'warn',rule:'mixed',msg:`Core fields disagree: CM1 is ${pv.CM1}, CM2 is ${pv.CM2_Double_thick}`});
+ if(p.coreField==='CM2_Double_thick'&&pv.CM1&&fam(pv.CM1)!==fam(pv.CM2_Double_thick))out.push({sev:'warn',rule:'mixed',msg:`Core fields disagree: CM1 is ${pv.CM1}, CM2 is ${pv.CM2_Double_thick}`});
  if(pv.CM1&&pv.D_CM&&pv.CM1!==pv.D_CM)out.push({sev:'warn',rule:'mixed',msg:`Core fields disagree: CM1 is ${pv.CM1}, D_CM is ${pv.D_CM}`});
  return out;
 }
@@ -1000,7 +1001,7 @@ function expectedThk(p){
  if(p.coreField==='CM2_Double_thick'){const n=gradeOf(p.core);if(DOUBLE_THK[n]!=null)return fmt(DOUBLE_THK[n])+' mm (double thick)'}
  if(p.coreField==='DR_BP_CM')return BP_THK[k]!=null?fmt(BP_THK[k])+' mm (drawer bottom)':'Not a valid drawer-bottom core';
  if(/^BP_/.test(p.coreField)){const T=isSF(p)?SF_BP_THK:BP_THK;return T[k]!=null?(isSF(p)?fmt(BP_THK[k])+' or '+fmt(T[k])+' mm (shutter-finish back panel)':fmt(T[k])+' mm (back panel formula)'):'Not a valid back-panel core';}
- if(CARCASS_THK[k]!=null&&p.coreField!=='CM2_Double_thick')return fmt(carcassExp(p,k))+' mm ('+(isSF(p)?'shutter-finish panel':'carcass panel')+')';
+ if(CARCASS_THK[k]!=null&&p.coreField!=='CM2_Double_thick')return fmt(carcassExp(p,k))+' mm ('+(isTTP(p)?'table top panel':isSF(p)?'shutter-finish panel':'carcass panel')+')';
  const n=gradeOf(p.core);if(n==null)return'';const hi=n>=30?5:2.5;return fmt(n-0.5)+' to '+fmt(n+hi)+' mm (range check)';
 }
 function recheck(){for(const p of state.parts){p.issues=checkPart(p.pair||p);if(p.code==='TMZK')p.issues=[];p.sev=p.issues.some(x=>x.sev==='error')?'error':p.issues.length?'warn':null;p.warn=p.issues.length?p.issues[0].msg:null}buildIssues();updateErrGeo();renderChrome();renderInfo();renderTab();if(openDD==='warn')renderWarnDD()}
