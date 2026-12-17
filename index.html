@@ -366,7 +366,7 @@ function hingeZs(H,n){if(n<=1)return[H/2];const m=H>=400?HINGE_EDGE:Math.max(40,
 /* cam lock fittings from EC1..EC4: each non-zero edge gets cam housings in the panel's inner face
    and a bolt running out through that edge into the neighbouring panel.
    Edge 2 / 4 are the ends of the panel's first axis (X, or Z when X is the thickness), edge 1 / 3 the ends of the other axis. */
-const CAM_H=1500,CAM_IN=24,CAM_R=7.5,CAM_D=12.5;
+const CAM_H=1460,CAM_IN=24,CAM_R=7.5,CAM_D=12.5;
 function camPos(L){if(L<=140)return[L/2];if(L<=700)return[50,L-50];const n=Math.ceil((L-100)/450)+1;return Array.from({length:n},(_,k)=>50+k*(L-100)/(n-1))}
 function makeCams(parts,i0){
  const out=[];let i=i0;const uc=new Map();
@@ -379,10 +379,10 @@ function makeCams(parts,i0){
   // which face is inside the cabinet
   const ub=uc.get(d.unit),W=L=>add(d.ins,rotP(L,d.ori));let inHi=true;
   if(ub&&bbOk(ub)&&d.unit!=='—'){const m=[(ub[0]+ub[3])/2,(ub[1]+ub[4])/2,(ub[2]+ub[5])/2],mid=[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,(lo[2]+hi[2])/2],a=[...mid],b=[...mid];a[T]=lo[T];b[T]=hi[T];inHi=Math.hypot(...sub(W(b),m))<=Math.hypot(...sub(W(a),m))}
-  // flat panels: cams go on the top face above 1500 mm and on the bottom face below it (out of sight).
+  // flat panels: cams go on the top face from 1460 mm up and on the bottom face below it (out of sight).
   // LOCKD in the file is read as the face FabSketch used: 3 = top face, 4 = bottom face.
   const wlo=[...lo],whi=[...hi];const mid=[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,(lo[2]+hi[2])/2],pa=[...mid],pb=[...mid];pa[T]=lo[T];pb[T]=hi[T];const za=W(pa)[2],zb=W(pb)[2];
-  if(Math.abs(za-zb)>S[T]*.7){const upHi=zb>za,zc=(za+zb)/2,want=zc>CAM_H?'top':'bottom',lk=String(pv.LOCKD||'').trim(),has=lk==='3'||lk==='4',got=has?(lk==='3'?'top':'bottom'):want;
+  if(Math.abs(za-zb)>S[T]*.7){const upHi=zb>za,zc=(za+zb)/2,want=zc>=CAM_H?'top':'bottom',lk=String(pv.LOCKD||'').trim(),has=lk==='3'||lk==='4',got=has?(lk==='3'?'top':'bottom'):want;
    inHi=got==='top'?upHi:!upHi;d.camFace={got,want,z:zc,lockd:has?lk:null,bad:got!==want}}
   const tIn=inHi?hi[T]:lo[T],tSg=inHi?1:-1,th=S[T];
   // edges: [axis across the edge, value at the edge, inward sign]
@@ -489,7 +489,7 @@ function effThk(p){const pv=p.pv,t=parseFloat(pv.Thicknesss);if(isFinite(t))retu
  return NaN}
 const isBPField=f=>/^BP_|^DR_BP_CM$/.test(f||'');
 function camIssues(p){const c=p.camFace;if(!c||!c.bad)return[];
- return[{sev:'warn',rule:'camdir',is:c.got==='top'?'Top':'Bottom',should:c.want==='top'?'Cams on top':'Cams on bottom',msg:`Cam locks are on the ${c.got} face (LOCKD ${c.lockd}) but this panel is at ${mm(c.z)} mm. ${c.want==='top'?'Above':'At or below'} ${CAM_H} mm they should be on the ${c.want} face.`}]}
+ return[{sev:'warn',rule:'camdir',is:c.got==='top'?'Top':'Bottom',should:c.want==='top'?'Cams on top':'Cams on bottom',msg:`Cam locks are on the ${c.got} face (LOCKD ${c.lockd}) but this panel is at ${mm(c.z)} mm. ${c.want==='top'?'At or above':'Below'} ${CAM_H} mm they should be on the ${c.want} face.`}]}
 function checkPart(p){return checkPart0(p).concat(camIssues(p))}
 function checkPart0(p){
  const pv=p.pv,out=[];if(p.cat==='top'||p.cat==='hw'||p.cat==='asm'||isMirror(p))return out;
