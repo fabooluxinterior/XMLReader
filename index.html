@@ -467,13 +467,14 @@ function makeHinges(parts,i0){const num=(v,d)=>{const n=parseFloat(v);return isF
    // link from the cup to the knuckle, knuckle pin, arm
    B(Math.min(CUP_IN,arm0)-4,Math.max(CUP_IN,arm1),4,13,-6.5,6.5);
    cyl('w',arm0+3,10,5,-7,7,10);
+   const nDB=boxes.length,nDS=segs.length; // cup, link and knuckle swing with the door; arm and plate stay on the cabinet
    B(arm0,arm1,8,66,-7,7);
    cyl('u',56,0,2.8,arm1,arm1+3,8);
    // mounting plate on the side panel: bar, cross wing, two screws
    B(m0,m0+10,22,70,-8,8);
    B(m0,m0+2.5,35,51,-24,24);
    for(const s of[-17,17])cyl('u',43,s,3.6,m0+2.5,m0+4.5,8);
-   const h={i:i++,line:d.line+'.H'+(k+1),code:'HINGE',name:(HINGE_TYPES[ht]||'Hinge type '+ht)+' ('+(k+1)+' of '+n+')',finish:'Hinge',count:1,pv:{HT:ht,HQ:String(n)},ins:d.ins,ori:d.ori,unit:d.unit,size:[35,74,56],cat:'hinge',door:d,hz:z,hdir:dir,fixedBoxes:boxes,fixedSegs:segs};
+   const h={i:i++,line:d.line+'.H'+(k+1),code:'HINGE',name:(HINGE_TYPES[ht]||'Hinge type '+ht)+' ('+(k+1)+' of '+n+')',finish:'Hinge',count:1,pv:{HT:ht,HQ:String(n)},ins:d.ins,ori:d.ori,unit:d.unit,size:[35,74,56],cat:'hinge',door:d,hz:z,hdir:dir,nDoorB:nDB,nDoorS:nDS,fixedBoxes:boxes,fixedSegs:segs};
    out.push(h)});
   d.hinges=zs.length;d.hdirD=dir}
  return out}
@@ -749,7 +750,7 @@ function partVisible(p){
  const F=state.flags,f=legendOf(p);
  if(p.cat==='asm'||!f||!f.visible||!drawn(p))return false;
  if(state.hidden.has(p.i))return false;
- if((p.cat==='front'||p.cat==='glass')&&!F.front)return false;if(p.cat==='top'&&!F.top)return false;if((p.cat==='hw'||p.cat==='hinge')&&!F.hw)return false;if(p.kind==='cam'&&!F.cams)return false;if(p.cat==='hinge'&&p.kind!=='cam'&&p.door&&p.door.openT>.02)return false;
+ if((p.cat==='front'||p.cat==='glass')&&!F.front)return false;if(p.cat==='top'&&!F.top)return false;if((p.cat==='hw'||p.cat==='hinge')&&!F.hw)return false;if(p.kind==='cam'&&!F.cams)return false;
  if(p.placed!=='tray'&&p.box&&p.box[2]>state.cut)return false;
  return true;
 }
@@ -956,7 +957,7 @@ const isDoorFront=p=>p.cat==='front'&&p.hinges>0&&p.hdirD!=null;
 const isDrawerFront=p=>p.cat==='front'&&!p.hinges&&/DR|drawer/i.test(p.code+' '+p.name);
 function rotAx(p,o,k,a){const v=sub(p,o),c=Math.cos(a),s=Math.sin(a);return add(o,add(add(scl(v,c),scl(cross(k,v),s)),scl(k,dot(k,v)*(1-c))))}
 function movers(f){const out=[f];
- for(const q of state.parts)if(q.cat==='glass'&&q.door===f)out.push(q);
+ for(const q of state.parts)if((q.cat==='glass'||q.cat==='hinge'&&q.kind!=='cam')&&q.door===f)out.push(q);
  if(isDrawerFront(f)){const u=state.unitMap.get(f.unit),b=(f.base||f).box;
   if(u&&f.unit!=='—')for(const q of u.parts){if(q===f||q.cat==='front'||q.cat==='asm'||q.cat==='top'||q.cat==='hinge'||!q.box)continue;
    if(!/^DR_|^AT_|^DB_|drawer/i.test(q.code+' '+q.name))continue;const qb=(q.base||q).box,zc=(qb[2]+qb[5])/2;if(zc>=b[2]-5&&zc<=b[5]+5)out.push(q)}
@@ -977,7 +978,7 @@ function moveFn(f,t){
 function applyMove(q,fn){
  if(!q.base)q.base={boxes:q.boxes,segs:q.segs,box:q.box,xBoxes:q.xBoxes,xSegs:q.xSegs,markSegs:q.markSegs};const B=q.base;
  if(!fn){q.boxes=B.boxes;q.segs=B.segs;q.box=B.box;q.xBoxes=B.xBoxes;q.xSegs=B.xSegs;q.markSegs=B.markSegs;q.moved=false}
- else{const T=a=>a.map(fn);q.boxes=B.boxes.map(T);q.segs=B.segs?B.segs.map(T):null;if(B.xBoxes){q.xBoxes=B.xBoxes.map(T);q.xSegs=B.xSegs.map(T)}if(B.markSegs)q.markSegs=B.markSegs.map(T);
+ else{const T=a=>a.map(fn),nb=q.nDoorB!=null?q.nDoorB:1e9,ns=q.nDoorS!=null?q.nDoorS:1e9;q.boxes=B.boxes.map((b,k)=>k<nb?T(b):b);q.segs=B.segs?B.segs.map((g,k)=>k<ns?T(g):g):null;if(B.xBoxes){q.xBoxes=B.xBoxes.map(T);q.xSegs=B.xSegs.map(T)}if(B.markSegs)q.markSegs=B.markSegs.map(T);
   const b=bbNew();for(const bx of q.boxes)for(const c of bx)bbAdd(b,c);q.box=b;q.moved=true}
  q.geo=null;q.geoX=null;q.markF=null}
 function setOpen(list,on){
