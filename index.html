@@ -428,7 +428,7 @@ const is184=t=>Math.abs(t-18.4)<0.05,SF_ONLY=' 18.4 mm is only for shutter-finis
 const isMirror=p=>/^\s*mirror\b/i.test(p.finish||'')||/^\s*mirror\b/i.test(p.name||'');
 const isArc=p=>/^ARC_/i.test(p.code)||/architrave/i.test(p.name||'');
 const DOUBLE_THK={32:34};
-const isSF=p=>/^SF_/i.test(p.code)||/shutter finish/i.test(p.name||'');
+const isSF=p=>/^SF_|_SF$|_SF_/i.test(p.code)||/shutter finish/i.test(p.name||'');
 const carcassExp=(p,k)=>isSF(p)?SF_THK:CARCASS_THK[k];
 const BP_THK={'BWP6.4':8,'BWR6.4':8,'MULTIWOOD8':9.6,'HDHMR8':9.6,'WPC8':9.6};
 const SF_BP_THK={'BWP6.4':8.4,'BWR6.4':8.4,'MULTIWOOD8':10,'HDHMR8':10,'WPC8':10};
