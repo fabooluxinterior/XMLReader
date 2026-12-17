@@ -396,12 +396,20 @@ function makeCams(parts,i0){
     const prism=(r0,top,n)=>{for(let j=1;j+2<n+1;j+=2)hex([r0[0],r0[j],r0[(j+1)%n],r0[(j+2)%n]],top);for(let j=0;j<n;j++){const p0=r0[j],p1=r0[(j+1)%n];segs.push([W(p0),W(p1)],[W(add(p0,top)),W(add(p1,top))])}};
     const box=(a0_,a1,s0,s1,h0,h1)=>{const c=[];for(let m=0;m<8;m++)c.push(P(m&1?a1:a0_,m&2?s1:s0,m&4?h1:h0));const w=c.map(W);boxes.push(w);for(const e of EDGES)segs.push([w[e[0]],w[e[1]]])};
     // cam housing sunk in the inner face, cross head on top
-    prism(ring(t=>P(CAM_IN+CAM_R*Math.cos(t),sp+CAM_R*Math.sin(t),-CAM_D),14),sub(P(0,0,.6),P(0,0,-CAM_D)),14);
-    box(CAM_IN-5,CAM_IN+5,sp-1,sp+1,.6,1.4);box(CAM_IN-1,CAM_IN+1,sp-5,sp+5,.6,1.4);
+    const hd=(r,h0,h1,n)=>prism(ring(t=>P(CAM_IN+r*Math.cos(t),sp+r*Math.sin(t),h0),n),sub(P(0,0,h1),P(0,0,h0)),n);
+    hd(CAM_R,-1.2,.3,20);                    // rim, flush with the face
+    hd(CAM_R-1.3,.3,.75,16);                 // slightly domed top
+    box(CAM_IN-4.4,CAM_IN+4.4,sp-1,sp+1,.75,1.15);box(CAM_IN-1,CAM_IN+1,sp-4.4,sp+4.4,.75,1.15); // cross
+    const mark=[];for(const rr of[CAM_R+2.5,CAM_R+4])for(let q=0;q<32;q++){const t0=q*Math.PI/16,t1=(q+1)*Math.PI/16;mark.push([W(P(CAM_IN+rr*Math.cos(t0),sp+rr*Math.sin(t0),1.3)),W(P(CAM_IN+rr*Math.cos(t1),sp+rr*Math.sin(t1),1.3))])}
     // bolt through the panel edge into the next panel, with its threaded sleeve
-    const hm=-th/2,bolt=(r,a0b,a1b,n)=>prism(ring(t=>P(a0b,sp+r*Math.cos(t),hm+r*Math.sin(t)),n),sub(P(a1b,0,0),P(a0b,0,0)),n);
-    bolt(3.2,CAM_IN,-1,10);bolt(4.5,-1,-12,10);
-    out.push({i:i++,line:d.line+'.C'+(k+1)+'.'+(j+1),code:'CAM',kind:'cam',name:'Cam lock, edge '+(k+1)+' ('+(j+1)+' of '+camPos(L).length+')',finish:'Cam lock',count:1,pv:{EC:String(type),edge:String(k+1)},ins:d.ins,ori:d.ori,unit:d.unit,size:[15,15,15],cat:'hinge',panel:d,bad:!!(d.camFace&&d.camFace.bad),cpos:sp,clen:L,fixedBoxes:boxes,fixedSegs:segs})});
+    const nHead=boxes.length,nSeg=segs.length;hd(CAM_R-.4,-CAM_D,-1.2,16); // body, inside the panel
+    const hm=-th/2,bl=(r,a0b,a1b,n=12)=>prism(ring(t=>P(a0b,sp+r*Math.cos(t),hm+r*Math.sin(t)),n),sub(P(a1b,0,0),P(a0b,0,0)),n);
+    // ball head held by the cam, neck, shank to the edge
+    bl(2.3,CAM_IN+3.3,CAM_IN+2.4);bl(3.3,CAM_IN+2.4,CAM_IN+1.2);bl(3.6,CAM_IN+1.2,CAM_IN-1.2);bl(3.3,CAM_IN-1.2,CAM_IN-2.4);bl(2.3,CAM_IN-2.4,CAM_IN-3.3);
+    bl(2.2,CAM_IN-3.3,CAM_IN-6);bl(3.4,CAM_IN-6,.4);
+    // collar at the edge, threaded sleeve in the next panel
+    bl(4.7,.4,-1.2);for(let q=0;q<3;q++){bl(5.5,-1.2-q*3.4,-2.6-q*3.4);bl(4.5,-2.6-q*3.4,-4.6-q*3.4)}
+    out.push({i:i++,line:d.line+'.C'+(k+1)+'.'+(j+1),code:'CAM',kind:'cam',name:'Cam lock, edge '+(k+1)+' ('+(j+1)+' of '+camPos(L).length+')',finish:'Cam lock',count:1,pv:{EC:String(type),edge:String(k+1)},ins:d.ins,ori:d.ori,unit:d.unit,size:[15,15,15],cat:'hinge',panel:d,bad:!!(d.camFace&&d.camFace.bad),cpos:sp,clen:L,fixedBoxes:boxes.slice(0,nHead),fixedSegs:segs.slice(0,nSeg),xBoxes:boxes.slice(nHead),xSegs:segs.slice(nSeg),markSegs:mark})});
   });
   d.cams=ec}
  return out}
@@ -562,7 +570,7 @@ function cutGrooves(parts){
   for(const g of p.grooves){const nx=[];for(const b of pieces){const O=[Math.max(b[0],g.O[0]),Math.max(b[1],g.O[1]),Math.max(b[2],g.O[2]),Math.min(b[3],g.O[3]),Math.min(b[4],g.O[4]),Math.min(b[5],g.O[5])];if(O[3]-O[0]>0.01&&O[4]-O[1]>0.01&&O[5]-O[2]>0.01)nx.push(...boxMinus(b,O));else nx.push(b)}pieces=nx}
   const base=p.boxes[0];p.boxes=pieces.map(b=>aabbCorners(b[0],b[3],b[1],b[4],b[2],b[5]));
   p.segs=EDGES.map(e=>[base[e[0]],base[e[1]]]);for(const g of p.grooves){const c=aabbCorners(g.O[0],g.O[3],g.O[1],g.O[4],g.O[2],g.O[5]);for(const e of EDGES)p.segs.push([c[e[0]],c[e[1]]])}
-  p.geo=null}
+  p.geo=null;p.geoX=null}
 }
 function build(parts){
  for(const p of parts){
@@ -656,11 +664,12 @@ function partVisible(p){
 }
 /* geometry is built once per part and reused; only colours change between rebuilds */
 function geomOf(p){
- if(p.geo)return p.geo;
- const nt=p.boxes.length*36,pos=new Float32Array(nt*3),nor=new Float32Array(nt*3),uv=new Float32Array(nt*2),slot=new Uint8Array(p.boxes.length*6);let o=0,fi=0;
+ const useX=!!(p.xBoxes&&state&&state.flags.xray),key=useX?'geoX':'geo';if(p[key])return p[key];
+ const BX=useX?p.boxes.concat(p.xBoxes):p.boxes;
+ const nt=BX.length*36,pos=new Float32Array(nt*3),nor=new Float32Array(nt*3),uv=new Float32Array(nt*2),slot=new Uint8Array(BX.length*6);let o=0,fi=0;
  const um=state&&state.unitMap&&state.unitMap.get(p.unit),ub=um&&bbOk(um.box)&&p.unit!=='—'?um.box:null;
  const ang=(parseFloat(p.pv&&p.pv.textureAngleDegree)||0)*Math.PI/180,ca=Math.cos(ang),sa=Math.sin(ang);
- for(const b of p.boxes){
+ for(const b of BX){
   const ctr=b.reduce((s,q)=>add(s,q),[0,0,0]).map(v=>v/8),uc=ub?[(ub[0]+ub[3])/2,(ub[1]+ub[4])/2,(ub[2]+ub[5])/2]:ctr;
   const ax=[sub(b[1],b[0]),sub(b[2],b[0]),sub(b[4],b[0])],len=ax.map(v=>Math.hypot(v[0],v[1],v[2])),un=ax.map((v,i)=>len[i]>1e-6?scl(v,1/len[i]):[0,0,0]),thin=len.indexOf(Math.min(...len));
   const fcOf=f=>{const q=FACES[f].map(k=>b[k]);return scl(add(add(q[0],q[1]),add(q[2],q[3])),.25)},dU=f=>{const c=fcOf(f);return Math.hypot(c[0]-uc[0],c[1]-uc[1],c[2]-uc[2])};
@@ -672,10 +681,10 @@ function geomOf(p){
    slot[fi++]=a!==thin?0:f===outer?1:2;
    for(const v of[q[0],q[1],q[2],q[0],q[2],q[3]]){pos[o]=v[0];pos[o+1]=v[1];pos[o+2]=v[2];nor[o]=n[0];nor[o+1]=n[1];nor[o+2]=n[2];const d=sub(v,b[0]),U=dot(d,un[uA]),V=dot(d,un[vA]),k2=o/3*2;uv[k2]=U*ca-V*sa;uv[k2+1]=U*sa+V*ca;o+=3}});
  }
- const S=segsOf(p),seg=new Float32Array(S.length*6);S.forEach((s,k)=>{seg.set(s[0],k*6);seg.set(s[1],k*6+3)});
- p.geo={pos,nor,seg,n:nt,uv,slot};return p.geo;
+ const S=useX?segsOf(p).concat(p.xSegs):segsOf(p),seg=new Float32Array(S.length*6);S.forEach((s,k)=>{seg.set(s[0],k*6);seg.set(s[1],k*6+3)});
+ p[key]={pos,nor,seg,n:nt,uv,slot};return p[key];
 }
-function glossOf(p){if(prefs.mode==='core')return .04;const l=p.finish.toLowerCase();return/gloss/.test(l)?.35:/metal|alumin|hardware/.test(l)?.25:/quartz|granite|oasis/.test(l)?.18:.04}
+function glossOf(p){if(p.cat==='hinge')return .55;if(prefs.mode==='core')return .04;const l=p.finish.toLowerCase();return/gloss/.test(l)?.35:/metal|alumin|hardware/.test(l)?.25:/quartz|granite|oasis/.test(l)?.18:.04}
 function imgOfSlot(p,slot){const L=(p.pair||p).lam||p.lam||{},r=slot===1?(L.CZ1||L.CZ):slot===2?(L.CZ2||L.CZ):(L.CZ||L.CZ1);return r&&r.e&&r.e.img||''}
 /* real laminate textures: loaded once, kept in IndexedDB so they also work offline afterwards */
 const TEXS=new Map();let texDBp=null,anisoX;
@@ -1104,8 +1113,9 @@ function buildIssues(){
 function updateHingeGeo(){
  G.hng=null;if(!state)return;
  // amber: hinges seen through doors; red: cam locks on the wrong face, seen through panels
- const ps=state.parts.filter(p=>p.cat==='hinge'&&partVisible(p)&&(p.kind==='cam'?p.bad&&state.flags.outline:state.flags.hingeThru));let m=0;for(const p of ps)m+=geomOf(p).seg.length/3;if(!m)return;
- const LP=new Float32Array(m*3),LC=new Float32Array(m*4);let o=0;for(const p of ps){const g=geomOf(p),bad=p.kind==='cam';LP.set(g.seg,o*3);const k=g.seg.length/3;for(let j=0;j<k;j++){const c=(o+j)*4;LC[c]=1;LC[c+1]=bad?.17:.74;LC[c+2]=bad?.27:.18;LC[c+3]=.95}o+=k}
+ const ps=state.parts.filter(p=>p.cat==='hinge'&&partVisible(p)&&(p.kind==='cam'?p.bad&&state.flags.outline:state.flags.hingeThru));const segOf=p=>{if(p.kind!=='cam')return geomOf(p).seg;if(!p.markF){p.markF=new Float32Array(p.markSegs.length*6);p.markSegs.forEach((q,k)=>{p.markF.set(q[0],k*6);p.markF.set(q[1],k*6+3)})}return p.markF};
+ let m=0;for(const p of ps)m+=segOf(p).length/3;if(!m)return;
+ const LP=new Float32Array(m*3),LC=new Float32Array(m*4);let o=0;for(const p of ps){const g={seg:segOf(p)},bad=p.kind==='cam';LP.set(g.seg,o*3);const k=g.seg.length/3;for(let j=0;j<k;j++){const c=(o+j)*4;LC[c]=1;LC[c+1]=bad?.17:.74;LC[c+2]=bad?.27:.18;LC[c+3]=.95}o+=k}
  G.hng={n:m,bufs:[up('hP',LP),up('hC',LC)]};dirty=true}
 function updateErrGeo(){
  G.err=null;if(!state||!state.flags.outline||!state.errParts||!state.errParts.size)return;
