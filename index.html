@@ -408,6 +408,8 @@ function makeCams(parts,i0){
  const out=[];let i=i0;const uc=new Map();
  const corners=d=>boxCorners(d.ins,d.ori,...d.size.map(v=>Math.abs(v)||1));
  for(const d of parts){if(d.cat==='top'||d.cat==='asm'||d.cat==='hw'||d.cat==='front'||!d.ins)continue;const c=corners(d);if(!uc.has(d.unit))uc.set(d.unit,bbNew());for(const q of c)bbAdd(uc.get(d.unit),q)}
+ const AB=[];for(const d of parts){if(!d.ins||d.cat==='asm'||d.cat==='front')continue;const b=bbNew();for(const q of corners(d))bbAdd(b,q);AB.push([d,b])}
+ const hitAt=(w,ex)=>AB.some(([p,b])=>p!==ex&&w[0]>b[0]-1&&w[0]<b[3]+1&&w[1]>b[1]-1&&w[1]<b[4]+1&&w[2]>b[2]-1&&w[2]<b[5]+1);
  for(const d of parts){const pv=d.pv;if(!d.ins||d.cat==='top'||d.cat==='asm'||d.cat==='hw'||d.cat==='front')continue;
   const ec=[1,2,3,4].map(k=>Math.round(parseFloat(pv['EC'+k])||0));if(!ec.some(v=>v>0))continue;
   const S=d.size.map(v=>Math.abs(v)||1),T=S.indexOf(Math.min(...S));if(S[T]<12)continue;
@@ -423,7 +425,10 @@ function makeCams(parts,i0){
   const tIn=inHi?hi[T]:lo[T],tSg=inHi?1:-1,th=S[T];
   // edges: [axis across the edge, value at the edge, inward sign]
   const E={1:[Bx,lo[Bx],1],2:[A,hi[A],-1],3:[Bx,hi[Bx],-1],4:[A,lo[A],1]};
-  ec.forEach((type,k)=>{if(!type)return;const[ax,ev,ins]=E[k+1],along=[0,1,2].find(q=>q!==ax&&q!==T),L=S[along],a0=lo[along];
+  // a bolt must end in the panel it joins: if the XML edge points into empty space and the opposite edge has no cams but does meet a panel, the cams go there
+  const tip=e=>{const[ax,ev,ins]=E[e],al=[0,1,2].find(q=>q!==ax&&q!==T),q=[0,0,0];q[ax]=ev-ins*8;q[al]=lo[al]+S[al]/2;q[T]=tIn-tSg*th/2;return W(q)};
+  const eff=[1,2,3,4];d.camMoved=[];ec.forEach((type,k)=>{if(!type)return;const o=(k+2)%4;if(ec[o])return;if(!hitAt(tip(k+1),d)&&hitAt(tip(o+1),d)){eff[k]=o+1;d.camMoved.push(k+1)}});
+  ec.forEach((type,k)=>{if(!type)return;const[ax,ev,ins]=E[eff[k]],along=[0,1,2].find(q=>q!==ax&&q!==T),L=S[along],a0=lo[along];
    camPos(L).forEach((sp,j)=>{const boxes=[],segs=[];
     // P(a, s, h): a = mm in from the edge, s = mm along the edge, h = mm out of the inner face
     const P=(a,sv,h)=>{const q=[0,0,0];q[ax]=ev+ins*a;q[along]=a0+sv;q[T]=tIn+tSg*h;return q};
@@ -777,7 +782,7 @@ function partVisible(p){
 }
 /* geometry is built once per part and reused; only colours change between rebuilds */
 function geomOf(p){
- const useX=!!(p.xBoxes&&state&&state.flags.xray),key=useX?'geoX':'geo';if(p[key])return p[key];
+ const useX=!!(p.xBoxes&&state&&(state.flags.xray||state.flags.wire)),key=useX?'geoX':'geo';if(p[key])return p[key];
  const BX=useX?p.boxes.concat(p.xBoxes):p.boxes;
  const nt=BX.length*36,pos=new Float32Array(nt*3),nor=new Float32Array(nt*3),uv=new Float32Array(nt*2),slot=new Uint8Array(BX.length*6);let o=0,fi=0;
  const um=state&&state.unitMap&&state.unitMap.get(p.unit),ub=um&&bbOk(um.box)&&p.unit!=='—'?um.box:null;
@@ -1629,7 +1634,7 @@ function openDoc(i){
   build(parts);linkLam();$('#msg').style.display='none';
   ['#bFronts','#bTops','#bHw','#bEdges'].forEach(i=>$(i).classList.add('on'));$('#bOutline').classList.toggle('on',state.flags.outline);$('#bShaded').classList.add('on');$('#bWire').classList.remove('on');$('#bHingeThru').classList.remove('on');$('#bCams').classList.add('on');$('#bOpen').classList.add('on');$('#bXray').classList.remove('on');
   closeDD();rebuild();renderStats();partsShown=150;renderTab();renderInfo();updateChrome();isoStep=0;document.querySelector('[data-view=iso]').classList.remove('on');setView('iso');renderFiles();document.title=d.name+' | FabSketch XML Viewer';
-  window.__viewer={state,cam,pick,afterSel,focusSel};
+  window.__viewer={state,cam,pick,afterSel,focusSel,dbg:{rotP}};
  }catch(err){msg(d.name+': '+err.message)}
 }
 function addFiles(list){
