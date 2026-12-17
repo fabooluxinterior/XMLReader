@@ -260,7 +260,7 @@ details.raw td:first-child{color:var(--mute);width:42%}
  <div class="ribbon" id="ribbon">
   <section data-rp="view"><div class="rg"><div class="rbb"><button class="rb on" data-view="iso" title="Isometric view (1). Press again to turn 90°"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg><span>Iso</span></button><button class="rb " data-view="front" title="Front view (2)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14"/><path d="M5 12h14"/></svg><span>Front</span></button><button class="rb " data-view="top" title="Top view (3)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14"/><path d="M9 5v14M15 5v14M5 9h14M5 15h14" opacity=".5"/></svg><span>Top</span></button><button class="rb " data-view="left" title="Left view (4)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M7 4l10 3v13M7 20h10"/></svg><span>Left</span></button><button class="rb " data-view="right" title="Right view (5)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M7 4l10 3v13M7 20h10"/></svg><span>Right</span></button><button class="rb " data-view="back" title="Back view (6)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" stroke-dasharray="3 2"/></svg><span>Back</span></button></div><div class="rgl">Views</div></div><div class="rg"><div class="rbb"><button class="rb " id="bFit"  title="Fit everything in view (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><rect x="9" y="9" width="6" height="6"/></svg><span>Fit all</span></button><button class="rb " id="bProj"  title="Switch orthographic or perspective"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M6 18h12M3 6l3 12M21 6l-3 12"/></svg><span>Ortho</span></button></div><div class="rgl">Camera</div></div><div class="rg"><div class="rbb"><label class="height"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18" stroke-dasharray="3 2"/><path d="M6 4h12v5H6zM6 15h12v5H6z"/></svg><input id="cut" type="range" min="0" max="3000" step="10" value="3000" aria-label="Cut height"><output id="cutv">All</output></label></div><div class="rgl">Height cut</div></div></section>
   <section data-rp="select" hidden><div class="rg"><div class="rbb"><div class="seg2" role="group" aria-label="Select by"><button class="rb on" data-sel="part" title="Click picks one part"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l12 9-6 1.5L9 20z"/></svg><span>Part</span></button><button class="rb " data-sel="unit" title="Click picks the whole cabinet"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M12 3v18M10 11v2M14 11v2"/></svg><span>Cabinet</span></button></div><button class="rb tg" id="bMulti" aria-pressed="false" title="Add to the selection with each click, or hold Ctrl or Shift"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="11" height="11"/><rect x="10" y="10" width="11" height="11"/></svg><span>Multi</span></button></div><div class="rgl">Pick by</div></div><div class="rg"><div class="rbb"><button class="rb " id="bHide"  title="Hide the selection (H)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 6.2A9.6 9.6 0 0 1 12 6c5 0 9 6 9 6a16 16 0 0 1-3 3.5M6.6 6.6C4.3 8.2 3 12 3 12s4 6 9 6a8.6 8.6 0 0 0 4.4-1.2"/></svg><span>Hide</span></button><button class="rb " id="bIso"  title="Show only the selection (I)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><span>Isolate</span></button><button class="rb unhide" id="bUnhide" disabled title="Show every hidden part (U)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s4-6 9-6 9 6 9 6-4 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/></svg><span><span>Unhide all</span></span></button></div><div class="rgl">Visibility</div></div><div class="rg"><div class="rbb"><button class="rb tg on" id="bAuto"  title="Zoom in to whatever you select"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><rect x="9" y="9" width="6" height="6"/></svg><span>Auto zoom</span></button><button class="rb " id="bClear"  title="Clear the selection (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span>Clear</span></button></div><div class="rgl">Selection</div></div></section>
-  <section data-rp="display" hidden><div class="rg"><div class="rbb"><button class="rb tg on" id="bFronts" aria-pressed="true" title="Doors"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M15 11v2"/></svg><span>Doors</span></button><button class="rb tg on" id="bTops" aria-pressed="true" title="Tops"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v3H3zM5 12v8M19 12v8"/></svg><span>Tops</span></button><button class="rb tg on" id="bHw" aria-pressed="true" title="Hardware"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M4.2 7.5l2.6 1.5M17.2 15l2.6 1.5M4.2 16.5 6.8 15M17.2 9l2.6-1.5"/></svg><span>Hardware</span></button><button class="rb tg on" id="bEdges" aria-pressed="true" title="Edges"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/></svg><span>Edges</span></button><button class="rb tg" id="bXray" aria-pressed="false" title="See through the panels"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z" stroke-dasharray="2.5 2"/><path d="M4 7.5 12 12l8-4.5M12 12v9" stroke-dasharray="2.5 2"/></svg><span>X-ray</span></button></div><div class="rgl">Show on model</div></div><div class="rg"><div class="rbb"><button class="rb tg on" id="bHingeThru"  title="Outline hinges in amber so you can see them through the shutters"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="7" height="14" rx="1"/><circle cx="8" cy="12" r="2.5"/><path d="M10 12h5"/><rect x="15" y="8" width="6" height="8" rx="1"/></svg><span>Hinges through doors</span></button><button class="rb tg on" id="bCams" aria-pressed="true" title="Show cam lock fittings from EC1 to EC4"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M4.2 7.5l2.6 1.5M17.2 15l2.6 1.5M4.2 16.5 6.8 15M17.2 9l2.6-1.5"/></svg><span>Cam locks</span></button></div><div class="rgl">Fittings</div></div><div class="rg"><div class="rbb"><button class="rb on" id="bShaded"  title="Solid panels"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z" fill="currentColor" fill-opacity=".35"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg><span>Shaded</span></button><button class="rb " id="bWire"  title="Edges only (W)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9M4 16.5 12 12l8 4.5M12 3v9" opacity=".6"/></svg><span>Wireframe</span></button></div><div class="rgl">Style</div></div><div class="rg"><div class="rbb"><button class="rb on" id="mCore"  title="Colour panels by core material"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3.5"/><circle cx="16" cy="9" r="3.5"/><circle cx="12" cy="16" r="3.5"/></svg><span>Core</span></button><button class="rb " id="mFin"  title="Colour panels by laminate finish"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 14l5-4 4 3 3-2 4 3"/></svg><span>Finish</span></button></div><div class="rgl">Colour by</div></div><div class="rg"><div class="rbb"><button class="rb tg on" id="bTex" aria-pressed="true" title="Show the actual laminate images on every face (switches to Finish)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16M9 4v16"/></svg><span>Textures</span></button><label class="height texsz" title="How many millimetres one laminate image covers">Size<select id="texSize" aria-label="Texture size"><option value="600">600 mm</option><option value="900">900 mm</option><option value="1200">1200 mm</option><option value="1830">1830 mm</option><option value="2440">2440 mm</option></select></label></div><div class="rgl">Real finish</div></div></section>
+  <section data-rp="display" hidden><div class="rg"><div class="rbb"><button class="rb tg on" id="bFronts" aria-pressed="true" title="Doors"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M15 11v2"/></svg><span>Doors</span></button><button class="rb tg on" id="bTops" aria-pressed="true" title="Tops"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v3H3zM5 12v8M19 12v8"/></svg><span>Tops</span></button><button class="rb tg on" id="bHw" aria-pressed="true" title="Hardware"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M4.2 7.5l2.6 1.5M17.2 15l2.6 1.5M4.2 16.5 6.8 15M17.2 9l2.6-1.5"/></svg><span>Hardware</span></button><button class="rb tg on" id="bEdges" aria-pressed="true" title="Edges"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/></svg><span>Edges</span></button><button class="rb tg" id="bXray" aria-pressed="false" title="See through the panels"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z" stroke-dasharray="2.5 2"/><path d="M4 7.5 12 12l8-4.5M12 12v9" stroke-dasharray="2.5 2"/></svg><span>X-ray</span></button></div><div class="rgl">Show on model</div></div><div class="rg"><div class="rbb"><button class="rb tg on" id="bHingeThru"  title="Outline hinges in amber so you can see them through the shutters"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="7" height="14" rx="1"/><circle cx="8" cy="12" r="2.5"/><path d="M10 12h5"/><rect x="15" y="8" width="6" height="8" rx="1"/></svg><span>Hinges through doors</span></button><button class="rb tg on" id="bCams" aria-pressed="true" title="Show cam lock fittings from EC1 to EC4"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M4.2 7.5l2.6 1.5M17.2 15l2.6 1.5M4.2 16.5 6.8 15M17.2 9l2.6-1.5"/></svg><span>Cam locks</span></button><button class="rb tg on" id="bOpen" aria-pressed="true" title="Dashed lines on each shutter pointing to its hinge side"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M15 11v2"/></svg><span>Opening lines</span></button></div><div class="rgl">Fittings</div></div><div class="rg"><div class="rbb"><button class="rb on" id="bShaded"  title="Solid panels"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z" fill="currentColor" fill-opacity=".35"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg><span>Shaded</span></button><button class="rb " id="bWire"  title="Edges only (W)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9M4 16.5 12 12l8 4.5M12 3v9" opacity=".6"/></svg><span>Wireframe</span></button></div><div class="rgl">Style</div></div><div class="rg"><div class="rbb"><button class="rb on" id="mCore"  title="Colour panels by core material"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3.5"/><circle cx="16" cy="9" r="3.5"/><circle cx="12" cy="16" r="3.5"/></svg><span>Core</span></button><button class="rb " id="mFin"  title="Colour panels by laminate finish"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 14l5-4 4 3 3-2 4 3"/></svg><span>Finish</span></button></div><div class="rgl">Colour by</div></div><div class="rg"><div class="rbb"><button class="rb tg on" id="bTex" aria-pressed="true" title="Show the actual laminate images on every face (switches to Finish)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16M9 4v16"/></svg><span>Textures</span></button><label class="height texsz" title="How many millimetres one laminate image covers">Size<select id="texSize" aria-label="Texture size"><option value="600">600 mm</option><option value="900">900 mm</option><option value="1200">1200 mm</option><option value="1830">1830 mm</option><option value="2440">2440 mm</option></select></label></div><div class="rgl">Real finish</div></div></section>
   <section data-rp="check" hidden><div class="rg"><div class="rbb"><button class="rb " id="bPrev"  title="Previous problem (P)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Previous</span></button><button class="rb " id="bNext"  title="Next problem (N)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><span>Next</span></button></div><div class="rgl">Go to</div></div><div class="rg"><div class="rbb"><button class="rb " id="bOnlyErr"  title="Show only the panels with errors"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 21 20H3z"/><path d="M12 10v4M12 17v.5"/></svg><span>Only errors</span></button></div><div class="rgl">Filter</div></div><div class="rg"><div class="rbb"><button class="rb tg on" id="bOutline" aria-pressed="true" title="Outline problem panels in red"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="1" stroke-dasharray="3 2"/></svg><span>Red outline</span></button><button class="rb tg" id="bStrict" aria-pressed="false" title="Treat 17, 18, 18.2 and 18.4 mm laminate differences as errors"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h6"/><path d="m15 16 2 2 4-4"/></svg><span>Strict</span></button></div><div class="rgl">Options</div></div></section>
   <section data-rp="measure" hidden><div class="rg"><div class="rbb"><button class="rb tg" id="bDims" aria-pressed="false" title="Click a part or cabinet to show its sizes (D)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8v8M20 8v8M4 12h16"/><path d="M7 10l-3 2 3 2M17 10l3 2-3 2"/></svg><span>Dimensions</span></button><button class="rb tg" id="bKeep"  title="Keep dimensions on screen while you click more parts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17v4M8 3h8l-1 6 3 4H6l3-4z"/></svg><span>Keep</span></button><button class="rb " id="bDimClear"  title="Remove all dimensions and measurements"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span>Clear all</span></button></div><div class="rgl">Dimensions</div></div><div class="rg"><div class="rbb"><button class="rb tg" id="bMeasure" aria-pressed="false" title="Click two corners to measure the distance between them (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17 17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg><span>Point to point</span></button></div><div class="rgl">Measure</div></div></section>
   <section data-rp="mat" hidden><div class="rg"><div class="rbb"><button class="rb " id="bCoreList"  title="Show the core list"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3.5"/><circle cx="16" cy="9" r="3.5"/><circle cx="12" cy="16" r="3.5"/></svg><span>Cores</span></button><button class="rb " id="bFinList"  title="Show the finish list"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 14l5-4 4 3 3-2 4 3"/></svg><span>Finishes</span></button><button class="rb " id="bCabList"  title="Show the cabinet list"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M12 3v18M10 11v2M14 11v2"/></svg><span>Cabinets</span></button><button class="rb " id="bPartList"  title="Show every part"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7h11M9 12h11M9 17h11M4 7h.01M4 12h.01M4 17h.01"/></svg><span>Parts</span></button></div><div class="rgl">Lists</div></div><div class="rg"><div class="rbb"><button class="rb " id="dbBtn"  title="Laminate database"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="2.6"/><path d="M5 6v12c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6V6M5 12c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6"/></svg><span>Database</span></button><button class="rb " id="bSync"  title="Load the latest laminate list from the Google Sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3M18 3v4h-4M6 21v-4h4"/></svg><span>Sync sheet</span></button></div><div class="rgl">Laminate database</div></div></section>
@@ -357,7 +357,7 @@ function parseXML(text){
   if(!p.finish)p.finish=p.cat==='hw'?'Hardware':'Unspecified';
   return p;
  });
- const hs=makeHinges(parts);return parts.concat(hs,makeCams(parts,parts.length+hs.length));
+ const gl_=makeGlass(parts,parts.length),hs=makeHinges(parts,parts.length+gl_.length),all=parts.concat(gl_,hs);return all.concat(makeCams(parts,all.length));
 }
 /* hinges: a door's HT is the hinge type and HQ the number of hinges. Each hinge is drawn as a 35 mm cup in the door, an arm and a mounting plate on the side panel, spaced along the hinge edge. Sizes are typical for Hettich concealed hinges, not read from the file. */
 const HINGE_TYPES={1:'Onsys 4447i hinge, 0 crank',2:'Onsys 4447i hinge, 9.5 crank',3:'Onsys 4447i hinge, 16 crank',4:'Sensys W90 corner hinge',5:'Sensys 8657i hinge',6:'Base 12.5 (crank 0°)',7:'Base 3 (crank 9.5°)'};
@@ -413,8 +413,17 @@ function makeCams(parts,i0){
   });
   d.cams=ec}
  return out}
-function makeHinges(parts){const num=(v,d)=>{const n=parseFloat(v);return isFinite(n)?n:(d||0)};
- const out=[];let i=parts.length;
+/* glass shutters (G_DOOR...): a metal profile frame with a glass pane set in its groove */
+const GLASS_F=22;
+function makeGlass(parts,i0){const out=[];let i=i0;
+ for(const d of parts){if(d.cat!=='front'||!(/^G_|G_DOOR|DOOR_G$/i.test(d.code)||d.pv.GSD!=null||/glass/i.test((d.pv.DC||'')+' '+d.name)))continue;
+  const[SX,SY,SZ]=d.size.map(v=>Math.abs(v)||1),F=GLASS_F;if(Math.min(SX,SZ)<F*3)continue;
+  const W=L=>add(d.ins,rotP(L,d.ori)),B=(x0,x1,y0,y1,z0,z1)=>aabbCorners(x0,x1,y0,y1,z0,z1).map(W),g=parseFloat(d.pv.GSD)||6;
+  d.fixedBoxes=[B(0,F,-SY,0,0,SZ),B(SX-F,SX,-SY,0,0,SZ),B(F,SX-F,-SY,0,0,F),B(F,SX-F,-SY,0,SZ-F,SZ)];d.glassDoor=true;
+  out.push({i:i++,line:d.line+'.G',code:'GLASS',name:'Glass '+g+' mm in '+d.name,finish:'Glass',count:1,pv:{GSD:String(g)},ins:d.ins,ori:d.ori,unit:d.unit,size:[SX,g,SZ],cat:'glass',door:d,fixedBoxes:[B(F-5,SX-F+5,-SY/2-g/2,-SY/2+g/2,F-5,SZ-F+5)]})}
+ return out}
+function makeHinges(parts,i0){const num=(v,d)=>{const n=parseFloat(v);return isFinite(n)?n:(d||0)};
+ const out=[];let i=i0==null?parts.length:i0;
  for(const d of parts){const pv=d.pv;if(d.cat!=='front')continue;
   // flap panels often come without HT / HQ / openDirection: lift-up flaps hinge on the top edge, flap-down on the bottom edge
   const flap=/^LF_DR|^FL_UP|lift\s*up/i.test(d.code+' '+d.name)?2:/^FL_DR|^FL_DOWN|flap\s*down/i.test(d.code+' '+d.name)?3:null;
@@ -491,7 +500,7 @@ const isBPField=f=>/^BP_|^DR_BP_CM$/.test(f||'');
 function camIssues(p){const c=p.camFace;if(!c||!c.bad)return[];
  return[{sev:'warn',rule:'camdir',is:c.got==='top'?'Top':'Bottom',should:c.want==='top'?'Cams on top':'Cams on bottom',msg:`Cam locks are on the ${c.got} face (LOCKD ${c.lockd}) but this panel is at ${mm(c.z)} mm. ${c.want==='top'?'At or above':'Below'} ${CAM_H} mm they should be on the ${c.want} face.`}]}
 function checkPart(p){return checkPart0(p).concat(camIssues(p))}
-function checkPart0(p){
+function checkPart0(p){if(p.glassDoor||p.cat==='glass')return[];
  const pv=p.pv,out=[];if(p.cat==='top'||p.cat==='hw'||p.cat==='asm'||isMirror(p))return out;
  const t=effThk(p),hasT=isFinite(t);
  if(isBPField(p.coreField)){
@@ -557,7 +566,7 @@ function boxMinus(A,O){const out=[];let[x0,y0,z0,x1,y1,z1]=A;const[ox0,oy0,oz0,o
  if(oy0>y0)out.push([mx0,y0,z0,mx1,oy0,z1]);if(oy1<y1)out.push([mx0,oy1,z0,mx1,y1,z1]);const my0=Math.max(y0,oy0),my1=Math.min(y1,oy1);
  if(oz0>z0)out.push([mx0,my0,z0,mx1,my1,oz0]);if(oz1<z1)out.push([mx0,my0,oz1,mx1,my1,z1]);return out}
 function cutGrooves(parts){
- const byUnit=new Map();for(const p of parts){if(!p.boxes||p.cat==='top'||p.cat==='asm'||p.cat==='hw'||p.cat==='hinge')continue;if(!byUnit.has(p.unit))byUnit.set(p.unit,[]);byUnit.get(p.unit).push(p)}
+ const byUnit=new Map();for(const p of parts){if(!p.boxes||p.cat==='top'||p.cat==='asm'||p.cat==='hw'||p.cat==='hinge'||p.cat==='glass'||p.glassDoor)continue;if(!byUnit.has(p.unit))byUnit.set(p.unit,[]);byUnit.get(p.unit).push(p)}
  for(const ps of byUnit.values()){
   for(const ins of ps.filter(isInsert)){if(!isOrtho(ins))continue;const B=ins.box;
    for(const h of ps){if(h===ins||isInsert(h)||!isOrtho(h)||h.cat==='front')continue;const A=h.box;
@@ -615,6 +624,7 @@ function build(parts){
  // finishes + cores
  const fins=new Map(),cores=new Map();
  for(const p of parts){
+  if(p.cat==='glass'){p.core='Glass';p.coreField=null;p.issues=[];p.sev=null;p.warn=null;continue}
   if(p.cat==='hinge'){p.core='Hinge';p.coreField=null;p.issues=[];p.sev=null;p.warn=null;continue}
   if(!fins.has(p.finish)){const c=finishColor(p.finish);fins.set(p.finish,{name:p.finish,color:c,guess:c,user:false,count:0,visible:true})};fins.get(p.finish).count++;
   const[c,f]=resolveCore(p.pair||p);p.core=c;p.coreField=f;p.issues=checkPart(p);p.sev=p.issues.some(x=>x.sev==='error')?'error':p.issues.length?'warn':null;p.warn=p.issues.length?p.issues[0].msg:null;
@@ -624,7 +634,7 @@ function build(parts){
  assignCoreColors(cores);
  const wb=bbNew();for(const p of parts)if(bbOk(p.box))bbUnion(wb,p.box);
  const unitList=[...units.values()].sort((a,b)=>(a.id==='—')-(b.id==='—')||(+a.id||0)-(+b.id||0)||String(a.id).localeCompare(String(b.id)));
- state={parts,fins,cores,units:unitList,unitMap:units,tops,blocks,unplaced,wb,sel:new Set(),hidden:new Set(),flags:{front:true,top:true,hw:true,edges:true,xray:false,outline:true,wire:false,hingeThru:true,cams:true},dims:[],mpt:null,cut:Math.ceil(all[5]/10)*10};
+ state={parts,fins,cores,units:unitList,unitMap:units,tops,blocks,unplaced,wb,sel:new Set(),hidden:new Set(),flags:{front:true,top:true,hw:true,edges:true,xray:false,outline:true,wire:false,hingeThru:true,cams:true,open:true},dims:[],mpt:null,cut:Math.ceil(all[5]/10)*10};
  $('#cut').max=state.cut;$('#cut').value=state.cut;$('#cutv').textContent='all';
 }
 function applyTop(t){
@@ -652,13 +662,13 @@ const UNI={};const uni=(p,n)=>{const k=(p===PF?'f':p===PL?'l':'k')+n;if(!(k in U
 const BUF={};function up(name,arr){if(!BUF[name])BUF[name]=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,BUF[name]);gl.bufferData(gl.ARRAY_BUFFER,arr,gl.DYNAMIC_DRAW);return BUF[name]}
 function bindAttr(p,name,buf,size){const l=loc(p,name);if(l<0)return;gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,size,gl.FLOAT,false,0,0)}
 let G={},selG=null;
-const HINGE_LEG={name:'Hinge',color:'#B9C0C8',visible:true,count:0},CAM_LEG={name:'Cam lock',color:'#C9CED4',visible:true,count:0},CAM_BAD={name:'Cam lock (wrong face)',color:'#FF2D46',visible:true,count:0};
-const legendOf=p=>p.cat==='hinge'?(p.kind==='cam'?(p.bad?CAM_BAD:CAM_LEG):HINGE_LEG):prefs.mode==='core'?state.cores.get(p.core):state.fins.get(p.finish);
+const GLASS_LEG={name:'Glass',color:'#BFD9E2',visible:true,count:0},HINGE_LEG={name:'Hinge',color:'#B9C0C8',visible:true,count:0},CAM_LEG={name:'Cam lock',color:'#C9CED4',visible:true,count:0},CAM_BAD={name:'Cam lock (wrong face)',color:'#FF2D46',visible:true,count:0};
+const legendOf=p=>p.cat==='glass'?GLASS_LEG:p.glassDoor?(state.fins.get(p.finish)||GLASS_LEG):p.cat==='hinge'?(p.kind==='cam'?(p.bad?CAM_BAD:CAM_LEG):HINGE_LEG):prefs.mode==='core'?state.cores.get(p.core):state.fins.get(p.finish);
 function partVisible(p){
  const F=state.flags,f=legendOf(p);
  if(p.cat==='asm'||!f||!f.visible||!drawn(p))return false;
  if(state.hidden.has(p.i))return false;
- if(p.cat==='front'&&!F.front)return false;if(p.cat==='top'&&!F.top)return false;if((p.cat==='hw'||p.cat==='hinge')&&!F.hw)return false;if(p.kind==='cam'&&!F.cams)return false;
+ if((p.cat==='front'||p.cat==='glass')&&!F.front)return false;if(p.cat==='top'&&!F.top)return false;if((p.cat==='hw'||p.cat==='hinge')&&!F.hw)return false;if(p.kind==='cam'&&!F.cams)return false;
  if(p.placed!=='tray'&&p.box&&p.box[2]>state.cut)return false;
  return true;
 }
@@ -684,7 +694,7 @@ function geomOf(p){
  const S=useX?segsOf(p).concat(p.xSegs):segsOf(p),seg=new Float32Array(S.length*6);S.forEach((s,k)=>{seg.set(s[0],k*6);seg.set(s[1],k*6+3)});
  p[key]={pos,nor,seg,n:nt,uv,slot};return p[key];
 }
-function glossOf(p){if(p.cat==='hinge')return .55;if(prefs.mode==='core')return .04;const l=p.finish.toLowerCase();return/gloss/.test(l)?.35:/metal|alumin|hardware/.test(l)?.25:/quartz|granite|oasis/.test(l)?.18:.04}
+function glossOf(p){if(p.cat==='glass')return .8;if(p.cat==='hinge'||p.glassDoor)return .55;if(prefs.mode==='core')return .04;const l=p.finish.toLowerCase();return/gloss/.test(l)?.35:/metal|alumin|hardware/.test(l)?.25:/quartz|granite|oasis/.test(l)?.18:.04}
 function imgOfSlot(p,slot){const L=(p.pair||p).lam||p.lam||{},r=slot===1?(L.CZ1||L.CZ):slot===2?(L.CZ2||L.CZ):(L.CZ||L.CZ1);return r&&r.e&&r.e.img||''}
 /* real laminate textures: loaded once, kept in IndexedDB so they also work offline afterwards */
 const TEXS=new Map();let texDBp=null,anisoX;
@@ -703,17 +713,17 @@ function getTex(url){
  texGet(url).then(d=>d?load(d,false):load(url,true));return t}
 function rebuild(){
  const X=state.flags.xray,WF=state.flags.wire,E=state.flags.edges||WF,vis=[];let nO=0,nT=0,nL=0;
- for(const p of state.parts){if(!partVisible(p))continue;const g=geomOf(p),tr=X||p.cat==='hw';vis.push([p,g,tr]);if(tr)nT+=g.n;else nO+=g.n;if(E)nL+=g.seg.length/3}
+ for(const p of state.parts){if(!partVisible(p))continue;const g=geomOf(p),tr=X||p.cat==='hw'||p.cat==='glass';vis.push([p,g,tr]);if(tr)nT+=g.n;else nO+=g.n;if(E)nL+=g.seg.length/3}
  const mk=n=>({n,P:new Float32Array(n*3),N:new Float32Array(n*3),C:new Float32Array(n*4),Gl:new Float32Array(n),I:new Float32Array(n*3),o:0});
  const O=mk(nO),T=mk(nT),LP=new Float32Array(nL*3),LC=new Float32Array(nL*4);let lo=0;
  const ea=X?.22:.42;
  const texOn=prefs.mode==='finish'&&prefs.tex,grp=[new Map(),new Map()];
- for(const[p,g,tr]of vis){const M=grp[tr?1:0];if(!texOn||p.cat==='hinge'){if(!M.has(''))M.set('',[]);M.get('').push([p,g,-1]);continue}
+ for(const[p,g,tr]of vis){const M=grp[tr?1:0];if(!texOn||p.cat==='hinge'||p.cat==='glass'){if(!M.has(''))M.set('',[]);M.get('').push([p,g,-1]);continue}
   for(let f=0;f<g.slot.length;f++){const k=imgOfSlot(p,g.slot[f]);if(!M.has(k))M.set(k,[]);M.get(k).push([p,g,f])}}
  [[O,grp[0]],[T,grp[1]]].forEach(([D,M])=>{D.U=new Float32Array(D.n*2);D.ranges=[];
   for(const[key,list]of M){const start=D.o,av=key&&LAM.avg.get(key);
    for(const[p,g,f]of list){
-    const rgb=hex2rgb(av&&av!=='x'?av:legendOf(p).color),a=X?.2:p.cat==='hw'?.45:1,gs=glossOf(p),id=p.i+1,i0=(id&255)/255,i1=((id>>8)&255)/255,i2=((id>>16)&255)/255,o=D.o,v0=f<0?0:f*6,cnt=f<0?g.n:6;
+    const rgb=hex2rgb(av&&av!=='x'?av:legendOf(p).color),a=X?.2:p.cat==='glass'?.32:p.cat==='hw'?.45:1,gs=glossOf(p),id=p.i+1,i0=(id&255)/255,i1=((id>>8)&255)/255,i2=((id>>16)&255)/255,o=D.o,v0=f<0?0:f*6,cnt=f<0?g.n:6;
     D.P.set(g.pos.subarray(v0*3,(v0+cnt)*3),o*3);D.N.set(g.nor.subarray(v0*3,(v0+cnt)*3),o*3);D.U.set(g.uv.subarray(v0*2,(v0+cnt)*2),o*2);
     for(let k=0;k<cnt;k++){const c=(o+k)*4,j=(o+k)*3;D.C[c]=rgb[0];D.C[c+1]=rgb[1];D.C[c+2]=rgb[2];D.C[c+3]=a;D.Gl[o+k]=gs;D.I[j]=i0;D.I[j+1]=i1;D.I[j+2]=i2}
     D.o+=cnt}
@@ -727,7 +737,7 @@ function rebuild(){
  if(!G.g||G.gwb!==state.wb){const wb=state.wb,step=1000,gx0=Math.floor(wb[0]/step)*step-step,gx1=Math.ceil(Math.max(wb[3],wb[0]+1)/step)*step+step,gy0=Math.floor(wb[1]/step)*step-step,gy1=Math.ceil(Math.max(wb[4],wb[1]+1)/step)*step+step;
   const GR=[],GC=[];for(let x=gx0;x<=gx1;x+=step){GR.push(x,gy0,0,x,gy1,0);GC.push(.45,.48,.5,.25,.45,.48,.5,.25)}for(let y=gy0;y<=gy1;y+=step){GR.push(gx0,y,0,gx1,y,0);GC.push(.45,.48,.5,.25,.45,.48,.5,.25)}
   G.g={n:GR.length/3,bufs:[up('gP',new Float32Array(GR)),up('gC',new Float32Array(GC))]};G.gwb=state.wb}
- updateSelGeo();updateErrGeo();updateHingeGeo();
+ updateSelGeo();updateErrGeo();updateHingeGeo();updateOpenGeo();
 }
 /* selection is drawn as a light overlay, so selecting never rebuilds the model */
 function updateSelGeo(){
@@ -795,6 +805,7 @@ function render(){
  const WF=state.flags.wire;gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,1);if(G.o&&!WF)drawTris(G.o);
  gl.disable(gl.POLYGON_OFFSET_FILL);if(G.l)drawLines(G.l);
  if(G.t&&!WF){gl.depthMask(false);gl.enable(gl.POLYGON_OFFSET_FILL);drawTris(G.t);gl.disable(gl.POLYGON_OFFSET_FILL);gl.depthMask(true)}
+ if(G.open&&!state.flags.wire)drawLines(G.open);
  if(G.hng){gl.disable(gl.DEPTH_TEST);drawLines(G.hng);gl.enable(gl.DEPTH_TEST)}
  if(G.err){gl.disable(gl.DEPTH_TEST);drawLines(G.err);gl.enable(gl.DEPTH_TEST)}
  if(selG){gl.depthFunc(gl.LEQUAL);gl.depthMask(false);drawTris(selG.t);gl.depthMask(true);gl.depthFunc(gl.LESS);gl.disable(gl.DEPTH_TEST);drawLines(selG.l);gl.enable(gl.DEPTH_TEST)}
@@ -1110,6 +1121,16 @@ function buildIssues(){
  S.issues=I;
  S.errParts=new Set(I.error.map(o=>o.p.i));S.warnParts=new Set(I.warn.map(o=>o.p.i).filter(i=>!S.errParts.has(i)));
 }
+/* opening direction: two dashed lines from the handle-side corners meeting at the middle of the hinge side */
+function updateOpenGeo(){
+ G.open=null;if(!state||!state.flags.open)return;const P=[],CL=[];
+ for(const d of state.parts){if(d.cat!=='front'||d.hdirD==null||!d.hinges||!partVisible(d))continue;
+  const[SX,SY,SZ]=d.size.map(v=>Math.abs(v)||1),y=-SY-.8,dir=d.hdirD,W=(x,z)=>add(d.ins,rotP([x,y,z],d.ori));
+  const cc=hex2rgb(legendOf(d).color),lum=.3*cc[0]+.59*cc[1]+.11*cc[2],lc=d.glassDoor||lum<.5?[.96,.97,1]:[.1,.11,.14];
+  const ap=[[0,SZ/2],[SX,SZ/2],[SX/2,SZ],[SX/2,0]][dir],ends=[[[SX,0],[SX,SZ]],[[0,0],[0,SZ]],[[0,0],[SX,0]],[[0,SZ],[SX,SZ]]][dir];
+  for(const e of ends){const L=Math.hypot(ap[0]-e[0],ap[1]-e[1]),n=Math.max(1,Math.round(L/60));for(let k=0;k<n;k++){const t0=k/n,t1=(k+.62)/n;CL.push(...lc,.95,...lc,.95);P.push(...W(e[0]+(ap[0]-e[0])*t0,e[1]+(ap[1]-e[1])*t0),...W(e[0]+(ap[0]-e[0])*t1,e[1]+(ap[1]-e[1])*t1))}}}
+ if(!P.length)return;const n=P.length/3,C=new Float32Array(CL);
+ G.open={n,bufs:[up('opnP',new Float32Array(P)),up('opnC',C)]};dirty=true}
 function updateHingeGeo(){
  G.hng=null;if(!state)return;
  // amber: hinges seen through doors; red: cam locks on the wrong face, seen through panels
@@ -1154,7 +1175,7 @@ function camProps(p){const d=p.panel,n=camPos(p.clen).length;
  return `<header class="ph2"><div><p class="k">Cam lock</p><h2>Edge ${esc(p.pv.edge)}, connection type ${esc(p.pv.EC)}</h2></div><button class="x" aria-label="Close">×</button></header><div class="acts"><button class="pri" data-act="zoom">Zoom</button><button data-act="hide">Hide</button><button data-act="part" data-i="${d.i}">Select panel</button></div>
  <div class="pb"><div class="grp"><dl class="kv"><dt>Panel</dt><dd>${esc(d.name)} (${esc(d.code)})</dd><dt>Edge</dt><dd>EC${esc(p.pv.edge)} = ${esc(p.pv.EC)}</dd><dt>All edges</dt><dd>EC1 ${d.cams[0]}, EC2 ${d.cams[1]}, EC3 ${d.cams[2]}, EC4 ${d.cams[3]}</dd>${d.camFace?`<dt>Face</dt><dd>${d.camFace.got==='top'?'Top':'Bottom'} face${d.camFace.lockd?' (LOCKD '+d.camFace.lockd+')':' (by height rule)'}, panel at ${mm(d.camFace.z)} mm${d.camFace.bad?` <b style="color:var(--orange)">should be ${d.camFace.want}</b>`:''}</dd>`:''}<dt>This cam</dt><dd>${p.line.split('.').pop()} of ${n}, ${mm(p.cpos)} mm along a ${mm(p.clen)} mm edge</dd></dl></div>
  <div class="note">Cams are ${CAM_IN} mm in from the edge, Ø15 × ${CAM_D} mm deep in the inside face, 50 mm from each end of the edge, with more added on edges over 700 mm. These are standard minifix sizes, not read from the file.</div></div>`}
-function partProps(p){if(p.cat==='hinge')return p.kind==='cam'?camProps(p):hingeProps(p);
+function partProps(p){if(p.cat==='glass')return partProps(p.door);if(p.cat==='hinge')return p.kind==='cam'?camProps(p):hingeProps(p);
  const pv=p.pv,t=p.pair||p,u=state.unitMap.get(p.unit),L=p.lam||{},core=state.cores.get(p.core);
  const head=`<header class="ph2"><div><p class="k">${esc(KIND[p.cat]||'Part')}${u&&p.unit!=='—'?` in ${esc(u.kind.toLowerCase())} ${esc(p.unit)}`:''}</p><h2>${esc(p.name)}</h2></div><button class="x" aria-label="Close">×</button></header>`;
  const acts=`<div class="acts"><button class="pri" data-act="zoom">Zoom</button><button data-act="hide">Hide</button><button data-act="iso">Isolate</button>${u&&p.unit!=='—'?`<button data-act="cab" data-u="${esc(p.unit)}">Cabinet</button>`:''}</div>`;
@@ -1207,7 +1228,7 @@ function renderChrome(){
  $('#cErr').textContent=state.issues.error.length;$('#cWarn').textContent=state.issues.warn.length;$('#cNote').textContent=state.issues.note.length;
  $('#cMat').textContent=list.length;$('#cCab').textContent=state.units.filter(u=>u.id!=='—').length;$('#cParts').textContent=state.parts.length;$('#cLam').textContent=(state.lamUsed||[]).length;
  const miss=(state.lamUsed||[]).filter(u=>!u.res.e).length,d=$('#dbDot');d.className='dot'+(miss?' bad':'');d.title=miss?plural(miss,'decor')+' missing from the database':'Every decor found in the database';
- const nh=state.parts.filter(p=>p.cat==='hinge'&&p.kind!=='cam').length,nc=state.parts.filter(p=>p.kind==='cam').length;$('#sub').textContent=`${plural(state.parts.length-nh-nc,'part')}, ${plural(state.units.filter(u=>u.id!=='—').length,'cabinet')}${nh?', '+plural(nh,'hinge'):''}${nc?', '+plural(nc,'cam lock'):''}`;
+ const nh=state.parts.filter(p=>p.cat==='hinge'&&p.kind!=='cam').length,nc=state.parts.filter(p=>p.kind==='cam').length,ng=state.parts.filter(p=>p.cat==='glass').length;$('#sub').textContent=`${plural(state.parts.length-nh-nc-ng,'part')}, ${plural(state.units.filter(u=>u.id!=='—').length,'cabinet')}${nh?', '+plural(nh,'hinge'):''}${nc?', '+plural(nc,'cam lock'):''}`;
  $('#mCore').classList.toggle('on',core);$('#mFin').classList.toggle('on',!core);
  $('#stErr').textContent=e?plural(e,'panel')+' with errors':'No errors';$('#stErr').style.color=e?'':'var(--green)';
  renderIssues();vpLabel();updateStatus();
@@ -1314,6 +1335,7 @@ $('#bTex').onclick=()=>{prefs.tex=state&&prefs.mode!=='finish'?true:!prefs.tex;$
 function setWire(w){if(!state)return;state.flags.wire=w;$('#bShaded').classList.toggle('on',!w);$('#bWire').classList.toggle('on',w);rebuild();vpLabel()}
 $('#bHingeThru').onclick=e=>{if(!state)return;state.flags.hingeThru=!state.flags.hingeThru;e.currentTarget.classList.toggle('on',state.flags.hingeThru);updateHingeGeo()};
 $('#bCams').onclick=()=>{if(!state)return;state.flags.cams=!state.flags.cams;$('#bCams').classList.toggle('on',state.flags.cams);$('#bCams').setAttribute('aria-pressed',state.flags.cams);rebuild();updateStatus&&updateStatus()};
+$('#bOpen').onclick=()=>{if(!state)return;state.flags.open=!state.flags.open;$('#bOpen').classList.toggle('on',state.flags.open);$('#bOpen').setAttribute('aria-pressed',state.flags.open);updateOpenGeo()};
 $('#bShaded').onclick=()=>setWire(false);$('#bWire').onclick=()=>setWire(true);
 function setDims(on){prefs.dims=on;$('#bDims').classList.toggle('on',on);$('#bDims').setAttribute('aria-pressed',on);if(on&&prefs.measure)setMeasure(false);refreshDims()}
 function setMeasure(on){prefs.measure=on;$('#bMeasure').classList.toggle('on',on);$('#bMeasure').setAttribute('aria-pressed',on);if(state){const l=state.dims[state.dims.length-1];if(!on&&l&&l.kind==='pt'&&!l.b)state.dims.pop();dirty=true;updateStatus()}}
@@ -1346,7 +1368,7 @@ function openDoc(i){
  const d=docs[i];if(!d)return;
  try{const parts=parseXML(d.text);cur=i;d.n=parts.filter(p=>p.cat!=='hinge').length;
   build(parts);linkLam();$('#msg').style.display='none';
-  ['#bFronts','#bTops','#bHw','#bEdges'].forEach(i=>$(i).classList.add('on'));$('#bOutline').classList.toggle('on',state.flags.outline);$('#bShaded').classList.add('on');$('#bWire').classList.remove('on');$('#bHingeThru').classList.add('on');$('#bCams').classList.add('on');$('#bXray').classList.remove('on');
+  ['#bFronts','#bTops','#bHw','#bEdges'].forEach(i=>$(i).classList.add('on'));$('#bOutline').classList.toggle('on',state.flags.outline);$('#bShaded').classList.add('on');$('#bWire').classList.remove('on');$('#bHingeThru').classList.add('on');$('#bCams').classList.add('on');$('#bOpen').classList.add('on');$('#bXray').classList.remove('on');
   closeDD();rebuild();renderStats();partsShown=150;renderTab();renderInfo();updateChrome();isoStep=0;document.querySelector('[data-view=iso]').classList.remove('on');setView('iso');renderFiles();document.title=d.name+' | FabSketch XML Viewer';
   window.__viewer={state,cam,pick,afterSel,focusSel};
  }catch(err){msg(d.name+': '+err.message)}
