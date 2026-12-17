@@ -256,6 +256,7 @@ details.raw td:first-child{color:var(--mute);width:42%}
 .callout .cx{position:absolute;top:4px;right:4px;width:20px;height:20px;border:0;border-radius:5px;background:transparent;color:#ffb3ad;font-size:15px;line-height:1;cursor:pointer}
 .callout .cx:hover{background:rgba(255,255,255,.1);color:#fff}
 .callout:hover{border-color:#ff8a84}
+.callout em{font-style:normal;color:#ff9a94;font-weight:600}
 </style>
 </head>
 <body>
@@ -513,7 +514,58 @@ function effThk(p){const pv=p.pv,t=parseFloat(pv.Thicknesss);if(isFinite(t))retu
 const isBPField=f=>/^BP_|^DR_BP_CM$/.test(f||'');
 function camIssues(p){const c=p.camFace;if(!c||!c.bad)return[];
  return[{sev:'warn',rule:'camdir',is:c.got==='top'?'Top':'Bottom',should:c.want==='top'?'Cams on top':'Cams on bottom',msg:`Cam locks are on the ${c.got} face (LOCKD ${c.lockd}) but this panel is at ${mm(c.z)} mm. ${c.want==='top'?'At or above':'Below'} ${CAM_H} mm they should be on the ${c.want} face.`}]}
-function checkPart(p){return checkPart0(p).concat(camIssues(p),p.hingeIssue?[p.hingeIssue]:[])}
+function checkPart(p){return checkPart0(p).concat(camIssues(p),p.hingeIssue?[p.hingeIssue]:[],p.layoutIssues||[])}
+/* ---------- layout checks ---------- */
+const FRONT_GAP=2;
+const DRAWER_BOX=/^DR_(?!F)|^AT_|^DB_|drawer box/i;
+const isDrawerFascia=p=>p.cat==='front'&&/^DR_F|drawer front|drawer fascia/i.test(p.code+' '+p.name);
+const isShutterFascia=p=>p.cat==='front'&&!isDrawerFascia(p)&&(/DOOR|shutter/i.test(p.code+' '+p.name)||p.pv.HT!=null);
+const ovl=(a0,a1,b0,b1)=>Math.min(a1,b1)-Math.max(a0,b0);
+function checkLayout(parts,units){
+ for(const p of parts)p.layoutIssues=[];
+ const add_=(p,x)=>{if(!p.layoutIssues)p.layoutIssues=[];p.layoutIssues.push(x)};
+ const B=p=>(p.base||p).box;
+ // 1. fascia used for the wrong job
+ for(const f of parts){if(f.cat!=='front'||!f.box)continue;const u=units.get(f.unit);if(!u||f.unit==='—')continue;const b=B(f);
+  const boxes=u.parts.filter(q=>q!==f&&q.cat!=='front'&&DRAWER_BOX.test(q.code+' '+q.name)&&q.box&&(()=>{const c=B(q),zc=(c[2]+c[5])/2;return zc>=b[2]-5&&zc<=b[5]+5&&(ovl(c[0],c[3],b[0],b[3])>10||ovl(c[1],c[4],b[1],b[4])>10)})());
+  const box=boxes.length>0;let bz0=1e9,bz1=-1e9;for(const q of boxes){const c=B(q);bz0=Math.min(bz0,c[2]);bz1=Math.max(bz1,c[5])}
+  const actsAsDrawer=box&&(b[5]-b[2])<=(bz1-bz0)+120;
+  if(isShutterFascia(f)&&actsAsDrawer&&!f.glassDoor)add_(f,{sev:'error',rule:'fascia',is:'Shutter',should:'Drawer fascia',msg:'A shutter fascia is used on a drawer. Drawers need a drawer fascia (DR_F).'});
+  else if(isDrawerFascia(f)&&(f.pv.HT!=null||!box))add_(f,{sev:'error',rule:'fascia',is:'Drawer fascia',should:'Shutter',msg:f.pv.HT!=null?'A drawer fascia has hinges, so it is being used as a shutter. Use a shutter fascia.':'A drawer fascia has no drawer box behind it, so it is being used as a shutter. Use a shutter fascia.'})}
+ // 2. same-level shelves inside one cabinet: one plain shelf per height, the rest must be the _OP version
+ const SH=/^(SF_)?(FS|AS)(_OP)?$/i;
+ for(const u of units.values()){if(u.id==='—')continue;const sh=u.parts.filter(p=>SH.test(p.code)&&p.box);if(sh.length<2)continue;
+  const ori=(sh[0].ori||[0,0,0]),ex=rotP([1,0,0],ori),uo=p=>{const b=B(p);return[Math.min(dot([b[0],b[1],0],ex),dot([b[3],b[4],0],ex)),Math.max(dot([b[0],b[1],0],ex),dot([b[3],b[4],0],ex))]};
+  const lv=new Map();for(const p of sh){const z=Math.round(B(p)[2]);let k=[...lv.keys()].find(k=>Math.abs(k-z)<=1.5);if(k==null){k=z;lv.set(k,[])}lv.get(k).push(p)}
+  for(const[z,ps]of lv){if(ps.length<2)continue;ps.sort((a,b)=>uo(a)[0]-uo(b)[0]);
+   const plain=ps.filter(p=>!/_OP$/i.test(p.code)),lead=plain[0]||ps[0],base=lead.code.replace(/_OP$/i,'').toUpperCase(),hz=mm(z);
+   const nm=c=>/AS/i.test(c)?'adjustable shelf':'fixed shelf';
+   for(const p of plain.slice(1))add_(p,{sev:'error',rule:'samelevel',is:p.code,should:base+'_OP',msg:`There is already a ${nm(base)} (${lead.code}) at ${hz} mm in this cabinet. A shelf at the same level must be ${base}_OP (same level ${nm(base)}).`});
+   for(const p of ps)if(/_OP$/i.test(p.code)&&p.code.replace(/_OP$/i,'').toUpperCase()!==base)add_(p,{sev:'error',rule:'samelevel',is:p.code,should:base+'_OP',msg:`This same-level shelf is ${p.code}, but the shelf it lines up with at ${hz} mm is ${lead.code}. Use ${base}_OP.`})}}
+ // 3. cabinets overlapping each other
+ const cb=new Map();for(const u of units.values()){if(u.id==='—')continue;const b=bbNew();for(const p of u.parts)if(p.box&&p.cat!=='front'&&p.cat!=='top'&&p.cat!=='hinge'&&p.cat!=='glass'&&p.cat!=='asm'&&p.cat!=='hw')bbUnion(b,B(p));if(bbOk(b))cb.set(u,b)}
+ const U=[...cb.keys()];
+ for(let i=0;i<U.length;i++)for(let j=i+1;j<U.length;j++){const a=cb.get(U[i]),b=cb.get(U[j]),o=[ovl(a[0],a[3],b[0],b[3]),ovl(a[1],a[4],b[1],b[4]),ovl(a[2],a[5],b[2],b[5])];
+  if(!o.every(v=>v>1))continue;
+  // real clash: a panel of one cabinet running into a panel of the other
+  const TRIM=/FPA|FILLER|^F_|ARC|MODESTY|END_|RP_18|WALL_PANEL|SKIRT|PLINTH|LEDGE|GOLA/i,car=p=>p.box&&!['front','top','hinge','glass','asm','hw'].includes(p.cat)&&!TRIM.test(p.code+' '+p.name),pa=U[i].parts.filter(car),pb=U[j].parts.filter(car);
+  let hit=null;for(const p of pa){const c=B(p);for(const q of pb){const d=B(q),v=[ovl(c[0],c[3],d[0],d[3]),ovl(c[1],c[4],d[1],d[4]),ovl(c[2],c[5],d[2],d[5])];if(v.every(x=>x>1)){hit=[p,q,v];break}}if(hit)break}
+  if(hit){const[p,q,v]=hit,t=Math.min(...v);add_(p,{sev:'error',rule:'overlap',is:fmt(t)+' mm into',should:'No overlap',msg:`Cabinet ${U[i].id} runs ${fmt(t)} mm into cabinet ${U[j].id} (${p.name} clashes with ${q.name}).`});
+   add_(q,{sev:'error',rule:'overlap',is:fmt(t)+' mm into',should:'No overlap',msg:`Cabinet ${U[j].id} runs ${fmt(t)} mm into cabinet ${U[i].id} (${q.name} clashes with ${p.name}).`})}}
+ // 4. fronts: overlapping each other or out of line with the front beside them
+ const F=parts.filter(p=>p.cat==='front'&&p.box);
+ const ax=b=>(b[3]-b[0])<(b[4]-b[1])?0:1; // thin horizontal axis = facing
+ for(let i=0;i<F.length;i++)for(let j=i+1;j<F.length;j++){const a=B(F[i]),b=B(F[j]),k=ax(a);if(ax(b)!==k)continue;
+  const w=1-k,depth=ovl(a[k],a[k+3],b[k],b[k+3]);if(depth<-25)continue;
+  const ow=ovl(a[w],a[w+3],b[w],b[w+3]),oz=ovl(a[2],a[5],b[2],b[5]),gap=-ow;
+  if(ow>1&&oz>1&&depth>-2){const x={sev:'error',rule:'frontovl',is:'Overlap',should:'Gap',msg:`Overlaps ${F[j===i?i:j].name} by ${fmt(Math.min(ow,oz))} mm.`};add_(F[i],x);add_(F[j],{...x,msg:`Overlaps ${F[i].name} by ${fmt(Math.min(ow,oz))} mm.`});continue}
+  const zg=Math.max(b[2]-a[5],a[2]-b[5]);
+  const side=gap>-1&&gap<=10&&oz>Math.min(a[5]-a[2],b[5]-b[2])*.5,stack=zg>-1&&zg<=10&&ow>Math.min(a[w+3]-a[w],b[w+3]-b[w])*.5;
+  if(side||stack){const g=side?gap:zg;if(Math.abs(g-FRONT_GAP)>.2){const t=fmt(Math.round(g*10)/10);
+    add_(F[i],{sev:'error',rule:'gap',is:t+' mm',should:FRONT_GAP+' mm',msg:`Gap to ${F[j].name} is ${t} mm. Shutters and drawers need a ${FRONT_GAP} mm gap.`});
+    add_(F[j],{sev:'error',rule:'gap',is:t+' mm',should:FRONT_GAP+' mm',msg:`Gap to ${F[i].name} is ${t} mm. Shutters and drawers need a ${FRONT_GAP} mm gap.`})}}
+  if(F[i].unit!==F[j].unit&&gap>=-1&&gap<=10&&oz>Math.min(a[5]-a[2],b[5]-b[2])*.5){for(const[e,lab]of[[5,'Top'],[2,'Bottom']]){const d=Math.abs(a[e]-b[e]);if(d>1&&d<=15){add_(F[i],{sev:'warn',rule:'align',is:fmt(d)+' mm off',should:'In line',msg:`${lab} edge is ${fmt(d)} mm out of line with ${F[j].name} next to it.`});add_(F[j],{sev:'warn',rule:'align',is:fmt(d)+' mm off',should:'In line',msg:`${lab} edge is ${fmt(d)} mm out of line with ${F[i].name} next to it.`})}}}}
+}
 /* hinge type from the cabinet: L corner -> HT 5 (TH 52), blind corner (FP blind panel + FPA corner fillers) -> HT 4 (W90),
    inset (coverType 0) -> HT 3 (16 crank), 9 mm cover on the hinge side -> HT 2 (9.5 crank), otherwise full overlay -> HT 1 */
 function hingeExpect(d,ups){const codes=ups.map(q=>q.code||'');
@@ -649,7 +701,7 @@ function build(parts){
   const b=bbNew();for(const bx of t.baseBoxes)for(const c of bx)bbAdd(b,c);t.center=[(b[0]+b[3])/2,(b[1]+b[4])/2,0];
   applyTop(t);
  }
- checkHinges(parts,units);
+ checkHinges(parts,units);checkLayout(parts,units);
  // finishes + cores
  const fins=new Map(),cores=new Map();
  for(const p of parts){
@@ -860,7 +912,7 @@ function placeSelBar(){
  if(top<40)top=40;left=Math.max(8,Math.min(left,W-w-8));selBar.style.left=left+'px';selBar.style.top=top+'px';
 }
 function selCab(){if(!state||!state.sel.size)return null;const ids=[...state.sel],u0=state.parts[ids[0]].unit;if(u0==='—'||ids.some(i=>state.parts[i].unit!==u0))return null;const u=state.unitMap.get(u0);return u&&u.parts.filter(q=>drawn(q)&&q.cat!=='asm').every(q=>state.sel.has(q.i))?u:null}
-function selLabel(){const u=selCab();if(u)return u.kind+' '+u.id;return state.sel.size===1?state.parts[[...state.sel][0]].name:plural(state.sel.size,'part')}
+function selLabel(){const u=selCab();if(u)return u.kind+' '+u.id;{const ps=[...state.sel].map(i=>state.parts[i]),g=ps.find(q=>q.cat==='glass');if(g&&ps.length===2&&state.sel.has(g.door.i))return g.door.name}return state.sel.size===1?state.parts[[...state.sel][0]].name:plural(state.sel.size,'part')}
 function doAct(a){if(!state)return;hideCtx();
  if(a==='zoom')focusSel();else if(a==='hide')hideSel();else if(a==='iso')isolateSel();else if(a==='unhide')unhideAll();
  else if(a==='open')toggleOpenSel();else if(a==='dims')setDims(!prefs.dims);else if(a==='measure')setMeasure(true);else if(a==='clear'){state.sel.clear();afterSel()}
@@ -885,11 +937,12 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!ctx.hidden){hideCtx();e.sto
 cv.addEventListener('wheel',hideCtx,{passive:true});
 /* ---------- warning popups pinned to cabinets with hinge errors ---------- */
 const callLayer=document.createElement('div');callLayer.className='callouts';view.appendChild(callLayer);
+const POP_RULES={hinge:'Wrong hinge',gap:'Wrong gap',fascia:'Wrong fascia',overlap:'Cabinets overlap',samelevel:'Same-level shelf',frontovl:'Fronts overlap'};
 function cabAlerts(){if(!state)return[];if(!state.dismissed)state.dismissed=new Set();const m=new Map();
- for(const p of state.parts)if(p.hingeIssue&&p.unit!=='—'&&partVisible(p)){if(!m.has(p.unit))m.set(p.unit,[]);m.get(p.unit).push(p)}
- return[...m.entries()].filter(([u])=>!state.dismissed.has(u)).map(([u,ds])=>({u:state.unitMap.get(u),ds}))}
-function buildCallouts(){const A=cabAlerts();callLayer.innerHTML=A.map(a=>{const d=a.ds[0],x=d.hingeIssue,w=d.hingeWant;
-  return`<div class="callout" data-u="${esc(a.u.id)}"><button class="cx" aria-label="Dismiss">×</button><b>${esc(a.u.kind)} ${esc(a.u.id)}: wrong hinge</b><span>${esc(w.why)} needs ${esc(w.want)}. ${a.ds.length>1?a.ds.length+' shutters have':'Shutter has'} ${esc(x.is)}.</span><i></i></div>`}).join('');
+ for(const p of state.parts){if(p.unit==='—'||!p.issues||!partVisible(p))continue;for(const x of p.issues)if(x.sev==='error'&&POP_RULES[x.rule]){if(!m.has(p.unit))m.set(p.unit,[]);m.get(p.unit).push([p,x])}}
+ return[...m.entries()].filter(([u])=>!state.dismissed.has(u)).map(([u,xs])=>({u:state.unitMap.get(u),xs}))}
+function buildCallouts(){const A=cabAlerts();callLayer.innerHTML=A.map(a=>{const[p,x]=a.xs[0],kinds=[...new Set(a.xs.map(e=>POP_RULES[e[1].rule]))],more=a.xs.length-1;
+  return`<div class="callout" data-u="${esc(a.u.id)}"><button class="cx" aria-label="Dismiss">×</button><b>${esc(a.u.kind)} ${esc(a.u.id)}: ${esc(kinds.join(', '))}</b><span>${esc(p.name)}: ${esc(x.msg)}${more?` <em>+${more} more</em>`:''}</span><i></i></div>`}).join('');
  callLayer.querySelectorAll('.callout').forEach(el=>{const u=el.dataset.u;
   el.querySelector('.cx').onclick=e=>{e.stopPropagation();state.dismissed.add(u);buildCallouts();dirty=true};
   el.onclick=()=>{const un=state.unitMap.get(u);if(un)setSel(un.parts.filter(q=>drawn(q)&&q.cat!=='asm').map(q=>q.i),true)}});dirty=true}
@@ -1155,6 +1208,15 @@ function clickSelect(p,additive,part){
  else{const same=allIn&&state.sel.size===ids.length;state.sel.clear();if(!same)ids.forEach(i=>state.sel.add(i))}
  afterSel();if(prefs.autoZoom&&state.sel.size)focusSel();
 }
+function glassGroup(d){return[d.i,...state.parts.filter(q=>q.cat==='glass'&&q.door===d).map(q=>q.i)]}
+function dblSelect(p,x,y,prev){
+ const gd=p.cat==='glass'?p.door:p.glassDoor?p:null;
+ if(gd){const ids=glassGroup(gd),was=prev||state.sel,already=ids.every(i=>was.has(i))&&was.size===ids.length;
+  if(!already){setSel(ids);return}
+  // shutter already picked: look through the glass at what is behind it
+  const hid=ids.filter(i=>!state.hidden.has(i));hid.forEach(i=>state.hidden.add(i));rebuild();const q=pick(x,y);hid.forEach(i=>state.hidden.delete(i));rebuild();
+  if(q){state.sel.clear();clickSelect(q,false,true)}return}
+ state.sel.clear();clickSelect(p,false,true)}
 function setSel(ids,fly){state.sel=new Set(ids);afterSel();if(fly)focusSel()}
 function afterSel(){refreshDims();updateSelGeo();renderInfo();syncRowSel();syncIssSel();updateStatus();if(openDD==='core')renderCoreDD()}
 function afterVis(){buildCallouts();rebuild();renderInfo();renderTab();updateChrome();renderChrome();if(openDD==='core')renderCoreDD()}
@@ -1198,8 +1260,8 @@ const up2=e=>{
  if(ptrs.size===0&&!multiTouch&&moved<6&&e.type==='pointerup'&&btn===2){openCtx(e.clientX,e.clientY);return}
  if(ptrs.size===0&&!multiTouch&&moved<6&&e.type==='pointerup'&&btn===0){
   const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,now=performance.now(),p=pick(x,y);
-  if(lastTap&&now-lastTap.t<350&&Math.hypot(x-lastTap.x,y-lastTap.y)<12){lastTap=null;if(p){state.sel.clear();clickSelect(p,false,true)}return}
-  lastTap={t:now,x,y};if(prefs.measure){measureClick(p,x,y);return}clickSelect(p,prefs.multi||e.ctrlKey||e.metaKey||e.shiftKey);
+  if(lastTap&&now-lastTap.t<350&&Math.hypot(x-lastTap.x,y-lastTap.y)<12){const prev=lastTap.prev;lastTap=null;if(p)dblSelect(p,x,y,prev);return}
+  lastTap={t:now,x,y,prev:new Set(state.sel)};if(prefs.measure){measureClick(p,x,y);return}clickSelect(p,prefs.multi||e.ctrlKey||e.metaKey||e.shiftKey);
  }
 };
 cv.addEventListener('pointerup',up2);cv.addEventListener('pointercancel',up2);
@@ -1264,7 +1326,7 @@ function buildIssues(){setTimeout(buildCallouts,0);
 function updateOpenGeo(){
  G.open=null;if(!state||!state.flags.open)return;const P=[],CL=[];
  for(const d of state.parts){if(d.cat!=='front'||d.hdirD==null||!d.hinges||!partVisible(d))continue;
-  const[SX,SY,SZ]=d.size.map(v=>Math.abs(v)||1),y=-SY-.8,dir=d.hdirD,W=(x,z)=>add(d.ins,rotP([x,y,z],d.ori));
+  const[SX,SY,SZ]=d.size.map(v=>Math.abs(v)||1),y=-SY-.8,dir=d.hdirD,mv=d.openT>.001?moveFn(d,d.openT):null,W=(x,z)=>{const q=add(d.ins,rotP([x,y,z],d.ori));return mv?mv(q):q};
   const cc=hex2rgb(legendOf(d).color),lum=.3*cc[0]+.59*cc[1]+.11*cc[2],lc=d.glassDoor||lum<.5?[.96,.97,1]:[.1,.11,.14];
   const ap=[[0,SZ/2],[SX,SZ/2],[SX/2,SZ],[SX/2,0]][dir],ends=[[[SX,0],[SX,SZ]],[[0,0],[0,SZ]],[[0,0],[SX,0]],[[0,SZ],[SX,SZ]]][dir];
   for(const e of ends){const L=Math.hypot(ap[0]-e[0],ap[1]-e[1]),n=Math.max(1,Math.round(L/60));for(let k=0;k<n;k++){const t0=k/n,t1=(k+.62)/n;CL.push(...lc,.95,...lc,.95);P.push(...W(e[0]+(ap[0]-e[0])*t0,e[1]+(ap[1]-e[1])*t0),...W(e[0]+(ap[0]-e[0])*t1,e[1]+(ap[1]-e[1])*t1))}}}
@@ -1409,7 +1471,7 @@ document.querySelectorAll('[data-if]').forEach(b=>b.onclick=()=>{issFilter=b.dat
 function renderWarnDD(){renderIssues()}
 function stepIssue(d){if(!state)return;const ids=issRows().map(([o])=>o.p.i);if(!ids.length)return;const cur=[...state.sel][0],k=ids.indexOf(cur);const n=ids[(k<0?(d>0?0:ids.length-1):(k+d+ids.length)%ids.length)];setSel([n],true);const r=document.querySelector(`#issTbl [data-p="${n}"]`);if(r)r.scrollIntoView({block:'nearest'})}
 function vpLabel(){if(!state)return;const v=document.querySelector('.rb[data-view].on');$('#vplabel').textContent=`[ ${v?v.title.split(' ')[0]:'Custom'} ] [ ${state.flags.wire?'Wireframe':state.flags.xray?'X-ray':'Shaded'} ] [ ${cam.ortho?'Ortho':'Perspective'} ] [ ${prefs.mode==='core'?'By core':'By finish'} ]`}
-function updateStatus(){if(!state)return;const n=state.sel.size;const last=state.dims[state.dims.length-1];$('#stSel').textContent=prefs.measure?(last&&last.kind==='pt'&&!last.b?'Measure: click the second corner':'Measure: click the first corner'):n?(selCab()||n===1?selLabel()+' selected':plural(n,'part')+' selected'):'Nothing selected';$('#stHid').textContent=state.hidden.size+' hidden'}
+function updateStatus(){if(!state)return;const n=state.sel.size;const last=state.dims[state.dims.length-1];$('#stSel').textContent=prefs.measure?(last&&last.kind==='pt'&&!last.b?'Measure: click the second corner':'Measure: click the first corner'):n?selLabel()+' selected':'Nothing selected';$('#stHid').textContent=state.hidden.size+' hidden'}
 
 /* ---------- sidebar ---------- */
 let tab='mat',query='',partsShown=150;
