@@ -542,7 +542,7 @@ function check(parts,opts){
   if(finish==='Shutter Finish'){
    const decs=new Map();
    rows.forEach((row,k)=>{const x=cab.parts[k];if(x.r.role!=='exposed')return;for(const f of MAIN){const ci=x.S[f];if(ci.type==='decor'||ci.type==='unknown'){if(!decs.has(ci.code))decs.set(ci.code,[]);decs.get(ci.code).push(k)}}});
-   if(decs.size>1){const list=[...decs.keys()];rows.forEach((row,k)=>{if(cab.parts[k].r.role!=='exposed'||row.status==='ERROR')return;row.status='REVIEW';row.reason+=` The cabinet's shutter-finish panels use ${list.length} different decoratives (${list.join(', ')}).`;row.fix=row.fix||'use one decorative on all shutter-finish panels'})}
+   if(decs.size>1){const list=[...decs.keys()];rows.forEach((row,k)=>{if(cab.parts[k].r.role!=='exposed'||row.status==='ERROR')return;row.status='REVIEW';row.reason+=` The cabinet's shutter-finish panels use ${list.length} different decoratives (${list.join(', ')}).`;row.fix=row.fix||'use one decorative on all shutter-finish panels';row.short=`Mixed laminates on the shutter finish panels (${list.join(', ')}). Use one.`})}
   }
   const rank={ERROR:2,REVIEW:1,PASS:0};
   const status=rows.reduce((s,r)=>r.skip?s:(rank[r.status]>rank[s]?r.status:s),'PASS');
@@ -561,15 +561,15 @@ function evalPart(x,finish,ctx,linerTxt){
  const row={i:p.i,line:p.line,code:p.code,name:p.name,finishText:p.finish,role:r.role,roleWhy:r.why,surfaces:{},status:'PASS',reason:'',fix:'',skip:false};
  for(const k of SURF)if(S[k].type!=='none')row.surfaces[k]=S[k].code;
  row.lam=MAIN.map(k=>S[k]).concat([S.PSM,S.EM]).filter(ci=>ci.type!=='none').map(ci=>ci.code).filter((c,k,a)=>a.indexOf(c)===k).join(' / ')||'—';
- const set=(st,reason,fix)=>{row.status=st;row.reason=reason;row.fix=fix||''};
+ const set=(st,reason,fix,short)=>{row.status=st;row.reason=reason;row.fix=fix||'';row.short=short||''};const L1=[...ctx.liners].includes('GL6965SUD')?'GL6965SUD':[...ctx.liners][0];
  const mains=MAIN.filter(k=>S[k].type!=='none');
  const typ=t=>mains.filter(k=>S[k].type===t);
  const nolam=SURF.filter(k=>S[k].type==='nolam');
  const unknown=SURF.filter(k=>S[k].type==='unknown');
  const edgeNote=S.EM.type!=='none'?` Edge laminate EM is ${label(S.EM)}${S.EM.type==='unknown'?' (not in the laminate database)':''}.`:'';
  if(r.role==='nonlam'){row.skip=true;set('PASS','Not a laminate surface ('+r.why+'). Not checked.');return row}
- if(nolam.length){set('REVIEW',`${nolam.join(', ')} is set to ${S[nolam[0]].code} (no laminate). Confirm this part is meant to be unlaminated.`,`set ${nolam[0]} to a laminate code`);return row}
- if(!mains.length){set('ERROR','No laminate is assigned: CZ is empty.',r.role==='carcass'?'set CZ to '+linerTxt:'assign the laminate');return row}
+ if(nolam.length){set('REVIEW',`${nolam.join(', ')} is set to ${S[nolam[0]].code} (no laminate). Confirm this part is meant to be unlaminated.`,`set ${nolam[0]} to a laminate code`,`No laminate (${S[nolam[0]].code}). Add a laminate.`);return row}
+ if(!mains.length){set('ERROR','No laminate is assigned: CZ is empty.',r.role==='carcass'?'set CZ to '+linerTxt:'assign the laminate',r.role==='carcass'?`No laminate. Use ${L1}.`:'No laminate. Add the laminate.');return row}
 
  if(r.role==='carcass'){
   const bad=mains.filter(k=>S[k].type!=='liner');
@@ -577,13 +577,13 @@ function evalPart(x,finish,ctx,linerTxt){
   const k=bad[0],ci=S[k];
   if(finish==='Carcass Finish'||finish==='Fronts only'||finish==='Unclear'){
    const what=ci.type==='carcassLam'?`${label(ci)}, a different carcass laminate,`:ci.type==='system'?`a non-laminate material (${ci.code})`:ci.type==='unknown'?`${ci.code}, a code not in the laminate database,`:label(ci);
-   set('ERROR',`Carcass-finish part uses ${what} in ${k}. Carcass parts must use ${linerTxt}.`,`change ${bad.join(', ')} to ${linerTxt}`);return row}
-  set('REVIEW',`${k} is ${label(ci)} on a part not named as shutter finish, inside a shutter-finish cabinet. Confirm this face is exposed, or change it to ${linerTxt}.`,`confirm, or change ${k} to ${linerTxt}`);return row
+   set('ERROR',`Carcass-finish part uses ${what} in ${k}. Carcass parts must use ${linerTxt}.`,`change ${bad.join(', ')} to ${linerTxt}`,ci.type==='decor'||ci.type==='glass'?`Shutter finish laminate ${ci.code} on a carcass finish unit. Use ${L1}.`:`${ci.code} is not a carcass laminate. Use ${L1}.`);return row}
+  set('REVIEW',`${k} is ${label(ci)} on a part not named as shutter finish, inside a shutter-finish cabinet. Confirm this face is exposed, or change it to ${linerTxt}.`,`confirm, or change ${k} to ${linerTxt}`,`Decor ${ci.code} on a carcass part in a shutter finish unit. Check it, or use ${L1}.`);return row
  }
 
  if(r.role==='openshelf'){
   const bad=mains.filter(k=>S[k].type!=='liner');
-  if(bad.length){const ci=S[bad[0]];set(finish==='Shutter Finish'?'REVIEW':'ERROR',`Open-shelf body ${bad[0]} is ${label(ci)}${ci.type==='carcassLam'?', a different carcass laminate':''}. The body must be ${linerTxt}; the decorative goes in PSM.`,`change ${bad.join(', ')} to ${linerTxt}`);return row}
+  if(bad.length){const ci=S[bad[0]];set(finish==='Shutter Finish'?'REVIEW':'ERROR',`Open-shelf body ${bad[0]} is ${label(ci)}${ci.type==='carcassLam'?', a different carcass laminate':''}. The body must be ${linerTxt}; the decorative goes in PSM.`,`change ${bad.join(', ')} to ${linerTxt}`,`Open shelf body in ${ci.code}. Use ${L1}; decor goes in PSM.`);return row}
   if(S.PSM.type==='none'){set('PASS',`Open-shelf panel on the liner ${label(S.CZ)}; no decorative PSM is set.`);return row}
   set('PASS',`Carcass-laminate body ${label(S.CZ)} with decorative PSM ${label(S.PSM)}.`);return row
  }
@@ -591,30 +591,30 @@ function evalPart(x,finish,ctx,linerTxt){
  const face=S.CZ1.type!=='none'?S.CZ1:S.CZ,faceK=S.CZ1.type!=='none'?'CZ1':'CZ';
  if(r.role==='front'){
   const what=r.why==='shutter-finish filler'?'Shutter-finish filler':'Front';
-  if(face.type==='none'){set('ERROR',`${what} has no outer laminate: CZ and CZ1 are empty.`,'set CZ and CZ1 to the decorative laminate');return row}
-  if(face.type==='liner'){set('REVIEW',`${what} outer face ${faceK} is the carcass liner ${label(face)}. Fronts normally take a decorative laminate.`,`confirm, or set ${faceK} to the decorative laminate`);return row}
-  if(face.type==='carcassLam'){set('REVIEW',`${what} outer face ${faceK} is ${label(face)}, which the database lists as a carcass laminate.`,`confirm the ${faceK} laminate`);return row}
-  if(face.type==='system'){set('REVIEW',`${what} outer face ${faceK} is a non-laminate material (${face.code}${p.finish?', '+p.finish:''}).`,'confirm the front material');return row}
-  if(S.CZ.type!=='none'&&S.CZ1.type!=='none'&&up(S.CZ.code)!==up(S.CZ1.code)){set('REVIEW',`CZ (${S.CZ.code}) and CZ1 (${S.CZ1.code}) differ; on fronts they normally match.`,'make CZ and CZ1 the same');return row}
+  if(face.type==='none'){set('ERROR',`${what} has no outer laminate: CZ and CZ1 are empty.`,'set CZ and CZ1 to the decorative laminate','No outer laminate on the front. Add the shutter laminate.');return row}
+  if(face.type==='liner'){set('REVIEW',`${what} outer face ${faceK} is the carcass liner ${label(face)}. Fronts normally take a decorative laminate.`,`confirm, or set ${faceK} to the decorative laminate`,`Carcass liner ${face.code} on the outside of a ${what.toLowerCase()}. Use the shutter laminate.`);return row}
+  if(face.type==='carcassLam'){set('REVIEW',`${what} outer face ${faceK} is ${label(face)}, which the database lists as a carcass laminate.`,`confirm the ${faceK} laminate`,`Carcass laminate ${face.code} on the outside of a ${what.toLowerCase()}. Use the shutter laminate.`);return row}
+  if(face.type==='system'){set('REVIEW',`${what} outer face ${faceK} is a non-laminate material (${face.code}${p.finish?', '+p.finish:''}).`,'confirm the front material',`Front is not laminated (${face.code}). Check the material.`);return row}
+  if(S.CZ.type!=='none'&&S.CZ1.type!=='none'&&up(S.CZ.code)!==up(S.CZ1.code)){set('REVIEW',`CZ (${S.CZ.code}) and CZ1 (${S.CZ1.code}) differ; on fronts they normally match.`,'make CZ and CZ1 the same',`CZ ${S.CZ.code} and CZ1 ${S.CZ1.code} differ. Make them the same.`);return row}
   const inn=S.CZ2;
   if(inn.type!=='none'&&inn.type!=='liner'&&up(inn.code)!==up(face.code)){
-   set('REVIEW',`Inner face CZ2 is ${label(inn)}: not ${linerTxt} and not the outer decorative ${face.code}.`,`set CZ2 to ${linerTxt} or ${face.code}`);return row}
+   set('REVIEW',`Inner face CZ2 is ${label(inn)}: not ${linerTxt} and not the outer decorative ${face.code}.`,`set CZ2 to ${linerTxt} or ${face.code}`,`Inside face ${inn.code} is not liner. Use ${L1} or ${face.code}.`);return row}
   set('PASS',`${what}: outer ${label(face)}, inner ${inn.type==='none'?'not set':inn.type==='liner'?'liner '+inn.code:'same decorative'}.${face.type==='unknown'?' The code is not in the laminate database.':''}${S.CZ3.type!=='none'?' Third laminate CZ3 '+S.CZ3.code+'.':''}`);return row
  }
 
  // exposed (shutter-finish) panel
- if(S.CZ.type==='none'&&S.CZ1.type==='none'){set('ERROR','Shutter-finish panel has no outer laminate: CZ and CZ1 are empty.','set CZ and CZ1 to the decorative laminate');return row}
- if(r.soft&&finish!=='Shutter Finish'){set('REVIEW',`Two-face panel with decorative outer face ${label(face)} and liner inside, in a carcass-finish cabinet. If this panel is exposed it is fine; if it is a carcass part it must be ${linerTxt}.`,`confirm it is exposed, or set it to ${linerTxt}`);return row}
+ if(S.CZ.type==='none'&&S.CZ1.type==='none'){set('ERROR','Shutter-finish panel has no outer laminate: CZ and CZ1 are empty.','set CZ and CZ1 to the decorative laminate','No outer laminate. Add the shutter laminate.');return row}
+ if(r.soft&&finish!=='Shutter Finish'){set('REVIEW',`Two-face panel with decorative outer face ${label(face)} and liner inside, in a carcass-finish cabinet. If this panel is exposed it is fine; if it is a carcass part it must be ${linerTxt}.`,`confirm it is exposed, or set it to ${linerTxt}`,`Decor ${face.code} on a carcass finish unit. If it is not an exposed panel, use ${L1}.`);return row}
  const decor=mains.filter(k=>['decor','glass','unknown'].includes(S[k].type));
  const carcL=typ('carcassLam'),sys=typ('system');
  if(!decor.length&&!carcL.length&&!sys.length){
-  set('REVIEW',`Named as shutter finish ("${p.name}") but every face is the carcass laminate ${label(S[mains[0]])}${S.PSM.type!=='none'?'':' and no decorative is set'}. Apply the decorative laminate, or rename it as a carcass part.`,'apply the decorative or rename the part');return row}
- if(carcL.length&&!decor.length){set('REVIEW',`Shutter-finish part uses ${label(S[carcL[0]])} in ${carcL.join(', ')}, which the database lists as a carcass laminate. It is neither the approved liner nor a decorative laminate.`,'confirm the laminate');return row}
- if(sys.length&&!decor.length){set('REVIEW',`Shutter-finish part uses a non-laminate material (${S[sys[0]].code}).`,'confirm the material');return row}
+  set('REVIEW',`Named as shutter finish ("${p.name}") but every face is the carcass laminate ${label(S[mains[0]])}${S.PSM.type!=='none'?'':' and no decorative is set'}. Apply the decorative laminate, or rename it as a carcass part.`,'apply the decorative or rename the part','Named shutter finish but only liner used. Add the shutter laminate or rename it.');return row}
+ if(carcL.length&&!decor.length){set('REVIEW',`Shutter-finish part uses ${label(S[carcL[0]])} in ${carcL.join(', ')}, which the database lists as a carcass laminate. It is neither the approved liner nor a decorative laminate.`,'confirm the laminate',`${S[carcL[0]].code} is a carcass laminate. Use a shutter laminate.`);return row}
+ if(sys.length&&!decor.length){set('REVIEW',`Shutter-finish part uses a non-laminate material (${S[sys[0]].code}).`,'confirm the material',`Not a laminate (${S[sys[0]].code}). Check the material.`);return row}
  const codes=[...new Set(decor.map(k=>up(S[k].code)))];
- if(codes.length>1){set('REVIEW',`Two different decoratives on one panel: ${decor.map(k=>k+' '+S[k].code).join(', ')}.`,'use one decorative');return row}
+ if(codes.length>1){set('REVIEW',`Two different decoratives on one panel: ${decor.map(k=>k+' '+S[k].code).join(', ')}.`,'use one decorative','Two laminates on one panel. Use one.');return row}
  const odd=mains.filter(k=>!decor.includes(k)&&S[k].type!=='liner');
- if(odd.length){set('REVIEW',`${odd.map(k=>k+' is '+label(S[k])).join('; ')}, alongside the decorative ${S[decor[0]].code}.`,`set ${odd.join(', ')} to ${linerTxt} or ${S[decor[0]].code}`);return row}
+ if(odd.length){set('REVIEW',`${odd.map(k=>k+' is '+label(S[k])).join('; ')}, alongside the decorative ${S[decor[0]].code}.`,`set ${odd.join(', ')} to ${linerTxt} or ${S[decor[0]].code}`,`${odd[0]} is ${S[odd[0]].code}. Use ${L1} or ${S[decor[0]].code}.`);return row}
  const linerFaces=mains.filter(k=>S[k].type==='liner');
  set('PASS',`Shutter-finish panel in ${label(S[decor[0]])}${linerFaces.length?', liner '+S[linerFaces[0]].code+' on '+linerFaces.join(', '):', all faces decorative'}.${unknown.length?' '+S[unknown[0]].code+' is not in the laminate database.':''}${edgeNote}`);return row
 }
@@ -1311,7 +1311,7 @@ function cabIssues(u){const out=[];for(const p of u.parts){if(!p.issues)continue
 function errUnitSet(){const S=new Set();if(state)for(const p of state.parts)if(p.unit!=='—'&&p.issues&&p.issues.some(x=>x.sev==='error'))S.add(p.unit);return S}
 function buildCallouts(){callLayer.innerHTML='';if(!state)return;let u=selCab();if(u)state.popPin=null;else if(state.popPin&&state.sel.size&&[...state.sel].every(i=>state.parts[i].unit===state.popPin))u=state.unitMap.get(state.popPin);else state.popPin=null;if(!u||state.popOff===u.id)return;const xs=cabIssues(u);if(!xs.length)return;
  const ne=xs.filter(e=>e[1].sev==='error').length,nw=xs.length-ne;
- callLayer.innerHTML=`<div class="callout big" data-u="${esc(u.id)}"><button class="cx" aria-label="Close">×</button><b>${esc(u.kind)} ${esc(u.id)}: ${ne?plural(ne,'error'):''}${ne&&nw?', ':''}${nw?plural(nw,'warning'):''}</b><ul>${xs.map(([p,x])=>`<li><button data-i="${p.i}" class="${x.sev}${state.popPin&&state.popCur===p.i?' cur':''}"><span class="nm">${esc(p.name)}</span><span class="ms">${esc(x.msg)}</span></button></li>`).join('')}</ul><i></i></div>`;
+ callLayer.innerHTML=`<div class="callout big" data-u="${esc(u.id)}"><button class="cx" aria-label="Close">×</button><b>${esc(u.kind)} ${esc(u.id)}: ${ne?plural(ne,'error'):''}${ne&&nw?', ':''}${nw?plural(nw,'warning'):''}</b><ul>${xs.map(([p,x])=>`<li><button data-i="${p.i}" title="${esc(x.msg)}" class="${x.sev}${state.popPin&&state.popCur===p.i?' cur':''}"><span class="nm">${esc(p.name)}</span><span class="ms">${esc(actionText(p,x))}</span></button></li>`).join('')}</ul><i></i></div>`;
  const el=callLayer.firstChild;el.insertAdjacentHTML('afterbegin','<span class="grip" title="Drag to move · double-click to dock"></span>');
  if(state.popPos){el.classList.add('moved');el.style.transform='none';el.style.left=state.popPos[0]+'px';el.style.top=state.popPos[1]+'px'}
  dragify(el,'.grip,b',(l,t)=>{state.popPos=[l,t]},()=>{state.popPos=null});
@@ -2427,6 +2427,20 @@ function isolateRoom(id){const R=(state.rooms||computeRooms()).find(r=>r.id===id
  if(vis.length&&!state.fpOpen){state.sel=new Set(vis);focusSel();state.sel=new Set()}afterVis();afterSel();updateSelGeo();miniDraw()}
 function showAllRooms(){state.hidden.clear();state.fpRoomSel=null;afterVis();updateSelGeo();renderInfo();miniDraw()}
 /* ---------- room card in Properties: the room's problems in short words, with the fix ---------- */
+/* one short line per problem: what is wrong, then what to do */
+const HT_SHORT={1:'0 crank',2:'9.5 crank',3:'16 crank',4:'W90',5:'TH 52',6:'0 crank',7:'9.5 crank'};
+function actionText(p,x){const r=x.rule,m=String(x.msg||''),cap=t=>t.replace(/^./,c=>c.toUpperCase()),dot=t=>/[.!?]$/.test(t)?t:t+'.';
+ if(r==='lamfin'){const L=p.lamRow;if(L&&L.short)return L.short}
+ if(r==='hinge'){const ht=String(x.is).replace(/\D/g,''),w=String(x.should).replace(/\s*\(HT \d\)/,'');return`Change hinge ${HT_SHORT[ht]||'HT '+ht} to ${w}.`}
+ if(r==='samelevel')return`Replace the shelf with a same-level shelf (${x.should}).`;
+ if(r==='fascia')return x.is==='Shutter'?'Shutter fascia used on a drawer. Use a drawer fascia.':'Drawer fascia used as a shutter. Use a shutter fascia.';
+ if(r==='gap')return`Gap to the next front is ${x.is}. Make it ${FRONT_GAP} mm.`;
+ if(r==='reveal'){const w=(m.match(/^(\w+) edge/)||[])[1]||'Edge';return`${w} edge gap ${x.is}. Make it ${FRONT_EDGE} mm.`}
+ if(r==='shsize')return`${x.is}. Max ${/high/.test(x.is)?SWING_MAX_H:SWING_MAX_W} mm, ${/high/.test(x.is)?'reduce or split it':'split into two shutters'}.`;
+ if(r==='overlap'){const c=m.match(/into cabinet (\S+)/);return`Runs ${String(x.is).replace(' into','')} into cabinet ${c?c[1]:''}. Move it clear.`}
+ if(r==='frontovl')return`Overlaps the next front. Leave a ${FRONT_GAP} mm gap.`;
+ if(r==='align'){const w=(m.match(/^(\w+) edge/)||[])[1]||'Edge';return`${w} edge ${x.is} from the next front. Line them up.`}
+ const s=shortIssue(p,x);return dot(cap(s.t))+(s.f?' '+dot(cap(s.f)):'')}
 function shortIssue(p,i){const m=String(i.msg||''),t=p.pv&&p.pv.Thicknesss!=null&&p.pv.Thicknesss!==''?fmt(+p.pv.Thicknesss):null,sh=m.match(/should be ([\d.]+) mm/);
  if(sh&&t&&p.core){const carc=!isSF(p)&&!isTTP(p)&&p.cat!=='front',fam=(p.core.match(/^[A-Za-z]+/)||[''])[0].toUpperCase(),alts=Object.entries(CARCASS_THK).filter(([,v])=>Math.abs(v-(+t))<.05).map(([k])=>k).sort((a,b)=>(b.startsWith(fam)?1:0)-(a.startsWith(fam)?1:0)).filter(k=>k!==p.core.toUpperCase().replace(/\s+/g,''));
   return{t:`${p.core} at ${t} mm`,f:`make it ${sh[1]} mm`+(carc&&alts.length?` or use ${alts.slice(0,2).map(k=>k.replace('MULTIWOOD','Multiwood')).join(' / ')}`:'')}}
