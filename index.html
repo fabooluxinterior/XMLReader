@@ -548,7 +548,7 @@ function check(parts,opts){
   else{finish='Carcass Finish';finishWhy='No part is named as shutter finish; carcass parts use the carcass template'}
   const rows=cab.parts.map(x=>evalPart(x,finish,ctx,linerTxt));
   // the whole carcass wrong in the same way: one cabinet-level problem instead of one per part
-  const struct=rows.filter(r=>!r.skip&&r.role!=='front'),bad=struct.filter(r=>r.status==='ERROR'&&r.kind);
+  const BOXTOP=/^DB_|^DR_(?!F$)|drawer box|TTP|table top/i,struct=rows.filter((r,k)=>!r.skip&&r.role!=='front'&&!BOXTOP.test(cab.parts[k].p.code+' '+cab.parts[k].p.name)),bad=struct.filter(r=>r.status==='ERROR'&&r.kind);
   if(bad.length>=3&&bad.length===struct.length&&bad.every(r=>r.kind===bad[0].kind)){
    const codes=[...new Set(bad.map(r=>r.kcode).filter(Boolean))],cl=codes.map(c=>c+(nameOf(c,ctx)?' – '+nameOf(c,ctx):'')).join(', '),L1c=[...ctx.liners].includes('GL6965SUD')?'GL6965SUD':[...ctx.liners][0],L1n=L1c+(nameOf(L1c,ctx)?' – '+nameOf(L1c,ctx):'');
    const w=bad[0].kind==='cfDecor'?{sw:`The whole cabinet (${bad.length} parts) is in the shutter colour ${cl}, but it is a carcass (inside colour) cabinet`,sf:`Change the whole cabinet to ${L1n}, or if it should be in the shutter colour, use the shutter finish cabinet instead`}
