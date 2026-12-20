@@ -2594,8 +2594,8 @@ function problemRows(){const rooms=state.rooms||computeRooms()||[],seen=new Set(
    const ov=new Map();
    for(const[p,x]of cabIssues(u)){if(x.sev!=='error')continue;
     if(x.other&&(x.rule==='overlap'||x.rule==='frontovl')){const o=ov.get(x.other);if(!o||(x.rule==='overlap'&&o.rule!=='overlap')||(x.rule===o.rule&&(x.mm||0)>(o.mm||0)))ov.set(x.other,x);continue}
-    const[w,f]=issuePair(p,x),part=x.whole?'Whole cabinet':p.name,k=part+'|'+w+'|'+f;if(m.has(k)){if(!x.whole)m.get(k).n++}else m.set(k,{part,wrong:w,fix:f,n:1})}
-   const ovRows=[...ov.values()].map(x=>{const[w,f]=ovlPair(x);return{part:'Whole cabinet',wrong:w,fix:f,n:1}});for(const r of ovRows.reverse())m.set('ovl|'+r.wrong,r);
+    const[w,f]=issuePair(p,x),part=x.whole?'Whole cabinet':p.name,k=part+'|'+w+'|'+f;if(m.has(k)){const o=m.get(k);if(!x.whole){o.n++;o.ids&&o.ids.push(p.i)}}else m.set(k,{part,wrong:w,fix:f,n:1,ids:x.whole?null:[p.i]})}
+   const ovRows=[...ov.values()].map(x=>{const[w,f]=ovlPair(x);return{part:'Whole cabinet',wrong:w,fix:f,n:1,ids:null}});for(const r of ovRows.reverse())m.set('ovl|'+r.wrong,r);
    if(ovRows.length){const e=[...m.entries()],o=e.filter(([k])=>k.startsWith('ovl|')),r=e.filter(([k])=>!k.startsWith('ovl|'));m.clear();for(const[k,v]of[...o,...r])m.set(k,v)}
    if(m.size)cabs.push({u,rows:[...m.values()]})}
   if(cabs.length)out.push({room:roomName,cabs})};
@@ -2605,7 +2605,7 @@ function problemRows(){const rooms=state.rooms||computeRooms()||[],seen=new Set(
 function cabSnapshots(list,progress){const keep={hidden:new Set(state.hidden),sel:new Set(state.sel),cam:{...cam,t:[...cam.t]},dims:prefs.dims};
  prefs.dims=false;keep.mode=prefs.mode;keep.err=[...state.errParts];keep.whole=state.wholeErr;state.wholeErr=new Set();prefs.mode='finish';const out=new Map(),PW=360;
  return new Promise(done=>{let k=0;const step=()=>{if(k>=list.length){prefs.mode=keep.mode;state.errParts=new Set(keep.err);state.wholeErr=keep.whole;state.hidden=keep.hidden;state.sel=keep.sel;Object.assign(cam,keep.cam);prefs.dims=keep.dims;rebuild();updateErrGeo();refreshDims();afterSel();dirty=true;done(out);return}
-  const u=list[k++];try{
+  const job=list[k++],u=job.u;try{
    // which way the cabinet faces: towards its fronts, else towards the middle of the model (cabinets face into the room)
    const hb=q=>{const b=(q.base||q).box;return[(b[0]+b[3])/2,(b[1]+b[4])/2]},cb=bbNew();for(const p of u.parts)if(p.box&&p.cat!=='front')bbUnion(cb,(p.base||p).box);
    const fr=u.parts.filter(p=>p.cat==='front'&&p.box),cc=bbOk(cb)?[(cb[0]+cb[3])/2,(cb[1]+cb[4])/2]:null;let fd=null;
@@ -2618,26 +2618,28 @@ function cabSnapshots(list,progress){const keep={hidden:new Set(state.hidden),se
     const wc=[(b[0]+b[3])/2,(b[1]+b[4])/2,(b[2]+b[5])/2],ahead=dot(sub(wc,uc),fd)>ud+150;if(Math.hypot(gx,gy)<=650&&gz<=700&&!ahead)near.add(w.id)}
    state.hidden=new Set(keep.hidden);for(const p of state.parts)if(!near.has(p.unit))state.hidden.add(p.i);for(const p of u.parts)state.hidden.delete(p.i);
    // the panels with the error are highlighted; the rest of the cabinet and its neighbours keep their finish colours
-   state.errParts=new Set();state.sel=new Set(keep.err.filter(i=>state.parts[i].unit===u.id&&drawn(state.parts[i])));if(keep.whole&&u.parts.some(p=>keep.whole.has(p.i)))state.sel=new Set(u.parts.filter(p=>drawn(p)).map(p=>p.i));if(!state.sel.size)state.sel=new Set(u.parts.filter(p=>drawn(p)).map(p=>p.i));
+   state.errParts=new Set();state.sel=new Set(job.ids?job.ids.filter(i=>drawn(state.parts[i])):u.parts.filter(p=>drawn(p)).map(p=>p.i));if(!state.sel.size)state.sel=new Set(u.parts.filter(p=>drawn(p)).map(p=>p.i));
    cam.yaw=Math.atan2(fd[0],-fd[1])+Math.PI/5;cam.pitch=.5;rebuild();updateErrGeo();
    // frame the cabinet with the cabinets around it, so it is easy to find on site
    const b=bbNew();for(const p of u.parts)if(p.box&&partVisible(p))bbUnion(b,p.box);const gx=Math.max(600,(b[3]-b[0])*.45),gy=Math.max(600,(b[4]-b[1])*.45),gz=Math.max(150,(b[5]-b[2])*.1);
    fitBox([b[0]-gx,b[1]-gy,b[2]-gz,b[3]+gx,b[4]+gy,b[5]+gz],true);afterSel();render();
    const c=document.createElement('canvas'),ph=Math.round(PW*cv.height/cv.width);c.width=PW;c.height=ph;const g=c.getContext('2d');g.fillStyle='#e9edf2';g.fillRect(0,0,PW,ph);g.drawImage(cv,0,0,PW,ph);
-   out.set(u.id,{url:c.toDataURL('image/jpeg',.86),w:PW,h:ph})}catch(e){}
+   out.set(job.key,{url:c.toDataURL('image/jpeg',.86),w:PW,h:ph})}catch(e){}
   progress&&progress(k,list.length);setTimeout(step,0)};step()})}
 async function exportProblemsXlsx(){if(!state)return;const btn=$('#bXls'),lab=btn.textContent;btn.disabled=true;
  try{const G=problemRows(),esx=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
- const units=G.flatMap(g=>g.cabs.map(c=>c.u)),pics=await cabSnapshots(units,(i,n)=>{btn.textContent=`Pictures ${i}/${n}`});btn.textContent='Saving…';
+ const units=G.flatMap(g=>g.cabs.map(c=>c.u)),jobs=[],seenK=new Set();
+ for(const g of G)for(const c of g.cabs)for(const x of c.rows){x.key=c.u.id+'|'+(x.ids?[...x.ids].sort((a,b)=>a-b).join(','):'all');if(!seenK.has(x.key)){seenK.add(x.key);jobs.push({u:c.u,ids:x.ids,key:x.key})}}
+ const pics=await cabSnapshots(jobs,(i,n)=>{btn.textContent=`Pictures ${i}/${n}`});btn.textContent='Saving…';
  const col=k=>'ABCDE'[k],cell=(r,k,v,s)=>`<c r="${col(k)}${r}" t="inlineStr" s="${s}"><is><t xml:space="preserve">${esx(v)}</t></is></c>`,blank=(r,k,s)=>`<c r="${col(k)}${r}" s="${s}"/>`;
  const nE=G.reduce((s,g)=>s+g.cabs.reduce((t,c)=>t+c.rows.reduce((q,x)=>q+x.n,0),0),0),nC=units.length;
  const proj=(state.docName||'Project').replace(/\.xml$/i,'');const rows=[],merges=['A1:E1','A2:E2'],anchors=[];let r=4;
  rows.push(`<row r="1" ht="28" customHeight="1">${cell(1,0,proj,1)}</row>`);
  rows.push(`<row r="2" ht="20" customHeight="1">${cell(2,0,nE?`${nE} error${nE===1?'':'s'} in ${nC} cabinet${nC===1?'':'s'}, ${G.length} room${G.length===1?'':'s'}. Exported ${new Date().toLocaleDateString()}.`:'No errors in this file.',7)}</row>`);
  rows.push(`<row r="3" ht="22" customHeight="1">${['Room','Cabinet','Part','What is wrong','How to fix'].map((h,k)=>cell(3,k,h,2)).join('')}</row>`);
- for(const g of G){const g0=r;for(const c of g.cabs){const c0=r,pic=pics.get(c.u.id),need=pic?pic.h*.75+10:24,rh=Math.max(32,need/c.rows.length);
-   for(const x of c.rows){rows.push(`<row r="${r}" ht="${rh.toFixed(1)}" customHeight="1">${r===g0?cell(r,0,g.room,4):blank(r,0,4)}${blank(r,1,8)}${cell(r,2,x.part+(x.n>1?'  ×'+x.n:''),3)}${cell(r,3,x.wrong,5)}${cell(r,4,x.fix,6)}</row>`);r++}
-   if(r-1>c0)merges.push(`B${c0}:B${r-1}`);if(pic)anchors.push({row:c0-1,pic})}
+ for(const g of G){const g0=r;for(const c of g.cabs){
+   for(const x of c.rows){const pic=pics.get(x.key),rh=Math.max(32,pic?pic.h*.75+10:24);if(pic)anchors.push({row:r-1,pic});rows.push(`<row r="${r}" ht="${rh.toFixed(1)}" customHeight="1">${r===g0?cell(r,0,g.room,4):blank(r,0,4)}${blank(r,1,8)}${cell(r,2,x.part+(x.n>1?'  ×'+x.n:''),3)}${cell(r,3,x.wrong,5)}${cell(r,4,x.fix,6)}</row>`);r++}
+   }
   if(r-1>g0)merges.push(`A${g0}:A${r-1}`)}
  const ns='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
  const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet ${ns}><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="20" customWidth="1"/><col min="2" max="2" width="53" customWidth="1"/><col min="3" max="3" width="30" customWidth="1"/><col min="4" max="4" width="44" customWidth="1"/><col min="5" max="5" width="44" customWidth="1"/></cols><sheetData>${rows.join('')}</sheetData><mergeCells count="${merges.length}">${merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/>${anchors.length?'<drawing r:id="rId1"/>':''}</worksheet>`;
