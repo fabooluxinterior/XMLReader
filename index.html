@@ -701,7 +701,7 @@ function parseXML(text){
  const gl_=makeGlass(parts,parts.length),hs=makeHinges(parts,parts.length+gl_.length),all=parts.concat(gl_,hs);return all.concat(makeCams(parts,all.length));
 }
 /* hinges: a door's HT is the hinge type and HQ the number of hinges. Each hinge is drawn as a 35 mm cup in the door, an arm and a mounting plate on the side panel, spaced along the hinge edge. Sizes are typical for Hettich concealed hinges, not read from the file. */
-const HINGE_TYPES={1:'Onsys 4447i hinge, 0 crank',2:'Onsys 4447i hinge, 9.5 crank',3:'Onsys 4447i hinge, 16 crank',4:'Sensys W90 corner hinge',5:'TH 52 / Sensys 8657i (L corner)',6:'Base 12.5 (crank 0°)',7:'Base 3 (crank 9.5°)'};
+const HINGE_TYPES={1:'Onsys 4447i hinge, 0 crank',2:'Onsys 4447i hinge, 9.5 crank',3:'Onsys 4447i hinge, 16 crank',4:'Sensys W90 corner hinge',5:'TH 52 / Sensys 8657i (L corner)',6:'Base 12.5 (crank 0°) with mounting plate',7:'Base 3 (crank 9.5°) with mounting plate'};
 const HINGE_EDGE=100,CUP_R=17.5,CUP_IN=22.5;
 function hingeZs(H,n){if(n<=1)return[H/2];const m=H>=400?HINGE_EDGE:Math.max(40,H*0.2);return Array.from({length:n},(_,k)=>m+k*(H-2*m)/(n-1))}
 /* cam lock fittings from EC1..EC4: each non-zero edge gets cam housings in the panel's inner face
@@ -858,6 +858,10 @@ function shutterSizeIssues(p){if(p.cat!=='front'||isDrawerFascia(p))return[];
 function checkPart(p){return checkPart0(p).concat(camIssues(p),p.hingeIssue?[p.hingeIssue]:[],p.layoutIssues||[],shutterSizeIssues(p),lamIssues(p))}
 /* ---------- layout checks ---------- */
 const FRONT_GAP=2;
+/* 25 mm shutters (PU / HDHMR) sit 1.5 mm in from each cabinet edge, so two of them leave 3 mm; all other fronts 1 mm and 2 mm */
+const frontThk=f=>{const pv=f.pv||{},t=parseFloat(pv.Thicknesss);if(isFinite(t)&&t>0)return t;const T=parseFloat(pv.T);if(isFinite(T))return T;return Math.min(...f.size.map(Math.abs))};
+const is25=f=>Math.abs(frontThk(f)-25)<=.6;
+const edgeOf=f=>is25(f)?1.5:1;
 // drawer boxes and pull-outs (bottle, spice, broom, cargo, tandem, wicker baskets) all make the front a drawer
 const DRAWER_BOX=/^DR_(?!F)|^AT_|^DB_|drawer box|bottle|spice|broom|pull[\s-]*out|cargo|tandem|basket|wicker/i;
 const isDrawerFascia=p=>p.cat==='front'&&/^DR_F|drawer front|drawer fascia/i.test(p.code+' '+p.name);
@@ -877,7 +881,7 @@ function frontReveals(u){if(!u||u.id==='—')return[];const F=unitFrame(u),car=[
  return fr.map(a=>{const r=a.r,ht=String(a.f.pv.HT||''),skip=ht==='3'||ht==='2'||String(a.f.pv.coverType)==='0';
   const nb=sd=>fr.some(b=>{if(b===a)return false;const q=b.r,ou=Math.min(r[1],q[1])-Math.max(r[0],q[0]),ow=Math.min(r[5],q[5])-Math.max(r[4],q[4]),G=(g,o)=>o>0&&g>-1&&g<=10;
    return sd==='L'?G(r[0]-q[1],ow):sd==='R'?G(q[0]-r[1],ow):sd==='B'?G(r[4]-q[5],ou):G(q[4]-r[5],ou)});
-  const sides=[['L',r[0]-car[0]],['R',car[1]-r[1]],['B',r[4]-car[4]],['T',car[5]-r[5]]].map(([sd,v])=>{const g=Math.round(v*10)/10,check=!skip&&!nb(sd)&&!(gola&&sd==='T')&&g>=-5&&g<=10;return{s:sd,g,check,bad:check&&Math.abs(g-FRONT_EDGE)>.2}});
+  const E=edgeOf(a.f),sides=[['L',r[0]-car[0]],['R',car[1]-r[1]],['B',r[4]-car[4]],['T',car[5]-r[5]]].map(([sd,v])=>{const g=Math.round(v*10)/10,check=!skip&&!nb(sd)&&!(gola&&sd==='T')&&g>=-5&&g<=10;return{s:sd,g,check,want:E,bad:check&&Math.abs(g-E)>.2}});
   return{f:a.f,r,car,sides,P:F.P}})}
 function checkLayout(parts,units){
  for(const p of parts)p.layoutIssues=[];
@@ -919,13 +923,13 @@ function checkLayout(parts,units){
   if(ow>1&&oz>1&&depth>-2){const x={sev:'error',rule:'frontovl',is:'Overlap',should:'Gap',msg:`Overlaps ${F[j===i?i:j].name} by ${fmt(Math.min(ow,oz))} mm.`};add_(F[i],x);add_(F[j],{...x,msg:`Overlaps ${F[i].name} by ${fmt(Math.min(ow,oz))} mm.`});continue}
   const zg=Math.max(b[2]-a[5],a[2]-b[5]);
   const side=gap>-1&&gap<=10&&oz>Math.min(a[5]-a[2],b[5]-b[2])*.5,stack=zg>-1&&zg<=10&&ow>Math.min(a[w+3]-a[w],b[w+3]-b[w])*.5;
-  if((side||stack)&&F[i].unit===F[j].unit&&F[i].unit!=='—'){const g=side?gap:zg;if(Math.abs(g-FRONT_GAP)>.2){const t=fmt(Math.round(g*10)/10);
-    add_(F[i],{sev:'error',rule:'gap',is:t+' mm',should:FRONT_GAP+' mm',msg:`Gap to ${F[j].name} is ${t} mm. Two fronts in one cabinet need a ${FRONT_GAP} mm gap (1 mm each).`});
-    add_(F[j],{sev:'error',rule:'gap',is:t+' mm',should:FRONT_GAP+' mm',msg:`Gap to ${F[i].name} is ${t} mm. Two fronts in one cabinet need a ${FRONT_GAP} mm gap (1 mm each).`})}}
+  if((side||stack)&&F[i].unit===F[j].unit&&F[i].unit!=='—'){const g=side?gap:zg,GW=edgeOf(F[i])+edgeOf(F[j]);if(Math.abs(g-GW)>.2){const t=fmt(Math.round(g*10)/10);
+    add_(F[i],{sev:'error',rule:'gap',is:t+' mm',should:fmt(GW)+' mm',want:GW,msg:`Gap to ${F[j].name} is ${t} mm. These two fronts in one cabinet need a ${fmt(GW)} mm gap (${fmt(edgeOf(F[i]))} + ${fmt(edgeOf(F[j]))} mm).`});
+    add_(F[j],{sev:'error',rule:'gap',is:t+' mm',should:fmt(GW)+' mm',want:GW,msg:`Gap to ${F[i].name} is ${t} mm. These two fronts in one cabinet need a ${fmt(GW)} mm gap (${fmt(edgeOf(F[i]))} + ${fmt(edgeOf(F[j]))} mm).`})}}
   if(F[i].unit!==F[j].unit&&gap>=-1&&gap<=10&&oz>Math.min(a[5]-a[2],b[5]-b[2])*.5){for(const[e,lab]of[[5,'Top'],[2,'Bottom']]){const d=Math.abs(a[e]-b[e]);if(d>1&&d<=15){add_(F[i],{sev:'warn',rule:'align',is:fmt(d)+' mm off',should:'In line',msg:`${lab} edge is ${fmt(d)} mm out of line with ${F[j].name} next to it.`});add_(F[j],{sev:'warn',rule:'align',is:fmt(d)+' mm off',should:'In line',msg:`${lab} edge is ${fmt(d)} mm out of line with ${F[i].name} next to it.`})}}}}
  // 5. outer edges: every shutter and drawer front sits 1 mm in from the cabinet's outer edge (top, bottom, both sides)
  for(const u of units.values())for(const a of frontReveals(u))for(const x of a.sides){if(!x.bad)continue;const w=x.s==='T'?'Top':x.s==='B'?'Bottom':'Side';
-  add_(a.f,{sev:'error',rule:'reveal',is:fmt(x.g)+' mm',should:FRONT_EDGE+' mm',msg:`${w} edge is ${fmt(x.g)} mm from the cabinet edge. Shutters and drawer fronts need ${FRONT_EDGE} mm on each outer edge.`})}
+  add_(a.f,{sev:'error',rule:'reveal',is:fmt(x.g)+' mm',should:fmt(x.want)+' mm',want:x.want,msg:`${w} edge is ${fmt(x.g)} mm from the cabinet edge. ${is25(a.f)?'25 mm shutters need 1.5 mm':'Shutters and drawer fronts need 1 mm'} on each outer edge.`})}
 }
 /* hinge type from the cabinet: L corner -> HT 5 (TH 52), blind corner (FP blind panel + FPA corner fillers) -> HT 4 (W90),
    inset (coverType 0) -> HT 3 (16 crank), 9 mm cover on the hinge side -> HT 2 (9.5 crank), otherwise full overlay -> HT 1 */
@@ -934,8 +938,9 @@ function hingeExpect(d,ups){const codes=ups.map(q=>q.code||'');
  if(codes.includes('FP')&&codes.some(c=>/^FPA/i.test(c)))return{ht:['4'],why:'Blind corner cabinet',want:'W90 (HT 4)'};
  if(String(d.pv.coverType).trim()==='0')return{ht:['3'],why:'Inset shutter',want:'16 crank (HT 3)'};
  const cv=parseFloat(d.pv[['lCover','rCover','uCover','dCover'][d.hdirD]]);
- if(cv>=6&&cv<15)return{ht:['2','7'],why:`Half overlay (${fmt(cv)} mm cover on the hinge side)`,want:'9.5 crank (HT 2)'};
- return{ht:['1','6'],why:'Full overlay shutter',want:'0 crank (HT 1)'}}
+ const p25=is25(d);
+ if(cv>=6&&cv<15)return p25?{ht:['7'],why:`25 mm half overlay shutter (${fmt(cv)} mm cover)`,want:'Base 3, 9.5 crank (HT 7)'}:{ht:['2','7'],why:`Half overlay (${fmt(cv)} mm cover on the hinge side)`,want:'9.5 crank (HT 2)'};
+ return p25?{ht:['6'],why:'25 mm full overlay shutter',want:'Base 12.5, 0 crank (HT 6)'}:{ht:['1','6'],why:'Full overlay shutter',want:'0 crank (HT 1)'}}
 function checkHinges(parts,units){
  for(const d of parts){d.hingeIssue=null;if(d.cat!=='front'||!d.hinges||d.hingeGuess||d.glassDoor||d.pv.HT==null||d.hdirD==null)continue;
   const u=units.get(d.unit),ex=hingeExpect(d,u&&d.unit!=='—'?u.parts:[d]),ht=String(d.pv.HT).trim();d.hingeWant=ex;
@@ -1444,8 +1449,8 @@ function cabDims(u){
   const fs=[...fronts].sort((a,b)=>a._r[4]-b._r[4]);
   for(let i=0;i<fs.length;i++)for(let j=0;j<fs.length;j++){if(i===j)continue;const a=fs[i]._r,b=fs[j]._r,ou=Math.min(a[1],b[1])-Math.max(a[0],b[0]),ow=Math.min(a[5],b[5])-Math.max(a[4],b[4]);
    const gz=b[4]-a[5],gx=b[0]-a[1];
-   if(ou>Math.min(a[1]-a[0],b[1]-b[0])*.5&&gz>0&&gz<=30)D.push({kind:'lbl',p:P((Math.max(a[0],b[0])+Math.min(a[1],b[1]))/2-30,Math.max(a[3],b[3])+1,(a[5]+b[4])/2),t:fmt(gz),cls:Math.abs(gz-FRONT_GAP)>.2&&fs[i].unit===fs[j].unit?'g gb':'g',key:'cg'+i+'_'+j});
-   if(ow>Math.min(a[5]-a[4],b[5]-b[4])*.5&&gx>0&&gx<=30)D.push({kind:'lbl',p:P((a[1]+b[0])/2,Math.max(a[3],b[3])+1,(Math.max(a[4],b[4])+Math.min(a[5],b[5]))/2+60),t:fmt(gx),cls:Math.abs(gx-FRONT_GAP)>.2?'g gb':'g',key:'cgx'+i+'_'+j})}
+   if(ou>Math.min(a[1]-a[0],b[1]-b[0])*.5&&gz>0&&gz<=30)D.push({kind:'lbl',p:P((Math.max(a[0],b[0])+Math.min(a[1],b[1]))/2-30,Math.max(a[3],b[3])+1,(a[5]+b[4])/2),t:fmt(gz),cls:Math.abs(gz-edgeOf(fs[i])-edgeOf(fs[j]))>.2&&fs[i].unit===fs[j].unit?'g gb':'g',key:'cg'+i+'_'+j});
+   if(ow>Math.min(a[5]-a[4],b[5]-b[4])*.5&&gx>0&&gx<=30)D.push({kind:'lbl',p:P((a[1]+b[0])/2,Math.max(a[3],b[3])+1,(Math.max(a[4],b[4])+Math.min(a[5],b[5]))/2+60),t:fmt(gx),cls:Math.abs(gx-edgeOf(fs[i])-edgeOf(fs[j]))>.2?'g gb':'g',key:'cgx'+i+'_'+j})}
   // 1 mm outer-edge gaps of each front, red when off
   for(const a of frontReveals(u)){if(a.f.openT>.02||!partVisible(a.f))continue;const r=a.r,vv=r[3]+1,wm=(r[4]+r[5])/2,um=(r[0]+r[1])/2;
    for(const x of a.sides){if(!x.check)continue;const pt=x.s==='L'?a.P(r[0]-24,vv,wm):x.s==='R'?a.P(r[1]+24,vv,wm):x.s==='B'?a.P(um,vv,r[4]-16):a.P(um,vv,r[5]+16);
@@ -2452,14 +2457,14 @@ function isolateRoom(id){const R=(state.rooms||computeRooms()).find(r=>r.id===id
 function showAllRooms(){state.hidden.clear();state.fpRoomSel=null;afterVis();updateSelGeo();renderInfo();miniDraw()}
 /* ---------- room card in Properties: the room's problems in short words, with the fix ---------- */
 /* one short line per problem: what is wrong, then what to do */
-const HT_SHORT={1:'0 crank',2:'9.5 crank',3:'16 crank',4:'W90',5:'TH 52',6:'0 crank',7:'9.5 crank'};
+const HT_SHORT={1:'0 crank',2:'9.5 crank',3:'16 crank',4:'W90',5:'TH 52',6:'Base 12.5 (0 crank)',7:'Base 3 (9.5 crank)'};
 function actionText(p,x){const r=x.rule,m=String(x.msg||''),cap=t=>t.replace(/^./,c=>c.toUpperCase()),dot=t=>/[.!?]$/.test(t)?t:t+'.';
  if(r==='lamfin'){const L=p.lamRow;if(L&&L.whole)return L.wsw+'. '+L.wsf+'.';if(L&&L.short)return L.short}
  if(r==='hinge'){const ht=String(x.is).replace(/\D/g,''),w=String(x.should).replace(/\s*\(HT \d\)/,'');return`Change hinge ${HT_SHORT[ht]||'HT '+ht} to ${w}.`}
  if(r==='samelevel')return`Replace the shelf with a same-level shelf (${x.should}).`;
  if(r==='fascia')return x.is==='Shutter'?'Shutter fascia used on a drawer. Use a drawer fascia.':'Drawer fascia used as a shutter. Use a shutter fascia.';
- if(r==='gap')return`Gap to the next front is ${x.is}. Make it ${FRONT_GAP} mm.`;
- if(r==='reveal'){const w=(m.match(/^(\w+) edge/)||[])[1]||'Edge';return`${w} edge gap ${x.is}. Make it ${FRONT_EDGE} mm.`}
+ if(r==='gap')return`Gap to the next front is ${x.is}. Make it ${fmt(x.want||FRONT_GAP)} mm.`;
+ if(r==='reveal'){const w=(m.match(/^(\w+) edge/)||[])[1]||'Edge';return`${w} edge gap ${x.is}. Make it ${fmt(x.want||FRONT_EDGE)} mm.`}
  if(r==='shsize')return`${x.is}. Max ${/high/.test(x.is)?SWING_MAX_H:SWING_MAX_W} mm, ${/high/.test(x.is)?'reduce or split it':'split into two shutters'}.`;
  if(r==='overlap'){const c=m.match(/into cabinet (\S+)/);return`Runs ${String(x.is).replace(' into','')} into cabinet ${c?c[1]:''}. Move it clear.`}
  if(r==='frontovl')return`Overlaps the next front. Leave a ${FRONT_GAP} mm gap.`;
@@ -2563,8 +2568,8 @@ function issuePair(p,x){
  if(x.rule==='lamfin'&&p.lamRow&&p.lamRow.whole)return[p.lamRow.wsw,p.lamRow.wsf];
  if(x.rule==='lamfin'&&p.lamRow&&p.lamRow.sw)return[p.lamRow.sw,p.lamRow.sf];
  const msg=String(x.msg||'');
- if(x.rule==='gap')return[`Gap to the next front is ${x.is}`,`Resize the fronts so the gap between them is ${FRONT_GAP} mm`];
- if(x.rule==='reveal'){const w=(msg.match(/^(\w+) edge/)||[])[1]||'Edge';return[`${w} edge gap is ${x.is}`,`Resize or move the front so the ${w.toLowerCase()} edge gap is ${FRONT_EDGE} mm`]}
+ if(x.rule==='gap')return[`Gap to the next front is ${x.is}`,`Resize the fronts so the gap between them is ${fmt(x.want||FRONT_GAP)} mm`];
+ if(x.rule==='reveal'){const w=(msg.match(/^(\w+) edge/)||[])[1]||'Edge';return[`${w} edge gap is ${x.is}`,`Resize or move the front so the ${w.toLowerCase()} edge gap is ${fmt(x.want||FRONT_EDGE)} mm`]}
  if(x.rule==='overlap'){const c=msg.match(/into cabinet (\S+)/);return[`Runs ${String(x.is).replace(' into','')} into the next cabinet`,`Move this cabinet so it does not overlap the next cabinet${c?' ('+c[1]+')':''}`]}
  if(x.rule==='shsize')return[`Single shutter is ${x.is.replace(/^Shutter /,'')}`,/high/.test(x.is)?`Reduce the height to ${SWING_MAX_H} mm or split it`:`Split it into two shutters, each ${SWING_MAX_W} mm or less`];
  if(x.rule==='bpthk'){const g=msg.match(/gives ([\d.]+)(?: or ([\d.]+))? mm/);return[msg.split(/(?<=\.)\s+/)[0].replace(/\.$/,''),g?`Change the thickness to ${g[2]||g[1]} mm`:'Correct the back panel thickness']}
