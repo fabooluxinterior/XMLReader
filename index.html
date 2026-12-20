@@ -283,7 +283,7 @@ details.raw td:first-child{color:var(--mute);width:42%}
 .planbox{position:relative}.pbig{position:absolute;right:6px;top:6px;font-size:11px;padding:4px 8px;border-radius:6px;border:1px solid var(--line,#2a2e37);background:#1c1f26;color:inherit;cursor:pointer}.planbox.big{position:fixed;left:calc(var(--sbw,260px) + 12px);right:12px;top:130px;bottom:40px;z-index:40;box-shadow:0 12px 40px #000a}.planbox.big svg{height:100%}@media(max-width:900px){.planbox.big{left:8px;right:8px;top:70px;bottom:20px}}
 .gtag.pl{background:#4C8DFF22;color:#7FB0FF}
 .ptools{position:absolute;left:6px;top:6px;display:flex;gap:4px}.ptools button{display:flex;align-items:center;gap:5px;font-size:11px;padding:4px 8px;border-radius:6px;border:1px solid var(--line,#2a2e37);background:#1c1f26;color:inherit;cursor:pointer}.ptools button svg{width:15px;height:15px}.ptools button.on{background:#4C8DFF;border-color:#4C8DFF;color:#fff}.dhint{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;background:#1c1f26ee;border:1px solid var(--line,#2a2e37);border-radius:8px;padding:6px 10px;font-size:12px;max-width:90%}.dname{position:absolute;left:50%;top:44px;transform:translateX(-50%);display:flex;align-items:end;gap:6px;background:#1c1f26;border:1px solid var(--line,#2a2e37);border-radius:10px;padding:10px;box-shadow:0 8px 30px #000a;z-index:2}.dname label{display:grid;gap:4px;font-size:12px}.dname input{min-width:200px}.dname button{padding:6px 10px;border-radius:6px;border:1px solid var(--line,#2a2e37);background:#262a33;color:inherit;cursor:pointer}.dname #dok{background:#4C8DFF;border-color:#4C8DFF;color:#fff}.row .rdel{background:none;border:0;color:inherit;opacity:.5;cursor:pointer;padding:4px}.row .rdel:hover{opacity:1;color:#E5484D}.gtag.dr{background:#2BB67322;color:#5BD69A}
-.fped{position:absolute;inset:0;z-index:25;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;background:#15171c;color:var(--fg,#e8eaf0)}
+.fped{position:absolute;inset:0;z-index:25;display:flex;flex-direction:column;background:#15171c;color:var(--fg,#e8eaf0)}
 .fped[hidden]{display:none}
 .fptb{display:flex;flex-wrap:wrap;gap:2px;align-items:center;padding:4px 6px;border-bottom:1px solid var(--line,#2a2e37);background:#1b1e25}
 .fptb button,.fpctx button{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12px;padding:5px 8px;border-radius:6px;border:1px solid transparent;background:none;color:inherit;cursor:pointer}
@@ -292,7 +292,7 @@ details.raw td:first-child{color:var(--mute);width:42%}
 .fpctx{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:5px 8px;font-size:12px;border-bottom:1px solid var(--line,#2a2e37);min-height:34px}
 .fpctx button{border-color:var(--line,#2a2e37);background:#232731}.fpctx select{font:inherit;font-size:12px;background:#232731;color:inherit;border:1px solid var(--line,#2a2e37);border-radius:6px;padding:4px 6px}
 .fpctx .sep{width:1px;height:18px;background:var(--line,#2a2e37);margin:0 4px}.fpctx .ck{display:inline-flex;gap:5px;align-items:center}.fpctx .note{opacity:.75}
-.fpwrap{position:relative;min-height:0}.fpwrap svg{position:absolute;inset:0;width:100%;height:100%;outline:none;background:#101216;touch-action:none}
+.fpwrap{position:relative;min-height:0;flex:1}.fpwrap svg{position:absolute;inset:0;width:100%;height:100%;outline:none;background:#101216;touch-action:none}
 .fphint{position:absolute;left:10px;bottom:10px;max-width:70%;font-size:12px;background:#1b1e25e6;border:1px solid var(--line,#2a2e37);border-radius:8px;padding:6px 10px;pointer-events:none}
 .fpmsg{font-size:12px;padding:5px 10px;border-top:1px solid var(--line,#2a2e37);opacity:.85;min-height:26px}
 .fplayers{position:absolute;right:10px;top:10px;width:250px;display:grid;gap:6px;font-size:12px;background:#1b1e25;border:1px solid var(--line,#2a2e37);border-radius:10px;padding:10px;box-shadow:0 10px 30px #0009}
@@ -319,6 +319,12 @@ details.raw td:first-child{color:var(--mute);width:42%}
 .fpmenu button{justify-content:flex-start;width:100%}.fpmenu .ck{display:flex;gap:7px;align-items:center;font-size:12px;padding:6px 8px;border-top:1px solid var(--line,#2a2e37);margin-top:4px}
 .fpctx .lbl{opacity:.65}.fpctx input.search{width:180px;padding:4px 8px;font-size:12px}.fpctx .danger{color:#FF8A8F}.fpctx .pri{background:#4C8DFF;border-color:#4C8DFF;color:#fff}.fpctx .tip{opacity:.7}
 .row.urow{flex-wrap:wrap;row-gap:6px}.urow .t{flex:1 1 100%;min-width:0}.urow .uact{display:flex;gap:6px;width:100%}.urow .uact select{flex:1;max-width:none}.urow .sugb{max-width:60%}
+.fpbar{display:flex;gap:8px;align-items:center;justify-content:space-between}.fpbar button{font:inherit;font-size:12.5px;padding:6px 12px;border-radius:7px;border:1px solid var(--line,#2a2e37);background:#262a33;color:inherit;cursor:pointer}.fpbar .pri{background:#4C8DFF;border-color:#4C8DFF;color:#fff}
+.pst{font-size:12.5px;display:flex;align-items:center;gap:6px}.pst:before{content:'';width:8px;height:8px;border-radius:50%;background:#2BB673}.pst.bad:before{background:#F5A524}.pst.bad{color:#F5A524}
+.ghx{display:flex;justify-content:space-between;align-items:center}.ghx button{font:inherit;font-size:11.5px;background:none;border:0;color:#7FB0FF;cursor:pointer;padding:0}
+.rrow .n{opacity:.6;font-size:12px;min-width:18px;text-align:right}.empty1{padding:10px 12px}
+.fptoast{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#1b1e25f0;border:1px solid var(--line,#2a2e37);border-radius:8px;padding:6px 12px;font-size:12.5px;pointer-events:none}.fptoast[hidden]{display:none}
+.fphint{left:50%;transform:translateX(-50%);bottom:12px;max-width:none;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1627,12 +1633,12 @@ function fpRedo(){if(!FPH.redo.length)return;FPH.undo.push(JSON.stringify(fpPlai
 function fpRoom(id){return FP.rooms.find(r=>r.id===id)}
 function newRoomId(){return'r'+(FP.nid++)}
 // open a file's mapping; older saved plans and drawn rooms carry over
-function loadPlan(){{const ed=document.querySelector('#fpEd');if(ed)ed.hidden=true}FPH.undo=[];FPH.redo=[];state.fpSel={rooms:new Set(),units:new Set()};state.fpTool='select';state.fpView=null;state.fpOpen=false;
+function loadPlan(){{const ed=document.querySelector('#fpEd');if(ed)ed.hidden=true}FPH.undo=[];FPH.redo=[];state.fpSel={rooms:new Set(),units:new Set()};state.fpTool='trace';state.fpView=null;state.fpOpen=false;
  let o=null;try{o=JSON.parse(localStorage.getItem(fpKey())||'null')}catch(e){}
  FP=Object.assign(fpNew(),o||{});
  if(!o){try{const old=JSON.parse(localStorage.getItem('fxPlan:'+state.docName)||'null');if(old){FP.plan={name:'Floor plan',w:old.w,h:old.h,x:old.x,y:old.y,s:old.s,rot:old.rot||0,op:old.op||.6,dark:old.dark,words:old.words,how:'auto',url:old.url};IDB.put(fpKey(),old.url)}
   const mr=JSON.parse(localStorage.getItem('fxManRooms:'+state.docName)||'[]');for(const m of mr)FP.rooms.push({id:newRoomId(),name:m.name,nameSrc:'user',polys:[m.pts],src:'drawn',color:m.color})}catch(e){}if(FP.plan||FP.rooms.length)fpSave()}
- FP._ver=1;const pl=FP.plan;
+ FP.rooms=FP.rooms.filter(r=>r.src!=='auto');FP._ver=1;const pl=FP.plan;
  if(pl){const go=url=>{if(!url||FP.plan!==pl)return;pl.url=url;planPixels(pl,()=>{if(tab==='room')renderTab();fpRender()})};pl.url?go(pl.url):IDB.get(fpKey()).then(go)}}
 
 /* ---------- plan image placement: x, y, s mm per image pixel, rot degrees about the image centre ---------- */
@@ -1662,8 +1668,8 @@ function wallDist(pi){const dk=darkOf(pi);if(pi.wd&&pi.wdK===dk)return pi.wd;con
  for(let y=H-1;y>=0;y--)for(let x=W-1;x>=0;x--){const i=y*W+x;let v=dist[i];if(x<W-1)v=Math.min(v,dist[i+1]+a);if(y<H-1){v=Math.min(v,dist[i+W]+a);if(x<W-1)v=Math.min(v,dist[i+W+1]+b);if(x>0)v=Math.min(v,dist[i+W-1]+b)}dist[i]=v}
  pi.wd=dist;pi.wdK=dk;return dist}
 // enclosed areas: free space shrunk by half a door width (closes door openings); grown back over walls for lookups
-function planLabels(){const pi=FP&&FP.plan;if(!pi||!pi.data)return null;
- const door=FP.door||1000,k=[pi.s,door,darkOf(pi)].join('|');if(pi.lab&&pi.labKey===k)return pi.lab;
+function planLabels(doorMM){const pi=FP&&FP.plan;if(!pi||!pi.data)return null;
+ const door=doorMM||FP.door||1000,k=[pi.s,door,darkOf(pi)].join('|');if(doorMM){pi.labs=pi.labs||{};if(pi.labs[k])return pi.labs[k]}else if(pi.lab&&pi.labKey===k)return pi.lab;
  const W=pi.cw,H=pi.ch,N=W*H,mmPx=pi.s*pi.w/W,r=door/2/mmPx,dist=wallDist(pi);
  const lab=new Int32Array(N).fill(-1),q=new Int32Array(N),minA=1e6/(mmPx*mmPx);let n=0;
  for(let s=0;s<N;s++){if(lab[s]!==-1||dist[s]<=r)continue;let h=0,t=0,edge=false;q[t++]=s;lab[s]=n;
@@ -1671,7 +1677,7 @@ function planLabels(){const pi=FP&&FP.plan;if(!pi||!pi.data)return null;
   if(edge||t<minA){for(let m=0;m<t;m++)lab[q[m]]=-2}else n++}
  const core=lab.slice();let h=0,t=0;for(let i=0;i<N;i++)if(lab[i]>=0)q[t++]=i;
  while(h<t){const i=q[h++],x=i%W,y=(i-x)/W;for(const j of[x>0?i-1:-1,x<W-1?i+1:-1,y>0?i-W:-1,y<H-1?i+W:-1])if(j>=0&&lab[j]<0){lab[j]=lab[i];q[t++]=j}}
- pi.lab={lab,core,n,W,H,mmPx,r};pi.labKey=k;pi.overlay=null;return pi.lab}
+ const res={lab,core,n,W,H,mmPx,r};if(doorMM){pi.labs[k]=res;return res}pi.lab=res;pi.labKey=k;pi.overlay=null;return res}
 
 /* ---------- room detection: each enclosed area becomes an editable polygon ---------- */
 function traceMask(M,W,H){let s=-1;for(let i=0;i<W*H;i++)if(M[i]){s=i;break}if(s<0)return[];
@@ -1683,9 +1689,35 @@ function simplify(P,eps){if(P.length<4)return P;const keep=new Uint8Array(P.leng
  while(st.length){const[a,b]=st.pop();let md=-1,mi=-1;const[x1,y1]=P[a],[x2,y2]=P[b],L=Math.hypot(x2-x1,y2-y1)||1;for(let i=a+1;i<b;i++){const d=Math.abs((y2-y1)*P[i][0]-(x2-x1)*P[i][1]+x2*y1-y2*x1)/L;if(d>md){md=d;mi=i}}if(md>eps){keep[mi]=1;st.push([a,mi],[mi,b])}}
  return P.filter((_,i)=>keep[i])}
 // straighten nearly horizontal or vertical edges so detected rooms follow the walls
+function cleanPoly(P,minEdge,flat){let Q=P.slice(),ch=true;while(ch&&Q.length>4){ch=false;for(let i=0;i<Q.length&&Q.length>4;i++){const a=Q[(i-1+Q.length)%Q.length],b=Q[i],c=Q[(i+1)%Q.length],L=Math.hypot(c[0]-a[0],c[1]-a[1])||1,d=Math.abs((c[1]-a[1])*b[0]-(c[0]-a[0])*b[1]+c[0]*a[1]-c[1]*a[0])/L;
+  if(d<flat||Math.min(Math.hypot(b[0]-a[0],b[1]-a[1]),Math.hypot(c[0]-b[0],c[1]-b[1]))<minEdge&&d<minEdge){Q.splice(i,1);ch=true;i--}}}return Q}
 function squarePoly(P,tolDeg){const Q=P.map(p=>[...p]);for(let it=0;it<2;it++)for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length],ang=Math.abs(Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI)%180;
   if(ang<tolDeg||ang>180-tolDeg){const y=(a[1]+b[1])/2;a[1]=y;b[1]=y}else if(Math.abs(ang-90)<tolDeg){const x=(a[0]+b[0])/2;a[0]=x;b[0]=x}}
  return Q.filter((p,i)=>{const q=Q[(i+1)%Q.length];return Math.hypot(p[0]-q[0],p[1]-q[1])>1})}
+function traceRoomAt(w){const pi=FP.plan;if(!pi||!pi.data)return null;const D=wallDist(pi),W=pi.cw,H=pi.ch,N=W*H,d=svgToData(pi,...W2S(w)),x0=Math.floor(d[0]),y0=Math.floor(d[1]);
+ if(x0<0||y0<0||x0>=W||y0>=H)return null;
+ // start from the most open point within about 0.8 m of the click (not on a fixture, text or line)
+ let s0=y0*W+x0;{const R=Math.ceil(800/(pi.s*pi.w/W));let bd=D[s0];for(let y=Math.max(0,y0-R);y<=Math.min(H-1,y0+R);y++)for(let x=Math.max(0,x0-R);x<=Math.min(W-1,x0+R);x++){if((x-x0)**2+(y-y0)**2>R*R)continue;const v=D[y*W+x];if(v>bd){bd=v;s0=y*W+x}}if(bd===0)return null}
+ const q=new Int32Array(N),dep=new Int32Array(N),toImg=p=>[p[0]*pi.w/W,p[1]*pi.h/H];
+ const region=L=>{const a=L.lab[s0];if(a<0)return null;const M=new Uint8Array(N);let h=0,t=0;for(let i=0;i<N;i++)if(L.core[i]===a){M[i]=1;dep[i]=0;q[t++]=i}if(!t)return null;const R=Math.ceil(2.2*L.r)+2;
+  while(h<t){const i=q[h++];if(dep[i]>=R)continue;const x=i%W,y=(i-x)/W;for(const j of[x>0?i-1:-1,x<W-1?i+1:-1,y>0?i-W:-1,y<H-1?i+W:-1])if(j>=0&&!M[j]&&D[j]>0&&L.lab[j]===a){M[j]=1;dep[j]=dep[i]+1;q[t++]=j}}
+  if(!M[s0])return null;let n=0;for(let i=0;i<N;i++)n+=M[i];return{M,n}};
+ // how much of an area is already taken by traced or drawn rooms
+ const taken=c=>{if(!FP.rooms.length)return 0;let hit=0,tot=0;for(let y=0;y<H;y+=3)for(let x=0;x<W;x+=3){const i=y*W+x;if(!c.M[i])continue;tot++;const p=S2W(dataToSvg(pi,x+.5,y+.5));if(FP.rooms.some(r=>r.polys.some(P=>inPoly(p[0],p[1],P))))hit++}return tot?hit/tot:0};
+ let best=null;for(const door of[FP.door||1000,1300,1600,800,600]){const L=planLabels(door);if(!L)continue;const c=region(L);if(!c)continue;const tk=taken(c);if(tk<.3){best=c;best.ok=true;break}if(!best||c.n<best.n)best=c}
+ // clicked inside a room already traced: look for the smaller closed space around the click (a toilet in a bedroom)
+ if(!best||!best.ok){const host=FP.rooms.find(r=>r.polys.some(P=>inPoly(w[0],w[1],P)));const mmPx=pi.s*pi.w/W;let sub=null;
+  {const hostA=host?host.polys.reduce((s,P)=>s+polyArea(P),0)/(mmPx*mmPx):60e6/(mmPx*mmPx);for(const rmm of[600,475,350,250]){const r=rmm/mmPx;if(D[s0]<=r)continue;const M=new Uint8Array(N);let h=0,t=0,edge=false;M[s0]=1;dep[s0]=0;q[t++]=s0;
+    while(h<t){const i=q[h++],x=i%W,y=(i-x)/W;if(x===0||y===0||x===W-1||y===H-1)edge=true;for(const j of[x>0?i-1:-1,x<W-1?i+1:-1,y>0?i-W:-1,y<H-1?i+W:-1])if(j>=0&&!M[j]&&D[j]>r){M[j]=1;q[t++]=j}}
+    if(edge||t>.75*hostA||t<.4e6/(mmPx*mmPx))continue;h=0;const R=Math.ceil(2.2*r)+2;for(let i=0;i<t;i++)dep[q[i]]=0;
+    while(h<t){const i=q[h++];if(dep[i]>=R)continue;const x=i%W,y=(i-x)/W;for(const j of[x>0?i-1:-1,x<W-1?i+1:-1,y>0?i-W:-1,y<H-1?i+W:-1])if(j>=0&&!M[j]&&D[j]>0){M[j]=1;dep[j]=dep[i]+1;q[t++]=j}}
+    sub={M,n:t};break}}
+  if(sub)best=sub;else if(!best||host)return null}
+ if(!best)return null;const B=traceMask(best.M,W,H);if(B.length<8)return null;
+ // split the loop at its farthest point so both halves simplify properly
+ const far=B.reduce((m,p,i)=>Math.hypot(p[0]-B[0][0],p[1]-B[0][1])>Math.hypot(B[m][0]-B[0][0],B[m][1]-B[0][1])?i:m,0),P=B.map(([x,y])=>[x+.5,y+.5]),half=(a,b)=>simplify(P.slice(a,b+1),2.2);
+ const k=pi.w/W;let ip=squarePoly(half(0,far).slice(0,-1).concat(half(far,P.length-1).slice(0,-1)).map(toImg),8);ip=squarePoly(cleanPoly(ip,6*k,1.5*k),8);if(ip.length<3)return null;
+ return{ip,poly:ip.map(p=>S2W(imgToSvg(pi,p[0],p[1])))}}
 function detectRooms(){const pi=FP.plan,L=planLabels();if(!L)return 0;const{W,H,n,core,lab,r}=L,D=wallDist(pi),N=W*H,M=new Uint8Array(N),depth=new Int32Array(N),q=new Int32Array(N),open=new Uint8Array(N);
  const keep=FP.rooms.filter(x=>x.src!=='auto'),out=[];
  for(let a=0;a<n;a++){M.fill(0);let h=0,t=0;for(let i=0;i<N;i++)if(core[i]===a){M[i]=1;depth[i]=0;q[t++]=i}if(!t)continue;
@@ -1770,11 +1802,11 @@ let ASG={ver:-1,map:new Map()};
 function footprint(u){const b=u.box,o=FP&&FP.offs[u.id];let P=[[b[0],b[1]],[b[3],b[1]],[b[3],b[4]],[b[0],b[4]]];
  if(o){const c=[(b[0]+b[3])/2,(b[1]+b[4])/2],r=(o.rot||0)*Math.PI/180,cs=Math.cos(r),sn=Math.sin(r);P=P.map(p=>{const dx=p[0]-c[0],dy=p[1]-c[1];return[c[0]+(o.dx||0)+dx*cs-dy*sn,c[1]+(o.dy||0)+dx*sn+dy*cs]})}return P}
 // rooms filed in 1 m cells, so each cabinet only tests the rooms near it
-function roomIndex(){const C=1000,G=new Map();for(const r of FP.rooms){const b=r._box=polyBox(r.polys.flat());for(let x=Math.floor(b[0]/C);x<=Math.floor(b[2]/C);x++)for(let y=Math.floor(b[1]/C);y<=Math.floor(b[3]/C);y++){const k=x+','+y;if(!G.has(k))G.set(k,[]);G.get(k).push(r)}}return{C,G}}
+function roomIndex(){const C=1000,G=new Map();for(const r of FP.rooms)r._area=r.polys.reduce((s,P)=>s+(P.length>2?polyArea(P):0),0);const RS=FP.rooms.slice().sort((a,b)=>a._area-b._area);for(const r of RS){const b=r._box=polyBox(r.polys.flat());for(let x=Math.floor(b[0]/C);x<=Math.floor(b[2]/C);x++)for(let y=Math.floor(b[1]/C);y<=Math.floor(b[3]/C);y++){const k=x+','+y;if(!G.has(k))G.set(k,[]);G.get(k).push(r)}}return{C,G}}
 function assignAll(){if(ASG.ver===FP._ver)return ASG.map;const I=roomIndex(),m=new Map(),ids=new Set(FP.rooms.map(r=>r.id));
  for(const u of cabUnits()){let P=footprint(u);if(thinU(u)){const b=u.box,o=FP.offs[u.id]||{},dx=o.dx||0,dy=o.dy||0,ex=b[3]-b[0]<b[4]-b[1]?250:0,ey=ex?0:250;P=[[b[0]-ex+dx,b[1]-ey+dy],[b[3]+ex+dx,b[1]-ey+dy],[b[3]+ex+dx,b[4]+ey+dy],[b[0]-ex+dx,b[4]+ey+dy]]}const cnt=new Map();let n=0;
   for(let i=0;i<5;i++)for(let j=0;j<5;j++){const a=(i+.5)/5,b=(j+.5)/5,x=(1-b)*((1-a)*P[0][0]+a*P[1][0])+b*((1-a)*P[3][0]+a*P[2][0]),y=(1-b)*((1-a)*P[0][1]+a*P[1][1])+b*((1-a)*P[3][1]+a*P[2][1]);n++;
-   for(const r of I.G.get(Math.floor(x/I.C)+','+Math.floor(y/I.C))||[])if(x>=r._box[0]&&x<=r._box[2]&&y>=r._box[1]&&y<=r._box[3]&&r.polys.some(Q=>Q.length>2&&inPoly(x,y,Q)))cnt.set(r.id,(cnt.get(r.id)||0)+1)}
+   for(const r of I.G.get(Math.floor(x/I.C)+','+Math.floor(y/I.C))||[])if(x>=r._box[0]&&x<=r._box[2]&&y>=r._box[1]&&y<=r._box[3]&&r.polys.some(Q=>Q.length>2&&inPoly(x,y,Q))){cnt.set(r.id,(cnt.get(r.id)||0)+1);break}}
   const fr=[...cnt.entries()].map(([id,c])=>[id,c/n]).sort((a,b)=>b[1]-a[1]),best=fr[0]||[null,0],sec=fr[1]||[null,0],man=FP.assign[u.id];
   let e;if(man&&man!=='none'&&ids.has(man))e={room:man,status:'manual',frac:best[1]};
   else if(man==='none')e={room:null,status:'none',frac:0};
@@ -1836,7 +1868,7 @@ function fpChecks(){const NM=new Map(computeRooms().map(r=>[r.id,r.name])),nm=r=
  const R=FP.rooms.map(r=>({r,b:polyBox(r.polys.flat())}));
  for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i],b=R[j],x0=Math.max(a.b[0],b.b[0]),x1=Math.min(a.b[2],b.b[2]),y0=Math.max(a.b[1],b.b[1]),y1=Math.min(a.b[3],b.b[3]);if(x1-x0<100||y1-y0<100)continue;
   let c=0;const N=12;for(let p=0;p<N;p++)for(let q=0;q<N;q++){const x=x0+(x1-x0)*(p+.5)/N,y=y0+(y1-y0)*(q+.5)/N;if(a.r.polys.some(P=>inPoly(x,y,P))&&b.r.polys.some(P=>inPoly(x,y,P)))c++}
-  const ov=c/(N*N)*(x1-x0)*(y1-y0);if(ov>3e5)out.push({sev:'warn',msg:`${nm(a.r)} and ${nm(b.r)} overlap by about ${(ov/1e6).toFixed(1)} m².`,rooms:[a.r.id,b.r.id]})}
+  const ov=c/(N*N)*(x1-x0)*(y1-y0),aA=a.r.polys.reduce((s,P)=>s+polyArea(P),0),aB=b.r.polys.reduce((s,P)=>s+polyArea(P),0);if(ov>.85*Math.min(aA,aB))continue;if(ov>3e5)out.push({sev:'warn',msg:`${nm(a.r)} and ${nm(b.r)} overlap by about ${(ov/1e6).toFixed(1)} m².`,rooms:[a.r.id,b.r.id]})}
  if(FP.rooms.length){const st={out:[],review:[],lost:[]};for(const u of U){const e=A.get(u.id);if(e&&st[e.status])st[e.status].push(u.id)}
   if(st.review.length)out.push({sev:'warn',msg:`${plural(st.review.length,'cabinet')} overlap more than one room and were not assigned. Choose their room.`,units:st.review});
   if(st.out.length)out.push({sev:'warn',msg:`${plural(st.out.length,'cabinet')} are outside every room. Most stand on a wall line; each has a suggested room below.`,units:st.out});
@@ -1844,17 +1876,17 @@ function fpChecks(){const NM=new Map(computeRooms().map(r=>[r.id,r.name])),nm=r=
  return out}
 
 /* ---------- adding a plan: image or PDF, from the file picker, a drop, a paste or the Rooms tab ---------- */
-let fpMsgText='';function fpMsg(t){fpMsgText=t;const e=document.querySelector('#fpMsgL');if(e)e.textContent=t}
+let fpMsgText='',fpMsgT=0;function fpMsg(t){fpMsgText=t;const e=document.querySelector('#fpMsgL');if(e){e.textContent=t;e.hidden=!t}clearTimeout(fpMsgT);fpMsgT=setTimeout(()=>{fpMsgText='';const e2=document.querySelector('#fpMsgL');if(e2)e2.hidden=true},4500)}
 async function pdfToImage(file){const L=await loadScript('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js','pdfjsLib');L.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
  const doc=await L.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise,pg=await doc.getPage(1),v0=pg.getViewport({scale:1}),k=2400/Math.max(v0.width,v0.height),vp=pg.getViewport({scale:k}),cv=document.createElement('canvas');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
  const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);await pg.render({canvasContext:g,viewport:vp}).promise;return cv.toDataURL('image/png')}
 function setPlanImage(file){if(!state||!file)return;const isPdf=/pdf/i.test(file.type)||/\.pdf$/i.test(file.name||'');
- const go=url=>{const pi={name:file.name||'Pasted plan',url,op:.6,rot:0,x:0,y:0,s:1};planPixels(pi,im=>{if(!im){fpMsg('This image could not be read.');return}
+ const go=url=>{const pi={name:file.name||'Pasted plan',url,op:.6,rot:0,x:0,y:0,s:1};planPixels(pi,im=>{if(!im){fpMsg('Cannot read this image');return}
   const F=planFrame(),wb=F.wb,s=Math.max((wb[3]-wb[0])/pi.w,(wb[4]-wb[1])/pi.h)*1.15;setSRT(pi,s,0,[(wb[0]+wb[3])/2-pi.w*s/2,(F.y0+F.y1)/2-pi.h*s/2]);
   FPH.undo=[];FPH.redo=[];FP.plan=pi;FP.refs=[];const ok=autoAlign(pi);if(!ok)pi.how=null;IDB.put(fpKey(),url);
-  const n=ok?detectRooms():0;fpTouch();fpMsg(ok?`The plan was lined up automatically and ${plural(n,'room')} found. Check them, then fix anything with the tools.`:'No walls were found on this image. Line it up with Reference points.');
-  fpOpen(true);if(tab!=='room')showTab('room');else renderTab();setTimeout(startPlanOCR,50)})};
- if(isPdf){fpMsg('Reading the PDF…');pdfToImage(file).then(go).catch(()=>fpMsg('The PDF could not be read (this needs the internet the first time). Export the plan as JPG or PNG instead.'))}
+  state.fpTool='trace';fpTouch();fpMsg(ok?'Plan aligned. Click inside a room to trace it.':'Could not align. Use More → Align by points.');
+  fpOpen(true);if(tab!=='room')showTab('room');else renderTab()})};
+ if(isPdf){fpMsg('Opening PDF…');pdfToImage(file).then(go).catch(()=>fpMsg('PDF needs internet. Use JPG or PNG.'))}
  else{const rd=new FileReader();rd.onload=()=>go(rd.result);rd.readAsDataURL(file)}}
 function fpExport(){const o={type:'fabsketch-floorplan-mapping',version:2,xml:state.docName,saved:new Date().toISOString(),mapping:fpPlain(),image:FP.plan&&FP.plan.url||null};
  const name=(state.docName||'plan').replace(/[^\w\- ]+/g,'')+' - floor plan mapping.json',text=JSON.stringify(o);
@@ -1866,23 +1898,24 @@ function fpImport(file){file.text().then(t=>{let o;try{o=JSON.parse(t)}catch(e){
  FPH.undo=[];FPH.redo=[];FP=Object.assign(fpNew(),o.mapping||{});if(FP.plan&&o.image){FP.plan.url=o.image;IDB.put(fpKey(),o.image);planPixels(FP.plan,()=>{fpTouch();fpRender()})}fpTouch();fpMsg('Mapping loaded'+(o.xml&&o.xml!==state.docName?' (it was saved for '+o.xml+')':'')+'.');fpRender();renderTab()})}
 
 /* ---------- the editor (fills the 3D area while open) ---------- */
-const FP_TOOLS=[['select','Select','Click a room or cabinet. A selected room shows its corners: drag them to fix the boundary','<path d="M5 3l14 7-6 2-2 6z"/>'],
- ['draw','Draw room','Drag for a rectangle, or click each corner for any shape','<path d="M4 18 6 6l8 3 6-4-2 13z"/><path d="M15 19h6M18 16v6"/>'],
- ['refs','Fix alignment','Click a corner on the plan, then the same corner on the cabinets; twice','<circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/><path d="M9 9l6 6" stroke-dasharray="2 2"/>']];
-const FP_MORE=[['tool','edit','Move a whole room'],['tool','split','Split a room with a line'],['tool','movecab','Move a cabinet on the plan'],['tool','moveplan','Move or turn the plan by hand'],['tool','scale','Set scale from a known length'],['a','auto','Line up automatically again'],['a','layers','Layers and detection settings']];
+const FP_TOOLS=[['trace','Trace','Click inside a room on the plan','<path d="M4 4h16v16H4z" stroke-dasharray="3 2"/><path d="M10 10l7 3-3 1-1 3z" fill="currentColor"/>'],
+ ['draw','Draw','Drag a rectangle, or click corners','<path d="M4 18 6 6l8 3 6-4-2 13z"/>'],
+ ['select','Select','Select a room or cabinet','<path d="M5 3l14 7-6 2-2 6z"/>']];
+const FP_MORE=[['a','auto','Align again'],['tool','refs','Align by points'],['tool','scale','Scale by length'],['tool','moveplan','Move plan'],['tool','edit','Move room'],['tool','split','Split room'],['tool','movecab','Move cabinet'],['a','layers','Layers']];
 const fpIco=(p,sz)=>`<svg viewBox="0 0 24 24" width="${sz||16}" height="${sz||16}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 function fpOpen(on){state.fpOpen=on;let ed=document.querySelector('#fpEd');if(on&&!ed){ed=document.createElement('div');ed.id='fpEd';ed.className='fped';document.querySelector('#stage').appendChild(ed)}if(ed)ed.hidden=!on;if(on){state.fpView=null;fpRender()}if(tab==='room')renderTab()}
 function fpRender(){if(!state||!FP)return;if(state.fpOpen)fpDraw();if(tab==='room')renderTab()}
 // detected rooms follow the plan when it is moved or rescaled (until they are edited)
 function syncAutoRooms(){const pi=FP.plan;if(!pi||!pi.w)return;for(const r of FP.rooms)if(r.ip)r.polys=r.ip.map(P=>P.map(p=>S2W(imgToSvg(pi,p[0],p[1]))))}
-function fpViewFit(sv){const F=planFrame(),R=sv.getBoundingClientRect(),w=F.x1-F.x0,h=F.y1-F.y0,ar=R.width/Math.max(1,R.height);let vw=w,vh=h;if(w/h>ar)vh=w/ar;else vw=h*ar;state.fpView={x:(F.x0+F.x1)/2-vw/2,y:(F.y0+F.y1)/2-vh/2,w:vw,h:vh}}
+function fpViewFit(sv){const F=planFrame(),R=sv.getBoundingClientRect(),pi=FP.plan;let b=[F.x0,F.y0,F.x1,F.y1];if(pi&&pi.w){for(const[u,v]of[[0,0],[pi.w,0],[pi.w,pi.h],[0,pi.h]]){const p=imgToSvg(pi,u,v);b=[Math.min(b[0],p[0]),Math.min(b[1],p[1]),Math.max(b[2],p[0]),Math.max(b[3],p[1])]}}
+ const m=Math.max(b[2]-b[0],b[3]-b[1])*.02,w=b[2]-b[0]+2*m,h=b[3]-b[1]+2*m,ar=R.width/Math.max(1,R.height);let vw=w,vh=h;if(w/h>ar)vh=w/ar;else vw=h*ar;state.fpView={x:(b[0]+b[2])/2-vw/2,y:(b[1]+b[3])/2-vh/2,w:vw,h:vh}}
 function fpDraw(){const ed=document.querySelector('#fpEd');if(!ed)return;const pi=FP.plan,F=planFrame(),Y=y=>F.y0+F.y1-y,L=FP.layers,T=state.fpTool,S=state.fpSel,A=FP.rooms.length?assignAll():new Map(),rooms=computeRooms(),rc=new Map(rooms.map(r=>[r.id,r]));
  const dr=state.fpDraw,refsPend=state.fpRefPend;
  ed.innerHTML=`<div class="fptb">${FP_TOOLS.map(([k,l,t,p])=>`<button data-tool="${k}" class="big ${T===k?'on':''}" title="${t}">${fpIco(p,18)}<span>${l}</span></button>`).join('')}<span class="sp"></span>
   <button data-a="undo" title="Undo (Ctrl+Z)" ${FPH.undo.length?'':'disabled'}>${fpIco('<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>')}</button><button data-a="redo" title="Redo (Ctrl+Y)" ${FPH.redo.length?'':'disabled'}>${fpIco('<path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>')}</button>
   <button data-a="zout" title="Zoom out">${fpIco('<circle cx="11" cy="11" r="7"/><path d="M8 11h6M21 21l-5-5"/>')}</button><button data-a="fit" title="Fit to view">${fpIco('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>')}</button><button data-a="zin" title="Zoom in">${fpIco('<circle cx="11" cy="11" r="7"/><path d="M8 11h6M11 8v6M21 21l-5-5"/>')}</button>
-  <span class="fpmore"><button data-a="more" class="${state.fpMoreOpen||!FP_TOOLS.some(t=>t[0]===T)?'on':''}" title="More tools">${fpIco('<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>')}<span>${FP_TOOLS.some(t=>t[0]===T)?'More':esc((FP_MORE.find(m=>m[1]===T)||[0,0,'More'])[2])}</span></button>${state.fpMoreOpen?`<div class="fpmenu">${FP_MORE.map(([k,v,l])=>`<button data-${k==='tool'?'tool':'a'}="${v}" class="${T===v?'on':''}">${l}</button>`).join('')}<label class="ck"><input type="checkbox" id="fpSnap" ${FP.snap?'checked':''}>Snap to a ${FP.grid||100} mm grid</label></div>`:''}</span><button data-a="close" title="Close the floor plan editor">${fpIco('<path d="M6 6l12 12M18 6 6 18"/>')}<span>Close</span></button></div>
- <div class="fpctx">${fpCtx(rooms,A)}</div><div class="fpwrap"><svg id="fpSvg" tabindex="0"></svg>${state.fpLayers?fpLayersHTML():''}<div class="fphint" id="fpHint">${esc(fpHintText())}</div>${state.fpDlg?state.fpDlg.html:''}</div><div class="fpmsg" id="fpMsgL">${esc(fpMsgText)}</div>`;
+  <span class="fpmore"><button data-a="more" class="${state.fpMoreOpen||!FP_TOOLS.some(t=>t[0]===T)?'on':''}" title="More tools">${fpIco('<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>')}<span>${FP_TOOLS.some(t=>t[0]===T)?'More':esc((FP_MORE.find(m=>m[1]===T)||[0,0,'More'])[2])}</span></button>${state.fpMoreOpen?`<div class="fpmenu">${FP_MORE.map(([k,v,l])=>`<button data-${k==='tool'?'tool':'a'}="${v}" class="${T===v?'on':''}">${l}</button>`).join('')}<label class="ck"><input type="checkbox" id="fpSnap" ${FP.snap?'checked':''}>Grid snap</label></div>`:''}</span><button data-a="close" title="Close the floor plan editor">${fpIco('<path d="M6 6l12 12M18 6 6 18"/>')}<span>Close</span></button></div>
+ ${(c=>c?`<div class="fpctx">${c}</div>`:'')(fpCtx(rooms,A))}<div class="fpwrap"><svg id="fpSvg" tabindex="0"></svg>${state.fpLayers?fpLayersHTML():''}${fpHintText()?`<div class="fphint" id="fpHint">${esc(fpHintText())}</div>`:''}<div class="fptoast" id="fpMsgL" ${fpMsgText?'':'hidden'}>${esc(fpMsgText)}</div>${state.fpDlg?state.fpDlg.html:''}</div>`;
  const sv=ed.querySelector('#fpSvg');if(!state.fpView)fpViewFit(sv);const V=state.fpView;sv.setAttribute('viewBox',`${V.x} ${V.y} ${V.w} ${V.h}`);const fs=V.w/65,px=V.w/Math.max(1,sv.getBoundingClientRect().width);
  let h='';
  if(L.grid){const g=FP.grid||100,step=g*Math.max(1,Math.ceil(px*8/g));h+=`<defs><pattern id="fpGrid" width="${step}" height="${step}" patternUnits="userSpaceOnUse" x="0" y="${Y(0)%step}"><path d="M ${step} 0 L 0 0 0 ${step}" fill="none" stroke="#ffffff1f" stroke-width="${px}"/></pattern></defs><rect x="${V.x}" y="${V.y}" width="${V.w}" height="${V.h}" fill="url(#fpGrid)" pointer-events="none"/>`}
@@ -1892,7 +1925,7 @@ function fpDraw(){const ed=document.querySelector('#fpEd');if(!ed)return;const p
  if(L.cabs)for(const u of cabUnits()){const e=A.get(u.id),R=e&&e.room?rc.get(e.room):null,sel=S.units.has(u.id),P=footprint(u),st=e?e.status:'ok',col=R?R.color:st==='review'||st==='lost'?'#F5A524':FP.rooms.length?'#E5484D':'#8E9AAF';
   h+=`<polygon data-u="${esc(u.id)}" points="${P.map(p=>p[0]+','+Y(p[1])).join(' ')}" fill="${col}" fill-opacity="${isCab(u)?.75:.35}" stroke="${sel?'#fff':R?'#000a':col}" stroke-width="${(sel?2.4:1)*px}" ${!R&&FP.rooms.length?`stroke-dasharray="${4*px} ${2*px}"`:''} ${T==='edit'?'pointer-events="none"':''}/>`}
  if(L.rooms&&(T==='edit'||T==='select'))for(const r of FP.rooms)if(S.rooms.has(r.id))r.polys.forEach((P,k)=>P.forEach((p,i)=>{h+=`<rect data-v="${r.id}:${k}:${i}" x="${p[0]-6*px}" y="${Y(p[1])-6*px}" width="${12*px}" height="${12*px}" rx="${2*px}" fill="#fff" stroke="#000" stroke-width="${px}" style="cursor:move"/>`}));
- if(L.labels)for(const R of rooms){if(!R.room)continue;const r=R.room,c=polyCen(r.polys[0]||[[0,0]]);h+=`<text x="${c[0]}" y="${Y(c[1])}" font-size="${fs}" text-anchor="middle" dominant-baseline="middle" fill="#fff" style="paint-order:stroke;stroke:#14161b;stroke-width:${fs/4}px;pointer-events:none">${esc(R.name)}<tspan x="${c[0]}" dy="${fs*1.15}" font-size="${fs*.62}" fill="#ffffffb0">${plural(R.units.filter(isCab).length,'cabinet')}${R.guess?' · guess':''}</tspan></text>`}
+ if(L.labels)for(const R of rooms){if(!R.room)continue;const r=R.room,c=polyCen(r.polys[0]||[[0,0]]);h+=`<text x="${c[0]}" y="${Y(c[1])}" font-size="${fs}" text-anchor="middle" dominant-baseline="middle" fill="#fff" style="paint-order:stroke;stroke:#14161b;stroke-width:${fs/4}px;pointer-events:none">${esc(R.name)}<tspan x="${c[0]}" dy="${fs*1.15}" font-size="${fs*.62}" fill="#ffffffb0">${R.units.filter(isCab).length}</tspan></text>`}
  if(L.refs&&pi){const all=FP.refs.concat(refsPend?[refsPend]:[]);all.forEach((r,i)=>{const a=r.img?imgToSvg(pi,...r.img):null,b=r.cab?W2S(r.cab):null;if(a&&b)h+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#fff" stroke-width="${1.2*px}" stroke-dasharray="${4*px} ${3*px}"/>`;
   if(a)h+=`<circle cx="${a[0]}" cy="${a[1]}" r="${6*px}" fill="#F5A524" stroke="#fff" stroke-width="${1.5*px}"/><text x="${a[0]+8*px}" y="${a[1]-8*px}" font-size="${12*px}" fill="#F5A524">${i+1}</text>`;if(b)h+=`<circle cx="${b[0]}" cy="${b[1]}" r="${6*px}" fill="#2BB673" stroke="#fff" stroke-width="${1.5*px}"/>`})}
  if(dr&&dr.pts.length&&(T==='poly'||T==='draw'))h+=`<polyline points="${dr.pts.map(p=>p[0]+','+Y(p[1])).join(' ')}" fill="#ffffff22" stroke="#fff" stroke-width="${2*px}" stroke-dasharray="${6*px} ${3*px}"/>`+(dr.pts.length?`<circle cx="${dr.pts[0][0]}" cy="${Y(dr.pts[0][1])}" r="${7*px}" fill="none" stroke="#fff" stroke-width="${1.5*px}"/>`:'');
@@ -1900,18 +1933,17 @@ function fpDraw(){const ed=document.querySelector('#fpEd');if(!ed)return;const p
  if(state.fpScale&&state.fpScale.length){const a=imgToSvg(pi,...state.fpScale[0]);h+=`<circle cx="${a[0]}" cy="${a[1]}" r="${5*px}" fill="#12B5CB" stroke="#fff" stroke-width="${px}"/>`}
  h+=`<polyline id="fpPrev" fill="none" stroke="#fff" stroke-width="${2*px}" pointer-events="none"/><rect id="fpBox" fill="#4C8DFF22" stroke="#4C8DFF" stroke-width="${px}" pointer-events="none" width="0" height="0"/>`;
  sv.innerHTML=h;fpWire(ed,sv,rooms)}
-function fpHintText(){const T=state.fpTool,d=state.fpDraw;if(T==='select')return state.fpSel.rooms.size?'Drag the white corners to fix the boundary. Double-click an edge to add a corner; right-click a corner to remove it.':'Click a room or a cabinet. Drag empty space to move the view, Shift+drag to select several cabinets, wheel to zoom.';
- if(T==='draw')return d&&d.pts.length>=3?'Click the first point (or press Enter) to finish the room.':d&&d.pts.length?'Click the next corner. Backspace removes the last one, Esc cancels.':'Drag over a room for a rectangle, or click its corners one by one.';
- if(T==='refs'){const n=FP.refs.length;return state.fpRefPend?'Now click the same corner on the cabinets (it snaps to cabinet corners).':n>=2?'Lined up from your points. Add another pair to improve it, or press Done.':`Pair ${n+1} of 2: click a clear corner on the plan, such as the corner of a wall behind a cabinet.`}
- return{select:'Click a cabinet or room to select it; Shift adds to the selection; drag on empty space to select cabinets in a box.',pan:'Drag to move the view. Wheel zooms.',rect:'Drag over the room.',poly:d&&d.pts.length>=3?'Click the first point or press Enter to close the boundary.':'Click each corner of the room. Lines snap straight; Backspace removes a point.',edit:'Select a room, then drag its corners or its middle. Double-click an edge to add a corner, Alt-click a corner to remove it.',split:state.fpSel.rooms.size===1?'Click two points on opposite sides of the room to cut it.':'Select one room first.',movecab:'Drag cabinets to correct their place on the plan. R turns the selected cabinets 90°. The XML is not changed.',refs:state.fpRefPend?'Now click the matching cabinet corner.':'Click a point on the plan (a wall corner), then the matching cabinet corner.',scale:state.fpScale&&state.fpScale.length?'Click the other end of the known length.':'Click one end of a length you know on the plan (a dimension line or a wall).',moveplan:'Drag the plan. Arrow keys nudge it (Shift for more); Q and E turn it.'}[T]||''}
+function fpHintText(){const T=state.fpTool,d=state.fpDraw;
+ if(T==='trace')return'Click inside a room';if(T==='draw')return d&&d.pts.length>=3?'Click the first point to finish':d&&d.pts.length?'Next corner':'Drag, or click corners';
+ if(T==='select')return state.fpSel.rooms.size?'Drag corners to adjust':'';if(T==='refs')return state.fpRefPend?'Now the same corner on a cabinet':'Click a corner on the plan';
+ return{edit:'Drag a room',split:'Click two points across the room',movecab:'Drag a cabinet · R turns it',scale:state.fpScale&&state.fpScale.length?'Click the other end':'Click one end of a known length',moveplan:'Drag the plan · arrows nudge · Q/E turn'}[T]||''}
 function fpLayersHTML(){const L=FP.layers,pi=FP.plan;return`<div class="fplayers">${[['img','Plan image'],['walls','Detected walls and openings'],['rooms','Room boundaries'],['cabs','Cabinet footprints'],['labels','Room names'],['refs','Reference points'],['grid','Grid']].map(([k,l])=>`<label><input type="checkbox" data-layer="${k}" ${L[k]?'checked':''}>${l}</label>`).join('')}${pi?`<label class="rg">Plan visibility<input type="range" id="fpOp" min="10" max="100" value="${Math.round((pi.op||.6)*100)}"></label>`:''}<label class="rg">Door openings up to <b>${((FP.door||1000)/1000).toFixed(1)} m</b><input type="range" id="fpDoor" min="500" max="2500" step="100" value="${FP.door||1000}"></label>${pi?`<label class="rg">Wall darkness<input type="range" id="fpDark" min="40" max="230" step="5" value="${darkOf(pi)}"></label>`:''}</div>`}
 function fpCtx(rooms,A){const S=state.fpSel,T=state.fpTool,pi=FP.plan,nm=id=>esc((rooms.find(x=>x.id===id)||{}).name||'Room'),opts=sel=>FP.rooms.map(r=>`<option value="${r.id}" ${sel===r.id?'selected':''}>${nm(r.id)}</option>`).join('');let h='';
- if(T==='refs'&&pi)return`<b>Fix alignment</b><span>${plural(FP.refs.length,'pair')} placed${pi.resid?`, off by up to ${Math.max(...pi.resid)} mm`:''}</span>${FP.refs.length||state.fpRefPend?'<button data-a="refUndo">Remove last point</button><button data-a="refClear">Start again</button>':''}<button data-a="refDone" class="pri">Done</button>`;
- if(T==='moveplan'&&pi)h+=`<b>Move plan</b><button data-nudge="-1,0">←</button><button data-nudge="1,0">→</button><button data-nudge="0,1">↑</button><button data-nudge="0,-1">↓</button><button data-turn="-0.5">⟲ 0.5°</button><button data-turn="0.5">⟳ 0.5°</button><button data-turn="90">Turn 90°</button><span class="sep"></span>`;
- if(S.rooms.size===1){const r=fpRoom([...S.rooms][0]),R=rooms.find(x=>x.id===r.id)||{};h+=`<span class="lbl">Room</span><input id="fpRoomName" class="search" value="${esc(R.name||r.name||'')}" title="Type a new name and press Enter"><span>${plural((R.units||[]).filter(isCab).length,'cabinet')}</span><button data-tool="split">Split</button>${pi&&pi.data?'<button data-a="snapwalls" title="Move the corners onto the nearest walls">Fit to walls</button>':''}<button data-a="delroom" class="danger">Delete room</button>`}
- else if(S.rooms.size>1)h+=`<b>${S.rooms.size} rooms selected</b><button data-a="merge" class="pri">Merge into one room</button><button data-a="delroom" class="danger">Delete</button>`;
- if(S.units.size){if(h)h+='<span class="sep"></span>';const ids=[...S.units],cur=ids.length===1?(A.get(ids[0])||{}).room:'';h+=`<b>${plural(ids.length,'cabinet')}</b><span class="lbl">Room</span><select id="fpAssignSel"><option value="">${cur?'':'Choose…'}</option>${opts(cur)}<option value="auto">Automatic</option><option value="none">No room</option></select><button data-a="show3d">Show in 3D</button>${T==='movecab'?'<button data-a="rot90">Turn 90°</button><button data-a="resetpos">Reset position</button>':''}`}
- if(!h)h=`<span class="tip">${T==='draw'?'Draw the room along its walls; cabinets inside it join the room.':T==='select'?'Select a room to rename it or fix its corners, or a cabinet to change its room.':''}</span>`;
+ if(T==='refs'&&pi)return`<span>${plural(FP.refs.length,'pair')}${pi.resid?` · ±${Math.max(...pi.resid)} mm`:''}</span>${FP.refs.length||state.fpRefPend?'<button data-a="refUndo">Undo point</button>':''}<button data-a="refDone" class="pri">Done</button>`;
+ if(T==='moveplan'&&pi)h+=`<button data-nudge="-1,0">←</button><button data-nudge="1,0">→</button><button data-nudge="0,1">↑</button><button data-nudge="0,-1">↓</button><button data-turn="-0.5">⟲</button><button data-turn="0.5">⟳</button><button data-turn="90">90°</button><span class="sep"></span>`;
+ if(S.rooms.size===1){const r=fpRoom([...S.rooms][0]);const R=rooms.find(x=>x.id===r.id)||{};h+=`<input id="fpRoomName" class="search" value="${esc(R.name||r.name||'')}" title="Room name"><button data-a="delroom" class="danger">Delete</button>`}
+ else if(S.rooms.size>1)h+=`<button data-a="merge" class="pri">Merge</button><button data-a="delroom" class="danger">Delete</button>`;
+ if(S.units.size){const ids=[...S.units],cur=ids.length===1?(A.get(ids[0])||{}).room:'';h+=`${h?'<span class="sep"></span>':''}<span>${plural(ids.length,'cabinet')}</span><select id="fpAssignSel"><option value="">Room…</option>${opts(cur)}<option value="auto">Auto</option><option value="none">None</option></select>${T==='movecab'?'<button data-a="rot90">Turn 90°</button><button data-a="resetpos">Reset</button>':''}`}
  return h}
 function fpWire(ed,sv,rooms){const V=state.fpView,F=planFrame(),Y=y=>F.y0+F.y1-y,pi=FP.plan;
  const sp=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(sv.getScreenCTM().inverse());return[p.x,p.y]},wp=e=>S2W(sp(e)),px=()=>V.w/Math.max(1,sv.getBoundingClientRect().width);
@@ -1926,7 +1958,7 @@ function fpWire(ed,sv,rooms){const V=state.fpView,F=planFrame(),Y=y=>F.y0+F.y1-y
  ed.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{state.fpTool=b.dataset.tool;state.fpMoreOpen=false;state.fpDraw=null;state.fpSplit=null;state.fpScale=null;if(b.dataset.tool!=='refs')state.fpRefPend=null;fpDraw()});
  const act={more:()=>{state.fpMoreOpen=!state.fpMoreOpen;fpDraw()},refUndo:()=>{if(state.fpRefPend){state.fpRefPend=null;fpDraw();return}fpEdit(()=>{FP.refs.pop();if(FP.refs.length>=2)alignByPoints(pi,FP.refs);else pi.resid=null})},refDone:()=>{state.fpTool='select';state.fpRefPend=null;fpDraw()},undo:fpUndo,redo:fpRedo,zin:()=>zoom(1/1.4),zout:()=>zoom(1.4),fit:()=>{fpViewFit(sv);fpDraw()},layers:()=>{state.fpLayers=!state.fpLayers;state.fpMoreOpen=false;fpDraw()},close:()=>fpOpen(false),
   refApply:()=>fpEdit(()=>{const r=alignByPoints(pi,FP.refs);fpMsg(r?`Lined up from ${FP.refs.length} points. Largest error ${Math.round(Math.max(...r))} mm.`:'Those points are too close together.')}),refClear:()=>{state.fpRefPend=null;fpEdit(()=>{FP.refs=[];pi.resid=null})},
-  auto:()=>fpEdit(()=>{state.fpMoreOpen=false;const ok=autoAlign(pi);fpMsg(ok?`Lined up automatically: cabinet backs ${pi.fit} mm from walls on average.`:'No walls were found on this image.')}),
+  auto:()=>fpEdit(()=>{state.fpMoreOpen=false;const ok=autoAlign(pi);fpMsg(ok?'Aligned':'Could not align')}),
   rename:()=>fpAskName([...state.fpSel.rooms][0]),merge:()=>fpEdit(()=>{const ids=[...state.fpSel.rooms],keep=fpRoom(ids[0]);for(const id of ids.slice(1)){const r=fpRoom(id);keep.polys.push(...r.polys);for(const k in FP.assign)if(FP.assign[k]===id)FP.assign[k]=keep.id}delete keep.ip;keep.src=keep.src==='drawn'?'drawn':'edited';FP.rooms=FP.rooms.filter(r=>r===keep||!ids.includes(r.id));state.fpSel.rooms=new Set([keep.id])}),
   snapwalls:()=>fpEdit(()=>{for(const id of state.fpSel.rooms)snapRoomToWalls(fpRoom(id))}),delroom:()=>fpEdit(()=>{FP.rooms=FP.rooms.filter(r=>!state.fpSel.rooms.has(r.id));state.fpSel.rooms.clear()}),
   rot90:()=>fpEdit(()=>{for(const id of state.fpSel.units){const o=FP.offs[id]||(FP.offs[id]={dx:0,dy:0,rot:0});o.rot=((o.rot||0)+90)%360}}),resetpos:()=>fpEdit(()=>{for(const id of state.fpSel.units)delete FP.offs[id]}),show3d:()=>{fpOpen(false);focusSel()}};
@@ -1956,13 +1988,14 @@ function fpWire(ed,sv,rooms){const V=state.fpView,F=planFrame(),Y=y=>F.y0+F.y1-y
   if(T==='edit'){if(vtx){const[id,k,i]=vtx.split(':');if(e.altKey||e.button===2){const r=fpRoom(id);if(r.polys[+k].length>3)fpEdit(()=>{editable(r);r.polys[+k].splice(+i,1)});return}drag={k:'vtx',id,pk:+k,i:+i,el:sv.querySelector(`polygon[data-room="${id}"][data-pk="${k}"]`)};sv.setPointerCapture(e.pointerId);return}
    if(rid){if(!state.fpSel.rooms.has(rid)){state.fpSel.rooms=new Set([rid]);fpDraw();return}drag={k:'room',id:rid,a:w,els:[...sv.querySelectorAll(`polygon[data-room="${rid}"],rect[data-v^="${rid}:"]`)]};sv.setPointerCapture(e.pointerId);return}
    state.fpSel.rooms.clear();fpDraw();return}
+  if(T==='trace'){if(!pi||!pi.data){fpMsg('Add a floor plan first');return}const t=traceRoomAt(w);if(!t){fpMsg('No closed room here. Use Draw.');return}fpFinishDraw(t.poly,t.ip);return}
   if(T==='rect'){drag={k:'rect',a:snapV(w)};sv.setPointerCapture(e.pointerId);return}
   if(T==='draw'){drag={k:'draw',a:snapV(w),c:[e.clientX,e.clientY],w};sv.setPointerCapture(e.pointerId);return}
   if(T==='poly'){const d=state.fpDraw||(state.fpDraw={pts:[]});let q=orth(snapV(w),d.pts[d.pts.length-1]);if(d.pts.length>=3&&Math.hypot(q[0]-d.pts[0][0],q[1]-d.pts[0][1])<14*px()){fpFinishDraw(d.pts.slice());return}d.pts.push(q);fpDraw();return}
   if(T==='split'){if(state.fpSel.rooms.size!==1){fpMsg('Select one room first (Select tool), then split it.');return}const s=state.fpSplit||(state.fpSplit=[]);s.push(snapG(w));if(s.length===2){const r=fpRoom([...state.fpSel.rooms][0]),ok=splitRoom(r,s[0],s[1]);state.fpSplit=null;if(!ok){fpMsg('The line has to cross the room from one side to the other.');fpDraw()}}else fpDraw();return}
-  if(T==='refs'&&pi){if(!state.fpRefPend){state.fpRefPend={img:svgToImg(pi,...p)};fpDraw();return}let best=null,bd=20*px();for(const u of cabUnits())for(const q of footprint(u)){const d=Math.hypot(q[0]-w[0],q[1]-w[1]);if(d<bd){bd=d;best=q}}const pend=state.fpRefPend;state.fpRefPend=null;fpEdit(()=>{FP.refs.push({img:pend.img,cab:best?[...best]:w});if(FP.refs.length>=2){const r=alignByPoints(pi,FP.refs);fpMsg(r?`Lined up from ${FP.refs.length} pairs; off by up to ${Math.round(Math.max(...r))} mm.`:'Those points are too close together; pick corners further apart.')}});return}
+  if(T==='refs'&&pi){if(!state.fpRefPend){state.fpRefPend={img:svgToImg(pi,...p)};fpDraw();return}let best=null,bd=20*px();for(const u of cabUnits())for(const q of footprint(u)){const d=Math.hypot(q[0]-w[0],q[1]-w[1]);if(d<bd){bd=d;best=q}}const pend=state.fpRefPend;state.fpRefPend=null;fpEdit(()=>{FP.refs.push({img:pend.img,cab:best?[...best]:w});if(FP.refs.length>=2){const r=alignByPoints(pi,FP.refs);fpMsg(r?`Aligned · ±${Math.round(Math.max(...r))} mm`:'Points too close')}});return}
   if(T==='scale'&&pi){const s=state.fpScale||(state.fpScale=[]);s.push(svgToImg(pi,...p));if(s.length===2){const a=imgToSvg(pi,...s[0]),b=imgToSvg(pi,...s[1]),cur=Math.round(Math.hypot(b[0]-a[0],b[1]-a[1]));const pts=s.slice();state.fpScale=null;
-    fpDialog(`Real length between the two points (mm)`,String(cur),v=>{const L=parseFloat(v);if(!(L>0))return;fpEdit(()=>{scaleByLength(pi,pts[0],pts[1],L);fpMsg(`Scale set from a ${Math.round(L)} mm length.`)})})}else fpDraw();return}
+    fpDialog('Length (mm)',String(cur),v=>{const L=parseFloat(v);if(!(L>0))return;fpEdit(()=>{scaleByLength(pi,pts[0],pts[1],L);fpMsg('Scale set')})})}else fpDraw();return}
   if(T==='moveplan'&&pi){drag={k:'plan',a:p,o:[pi.x,pi.y]};sv.setPointerCapture(e.pointerId);return}});
  sv.addEventListener('pointermove',e=>{const p=sp(e),w=S2W(p);
   if(!drag){if((T==='poly'||T==='draw')&&state.fpDraw&&state.fpDraw.pts.length){const d=state.fpDraw,q=orth(snapV(w),d.pts[d.pts.length-1]),l=d.pts[d.pts.length-1];prev.setAttribute('points',`${l[0]},${Y(l[1])} ${q[0]},${Y(q[1])}`)}return}
@@ -1991,10 +2024,10 @@ let fpSpace=false;
 function editable(r){if(r.ip){delete r.ip}if(r.src==='auto')r.src='edited'}
 function nudgePlan(ax,ay,big){const pi=FP.plan;if(!pi)return;const s=big?100:10;fpEdit(()=>{pi.x+=ax*s;pi.y-=ay*s;pi.how=pi.how?pi.how.replace(/\+?moved/,'')+'+moved':'manual'})}
 function turnPlan(deg){const pi=FP.plan;if(!pi)return;fpEdit(()=>{pi.rot=Math.round(((pi.rot||0)+deg)*100)/100;pi.rot=((pi.rot%360)+360)%360;pi.how=pi.how?pi.how.replace(/\+?moved/,'')+'+moved':'manual'})}
-function fpFinishDraw(pts){state.fpDraw=null;const name=planWordsIn(pts)||guessName(cabUnits().filter(u=>{const c=polyCen(footprint(u));return inPoly(c[0],c[1],pts)}));
- fpDialog('Room name',name==='Room'?'Room '+(FP.rooms.length+1):name,v=>fpEdit(()=>{const id=newRoomId();FP.rooms.push({id,name:v.trim()||name,nameSrc:'user',polys:[pts],src:'drawn',color:ROOM_COL[(FP.rooms.length+3)%ROOM_COL.length]});state.fpSel.rooms=new Set([id])}),()=>fpDraw())}
+function fpFinishDraw(pts,ip){state.fpDraw=null;const name=guessName(cabUnits().filter(u=>{const c=polyCen(footprint(u));return inPoly(c[0],c[1],pts)}));
+ fpDialog('Room name',name==='Room'?'Room '+(FP.rooms.length+1):name,v=>fpEdit(()=>{const id=newRoomId(),r={id,name:v.trim()||name,nameSrc:'user',polys:[pts],src:ip?'traced':'drawn',color:ROOM_COL[FP.rooms.length%ROOM_COL.length]};if(ip)r.ip=[ip];FP.rooms.push(r)}),()=>fpDraw())}
 function fpAskName(id){const r=fpRoom(id);if(!r)return;const R=(state.rooms||[]).find(x=>x.id===id);fpDialog('Room name',R?R.name:r.name||'',v=>{if(v.trim())fpEdit(()=>{r.name=v.trim();r.nameSrc='user'})})}
-function fpDialog(label,val,ok,cancel){state.fpDlg={html:`<div class="fpdlg"><label>${esc(label)}<input id="fpDlgIn" class="search" value="${esc(val)}"></label><button id="fpDlgOk">Save</button><button id="fpDlgNo">Cancel</button></div>`,
+function fpDialog(label,val,ok,cancel){state.fpDlg={html:`<div class="fpdlg"><label>${esc(label)}<input id="fpDlgIn" class="search" value="${esc(val)}"></label><button id="fpDlgOk">OK</button><button id="fpDlgNo">Cancel</button></div>`,
  wire:ed=>{const i=ed.querySelector('#fpDlgIn');i.focus();i.select();const done=sv=>{const v=i.value;state.fpDlg=null;if(sv)ok(v);else if(cancel)cancel();fpDraw()};ed.querySelector('#fpDlgOk').onclick=()=>done(true);ed.querySelector('#fpDlgNo').onclick=()=>done(false);i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')done(true);if(e.key==='Escape')done(false)})}};fpDraw()}
 // cut a room by a straight line through two points
 function splitRoom(r,a,b){const k=r.polys.findIndex(P=>P.length>2);if(k<0)return false;const P=r.polys[k],dx=b[0]-a[0],dy=b[1]-a[1],side=q=>(q[0]-a[0])*dy-(q[1]-a[1])*dx,A=[],B=[];
@@ -2026,57 +2059,39 @@ addEventListener('paste',e=>{if(!state||/INPUT|TEXTAREA/.test((e.target||{}).tag
 function renderRooms(P){
  if(!FP){P.innerHTML='';return}const rooms=computeRooms(),pi=FP.plan,poly=FP.rooms.length>0;{const e=$('#cRoom');if(e)e.textContent=rooms.length}
  const nm=id=>esc((rooms.find(x=>x.id===id)||{}).name||'Room');let h='<div class="ptop rooms">';
- if(!pi&&!poly){h+=`<div class="fpcard"><b>Rooms from a floor plan</b><p class="note">Add the floor plan image (JPG, PNG or PDF). The viewer lines it up with the cabinets, finds the rooms and puts each cabinet in its room. You can also open the plan together with the XML, or paste it.</p><label class="btnp">Add floor plan<input id="fpFile" type="file" accept="image/*,.pdf,application/pdf" hidden></label><button id="fpOpenEd" class="lnk">or draw rooms by hand</button></div>
-  <label class="rg">Without a plan, cabinets closer than <b id="rgv">${(roomGap/1000).toFixed(1)} m</b> are grouped<input id="rgap" type="range" min="200" max="3000" step="100" value="${roomGap}"></label>`}
- else{const A=assignAll(),U=cabUnits().filter(isCab),inR=U.filter(u=>{const e=A.get(u.id);return e&&e.room}).length,miss=U.length-inR;
-  const how=pi&&pi.how||'',q=!pi?'':!how?'bad':how.startsWith('auto')?(pi.fit<=80?'good':pi.fit<=150?'fair':'bad'):pi.resid?(Math.max(...pi.resid)<=60?'good':Math.max(...pi.resid)<=150?'fair':'bad'):'fair';
-  const alTxt=!pi?'No plan, rooms drawn by hand':!pi.data?'Reading the plan…':!how?'Not lined up yet':how.startsWith('auto')?`Lined up automatically (cabinets within ${pi.fit} mm of the walls)`:pi.resid?`Lined up from ${plural(FP.refs.length,'point')} (within ${Math.max(...pi.resid)} mm)`:'Placed by hand';
-  h+=`<div class="steps">
-   <div class="step"><i class="${q||'good'}">1</i><div><b>Plan</b><span>${esc(alTxt)}</span></div>${pi?'<button id="fpFix">Fix</button>':''}</div>
-   <div class="step"><i class="${poly?'good':'bad'}">2</i><div><b>${plural(rooms.length,'room')}</b><span>${FP.rooms.some(r=>r.src==='auto')?'Found on the plan':'Drawn by hand'}. Check the names and boundaries.</span></div><button id="fpOpenEd" class="pri">${state.fpOpen?'Close plan':'Open plan'}</button></div>
-   <div class="step"><i class="${miss?'fair':'good'}">3</i><div><b>${inR} of ${plural(U.length,'cabinet')} in rooms</b><span>${miss?`${miss} still need a room (below).`:'Every cabinet has a room.'}</span></div></div></div>`;
-  const C=fpChecks().filter(c=>c.sev!=='info'&&!/outside every room|overlap more than one room/.test(c.msg));state._checks=C;
-  if(C.length)h+=`<div class="fpchecks">${C.slice(0,4).map((c,i)=>`<button class="fpc ${c.sev}" data-chk="${i}"><i>!</i><span>${esc(c.msg)}</span>${c.act==='dimfix'?'<em>Fix</em>':''}</button>`).join('')}</div>`}
- if(fpMsgText&&(pi||poly))h+=`<p class="note fpnote">${esc(fpMsgText)}</p>`;
+ if(!pi)h+=`<div class="fpbar"><label class="btnp">Add floor plan<input id="fpFile" type="file" accept="image/*,.pdf,application/pdf" hidden></label>${poly?'<button id="fpOpenEd">Open plan</button>':''}</div>`;
+ else{const how=pi.how||'',bad=!how||how.startsWith('auto')&&pi.fit>150||pi.resid&&Math.max(...pi.resid)>150;
+  h+=`<div class="fpbar"><span class="pst ${bad?'bad':'good'}">${!pi.data?'Loading…':bad?'Check alignment':'Plan aligned'}</span><button id="fpOpenEd" class="pri">${state.fpOpen?'Close plan':'Open plan'}</button></div>`}
  h+='</div>';
- // rooms
- h+=`<div class="gh">${poly?'Rooms':'Rooms (guessed, no plan)'}</div>`+rooms.map((r,k)=>{const nU=r.units.filter(isCab).length,bad=r.units.filter(u=>u.parts.some(p=>state.errParts.has(p.i))).length,vis=r.units.some(u=>u.parts.some(p=>!state.hidden.has(p.i))),sel=state.fpSel.rooms.has(r.id);
-  const src=r.legacy?'':r.src==='auto'?'found on plan':r.src==='edited'?'edited':'drawn';
-  return`<div class="row rrow ${sel?'sel':''}" data-room="${k}"><span class="sw" style="background:${r.color}"></span><span class="t"><b><span class="rn">${esc(r.name)}</span>${r.guess?' <span class="gq" title="This name was guessed from the cabinets. Click ✎ to name the room.">?</span>':''}</b><span>${plural(nU,'cabinet')}${bad?` · <span class="alert">${bad} with errors</span>`:''}${src?' · '+src:''}</span></span>${r.legacy?'':`<button class="ren" title="Rename">✎</button><button class="rdel" title="Delete room">✕</button>`}<input class="eye" type="checkbox" ${vis?'checked':''} title="Show or hide this room's cabinets in 3D"></div>`}).join('');
- // cabinets without a room
- if(poly){const A=assignAll(),need=cabUnits().filter(isCab).filter(u=>{const e=A.get(u.id);return e&&!e.room&&e.status!=='none'});
+ if(poly){h+=`<div class="gh">Rooms</div>`+rooms.map((r,k)=>{const nU=r.units.filter(isCab).length,vis=r.units.some(u=>u.parts.some(p=>!state.hidden.has(p.i))),sel=state.fpSel.rooms.has(r.id);
+   return`<div class="row rrow ${sel?'sel':''}" data-room="${k}"><span class="sw" style="background:${r.color}"></span><span class="t"><b><span class="rn">${esc(r.name)}</span></b></span><span class="n">${nU}</span><button class="ren" title="Rename">✎</button><button class="rdel" title="Delete">✕</button><input class="eye" type="checkbox" ${vis?'checked':''} title="Show in 3D"></div>`}).join('');
+  const A=assignAll(),need=cabUnits().filter(isCab).filter(u=>{const e=A.get(u.id);return e&&!e.room&&e.status!=='none'});
   if(need.length){const sug=need.filter(u=>A.get(u.id).sug);state._sug=sug.map(u=>[u.id,A.get(u.id).sug]);
-   h+=`<div class="gh warnc">Cabinets without a room, ${need.length}</div>${sug.length>1?`<div class="fpassign"><button id="fpSug" class="pri2">✓ Put ${sug.length} cabinets in their suggested rooms</button></div>`:''}`+
-    need.map(u=>{const e=A.get(u.id),b=u.box,why=e.status==='review'&&e.cand&&e.cand.length>1?`Across ${e.cand.slice(0,2).map(nm).join(' and ')}`:e.status==='lost'?'Its room was deleted':'On a wall line or outside the rooms';
-     return`<div class="row urow" data-unit="${esc(u.id)}"><span class="t"><b>${esc(u.kind+' '+u.id)}</b><span>${mm(b[3]-b[0])} × ${mm(b[4]-b[1])} mm · ${why}</span></span><div class="uact">${e.sug?`<button class="sugb" data-sug="${esc(u.id)}" title="Put it in ${nm(e.sug)}">✓ ${nm(e.sug)}</button>`:''}<select data-asg="${esc(u.id)}" title="Choose its room"><option value="">${e.sug?'Other…':'Choose room…'}</option>${FP.rooms.map(r=>`<option value="${r.id}">${nm(r.id)}</option>`).join('')}<option value="none">No room</option></select></div></div>`}).join('')}}
- if(pi||poly)h+=`<div class="fpfoot"><span>More:</span><button id="fpDetect">Find rooms again</button><button id="fpExp">Export</button><label>Import<input id="fpImp" type="file" accept=".json,application/json" hidden></label><label>Change plan<input id="fpFile" type="file" accept="image/*,.pdf,application/pdf" hidden></label>${pi?'<button id="fpRemove">Remove plan</button>':''}</div>`;
- else h+=`<div class="fpfoot"><span>More:</span><label>Import a saved mapping<input id="fpImp" type="file" accept=".json,application/json" hidden></label></div>`;
+   h+=`<div class="gh ghx"><span>No room · ${need.length}</span>${sug.length?`<button id="fpSug">Assign all</button>`:''}</div>`+
+    need.map(u=>{const e=A.get(u.id);return`<div class="row urow" data-unit="${esc(u.id)}"><span class="t"><b>${esc(u.kind+' '+u.id)}</b></span><div class="uact">${e.sug?`<button class="sugb" data-sug="${esc(u.id)}">✓ ${nm(e.sug)}</button>`:''}<select data-asg="${esc(u.id)}"><option value="">${e.sug?'Other…':'Room…'}</option>${FP.rooms.map(r=>`<option value="${r.id}">${nm(r.id)}</option>`).join('')}<option value="none">None</option></select></div></div>`}).join('')}}
+ else if(pi)h+=`<p class="note empty1">Open the plan and click inside each room to add it.</p>`;
+ else{h+=`<div class="gh">Rooms (guessed)</div>`+rooms.map((r,k)=>`<div class="row rrow" data-room="${k}"><span class="sw" style="background:${r.color}"></span><span class="t"><b>${esc(r.name)}</b></span><span class="n">${r.units.filter(isCab).length}</span><input class="eye" type="checkbox" ${r.units.some(u=>u.parts.some(p=>!state.hidden.has(p.i)))?'checked':''} title="Show in 3D"></div>`).join('')}
+ if(pi||poly)h+=`<div class="fpfoot"><button id="fpExp">Export</button><label>Import<input id="fpImp" type="file" accept=".json,application/json" hidden></label><label>${pi?'Change plan':'Add plan'}<input id="fpFile" type="file" accept="image/*,.pdf,application/pdf" hidden></label>${pi?'<button id="fpRemove">Remove plan</button>':''}</div>`;
  P.innerHTML=h;
  const on=(sel,ev,fn)=>{const e=P.querySelector(sel);if(e)e[ev]=fn};
  P.querySelectorAll('#fpFile').forEach(f=>f.onchange=e=>{const x=e.target.files[0];if(x)setPlanImage(x)});on('#fpImp','onchange',e=>{const x=e.target.files[0];if(x)fpImport(x)});
- on('#fpOpenEd','onclick',()=>fpOpen(!state.fpOpen));on('#fpFix','onclick',()=>{state.fpTool='refs';fpOpen(true)});
- on('#fpDetect','onclick',()=>{if(pi&&pi.data)fpEdit(()=>{const n=detectRooms();if(pi.words)for(const r of FP.rooms)if(r.src==='auto'&&!r.name){const a=roomLabelOf(r),t=a!=null?planNameOf(a):null;if(t){r.name=t;r.nameSrc='plan'}}fpMsg(`${plural(n,'room')} found on the plan. Rooms you drew or edited were kept.`)})});
- on('#fpExp','onclick',fpExport);on('#fpRemove','onclick',()=>{FPH.undo=[];FPH.redo=[];FP.plan=null;FP.refs=[];FP.rooms=FP.rooms.filter(r=>r.src!=='auto');IDB.del(fpKey());fpTouch();fpMsg('Plan removed. Rooms you drew were kept.');fpRender()});
- const rg=P.querySelector('#rgap');if(rg){rg.oninput=()=>{P.querySelector('#rgv').textContent=(rg.value/1000).toFixed(1)+' m'};rg.onchange=()=>{roomGap=+rg.value;try{localStorage.setItem('fxRoomGap',roomGap)}catch(e){}renderTab()}}
- P.querySelectorAll('[data-chk]').forEach(b=>b.onclick=()=>{const c=state._checks[+b.dataset.chk];
-  if(c.act==='dimfix'){fpEdit(()=>{const t0=imgToSvg(pi,0,0),F=planFrame(),C=[(F.x0+F.x1)/2,(F.y0+F.y1)/2],f=1/c.ratio;setSRT(pi,pi.s*f,pi.rot||0,[C[0]+f*(t0[0]-C[0]),C[1]+f*(t0[1]-C[1])]);pi.how=(pi.how||'manual')+'+length';fpMsg('Scale corrected from the plan\'s dimension figures.')});return}
-  if(c.act==='refs'){state.fpTool='refs';fpOpen(true);return}
-  state.fpSel.units=new Set(c.units||[]);state.fpSel.rooms=new Set(c.rooms||[]);if(c.units){state.sel=new Set(c.units.flatMap(id=>{const u=state.unitMap.get(id);return u?u.parts.filter(p=>drawn(p)).map(p=>p.i):[]}));afterSel()}state.fpTool='select';fpOpen(true)});
- on('#fpSug','onclick',()=>fpEdit(()=>{for(const[id,r]of state._sug)FP.assign[id]=r;fpMsg(`${plural(state._sug.length,'cabinet')} put in their suggested rooms. You can still change each one.`)}));
+ on('#fpOpenEd','onclick',()=>fpOpen(!state.fpOpen));on('#fpExp','onclick',fpExport);
+ on('#fpRemove','onclick',()=>{FPH.undo=[];FPH.redo=[];FP.plan=null;FP.refs=[];IDB.del(fpKey());fpTouch();fpRender()});
+ on('#fpSug','onclick',()=>fpEdit(()=>{for(const[id,r]of state._sug)FP.assign[id]=r}));
  P.querySelectorAll('[data-sug]').forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.sug,x=state._sug.find(s=>s[0]===id);if(x)fpEdit(()=>{FP.assign[id]=x[1]})});
  P.querySelectorAll('[data-asg]').forEach(s=>{s.onclick=e=>e.stopPropagation();s.onchange=()=>{if(s.value)fpEdit(()=>{FP.assign[s.dataset.asg]=s.value})}});
  P.querySelectorAll('[data-unit]').forEach(row=>row.onclick=e=>{if(/SELECT|OPTION|BUTTON/.test(e.target.tagName))return;const u=state.unitMap.get(row.dataset.unit);if(!u)return;state.fpSel.units=new Set([u.id]);state.fpSel.rooms.clear();setSel(u.parts.filter(p=>drawn(p)).map(p=>p.i),!state.fpOpen);fpRender()});
  P.querySelectorAll('[data-room]').forEach(row=>{const r=rooms[+row.dataset.room];
   row.querySelector('.eye').addEventListener('change',e=>{for(const u of r.units)for(const p of u.parts){if(e.target.checked)state.hidden.delete(p.i);else{state.hidden.add(p.i);state.sel.delete(p.i)}}afterVis();updateSelGeo()});
-  const rn=row.querySelector('.ren');if(rn)rn.onclick=e=>{e.stopPropagation();const s=row.querySelector('.rn'),inp=document.createElement('input');inp.className='search';inp.value=r.guess?'':r.name;inp.placeholder=r.name;s.replaceWith(inp);inp.focus();inp.select();
-   const done=save=>{if(save){const v=inp.value.trim();if(v&&v!==r.name)fpEdit(()=>{const R=fpRoom(r.id);R.name=v;R.nameSrc='user'});else renderTab()}else renderTab()};inp.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter')done(true);if(ev.key==='Escape')done(false)});inp.addEventListener('blur',()=>done(true));inp.addEventListener('click',ev=>ev.stopPropagation())};
-  const dl=row.querySelector('.rdel');if(dl)dl.onclick=e=>{e.stopPropagation();fpEdit(()=>{FP.rooms=FP.rooms.filter(x=>x.id!==r.id);state.fpSel.rooms.delete(r.id)});fpMsg(`${r.name} deleted. Press Ctrl+Z in the plan to bring it back.`)};
+  const rn=row.querySelector('.ren');if(rn)rn.onclick=e=>{e.stopPropagation();const s=row.querySelector('.rn'),inp=document.createElement('input');inp.className='search';inp.value=r.name;s.replaceWith(inp);inp.focus();inp.select();
+   const done=save=>{const v=inp.value.trim();if(save&&v&&v!==r.name)fpEdit(()=>{const R=fpRoom(r.id);R.name=v;R.nameSrc='user'});else renderTab()};inp.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter')done(true);if(ev.key==='Escape')done(false)});inp.addEventListener('blur',()=>done(true));inp.addEventListener('click',ev=>ev.stopPropagation())};
+  const dl=row.querySelector('.rdel');if(dl)dl.onclick=e=>{e.stopPropagation();fpEdit(()=>{FP.rooms=FP.rooms.filter(x=>x.id!==r.id);state.fpSel.rooms.delete(r.id)});fpMsg('Deleted · Ctrl+Z to undo')};
   row.addEventListener('click',e=>{if(/INPUT|BUTTON/.test(e.target.tagName))return;if(r.legacy){setSel(r.units.flatMap(u=>u.parts.filter(p=>drawn(p)).map(p=>p.i)),true);return}
    const S=state.fpSel;if(e.shiftKey){S.rooms.has(r.id)?S.rooms.delete(r.id):S.rooms.add(r.id)}else{S.rooms=new Set([r.id]);S.units=new Set()}state.fpTool='select';
    setSel(r.units.flatMap(u=>u.parts.filter(p=>drawn(p)).map(p=>p.i)),!state.fpOpen);fpRender()})});
 }
 // test hook (read-only inspection of the floor plan mapping)
-window.FPdbg=()=>FP;Object.assign(window.FPdbg,{roomLabelOf:r=>roomLabelOf(r),planNameOf:a=>planNameOf(a),touch:()=>{fpTouch();fpRender()},checks:()=>fpChecks(),assign:()=>assignAll(),align:(r)=>alignByPoints(FP.plan,r),imgToSvg:(u,v)=>imgToSvg(FP.plan,u,v),W2S:p=>W2S(p)});
+window.FPdbg=()=>FP;Object.assign(window.FPdbg,{roomLabelOf:r=>roomLabelOf(r),planNameOf:a=>planNameOf(a),touch:()=>{fpTouch();fpRender()},checks:()=>fpChecks(),assign:()=>assignAll(),align:(r)=>alignByPoints(FP.plan,r),imgToSvg:(u,v)=>imgToSvg(FP.plan,u,v),W2S:p=>W2S(p),probe:(u,v)=>{const pi=FP.plan,D=wallDist(pi),W=pi.cw,H=pi.ch,N=W*H,d=svgToData(pi,...W2S(S2W(imgToSvg(pi,u,v)))),s0=Math.floor(d[1])*W+Math.floor(d[0]),mmPx=pi.s*pi.w/W,out=['D='+Math.round(D[s0]*mmPx)+'mm'];for(const rmm of[600,475,350,250]){const r=rmm/mmPx;if(D[s0]<=r){out.push(rmm+':start too close');continue}const M=new Uint8Array(N),q=new Int32Array(N);let h=0,t=0,edge=false;M[s0]=1;q[t++]=s0;while(h<t){const i=q[h++],x=i%W,y=(i-x)/W;if(x===0||y===0||x===W-1||y===H-1)edge=true;for(const j of[x>0?i-1:-1,x<W-1?i+1:-1,y>0?i-W:-1,y<H-1?i+W:-1])if(j>=0&&!M[j]&&D[j]>r){M[j]=1;q[t++]=j}}out.push(rmm+':'+(t*mmPx*mmPx/1e6).toFixed(1)+'m2'+(edge?' edge':''))}return out.join(' ')},trace:(u,v)=>{const pi=FP.plan;const t=traceRoomAt(S2W(imgToSvg(pi,u,v)));return t?t.poly.length+' corners':'null'},dbgTrace:(u,v)=>{const pi=FP.plan,w=S2W(imgToSvg(pi,u,v)),d=svgToData(pi,...W2S(w)),D=wallDist(pi),out=[];for(const door of[1000,1300,800]){const L=planLabels(door);out.push(door+':'+(L?L.n+' areas lab='+L.lab[Math.floor(d[1])*pi.cw+Math.floor(d[0])]:'null'))}return 'px '+d.map(Math.round)+' D '+D[Math.floor(d[1])*pi.cw+Math.floor(d[0])]+' | '+out.join(' | ')}});
 function renderTab(){
  const P=$('#pane');if(!state){P.innerHTML='';return}
  if(tab==='mat'){
