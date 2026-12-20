@@ -552,12 +552,12 @@ function check(parts,opts){
   if(bad.length>=3&&bad.length===struct.length&&bad.every(r=>r.kind===bad[0].kind)){
    const codes=[...new Set(bad.map(r=>r.kcode).filter(Boolean))],cl=codes.map(c=>c+(nameOf(c,ctx)?' – '+nameOf(c,ctx):'')).join(', '),L1c=[...ctx.liners].includes('GL6965SUD')?'GL6965SUD':[...ctx.liners][0],L1n=L1c+(nameOf(L1c,ctx)?' – '+nameOf(L1c,ctx):'');
    const w=bad[0].kind==='cfDecor'?{sw:`The whole cabinet (${bad.length} parts) is in the shutter colour ${cl}, but it is a carcass (inside colour) cabinet`,sf:`Change the whole cabinet to ${L1n}, or if it should be in the shutter colour, use the shutter finish cabinet instead`}
-    :{sw:`This is a shutter finish cabinet, but all ${bad.length} panels are in the inside colour ${cl}`,sf:`Change every panel to the shutter colour, or if it should be in the inside colour, use the carcass finish cabinet instead`};
+    :{sw:`This is a shutter finish cabinet, but all ${bad.length} panels are only in the inside colour ${cl}; the outside colour is missing`,sf:`Give every panel two finishes: the outside in the shutter colour and the inside in ${bad[0].kcode||'the inside colour'}. If the cabinet should be fully inside colour, use the carcass finish cabinet instead`};
    cab.whole={n:bad.length,...w};for(const r of bad){r.whole=true;r.wsw=w.sw;r.wsf=w.sf}}
   // one decorative across the cabinet's shutter-finish panels
   if(finish==='Shutter Finish'){
    const decs=new Map();
-   rows.forEach((row,k)=>{const x=cab.parts[k];if(x.r.role!=='exposed')return;for(const f of MAIN){const ci=x.S[f];if(ci.type==='decor'||ci.type==='unknown'){if(!decs.has(ci.code))decs.set(ci.code,[]);decs.get(ci.code).push(k)}}});
+   rows.forEach((row,k)=>{const x=cab.parts[k];if(x.r.role!=='exposed')return;for(const f of MAIN){if(f==='CZ3')continue;const ci=x.S[f];if(ci.type==='decor'||ci.type==='unknown'){if(!decs.has(ci.code))decs.set(ci.code,[]);decs.get(ci.code).push(k)}}});
    if(decs.size>1){const list=[...decs.keys()];rows.forEach((row,k)=>{if(cab.parts[k].r.role!=='exposed'||row.status==='ERROR')return;row.status='REVIEW';row.reason+=` The cabinet's shutter-finish panels use ${list.length} different decoratives (${list.join(', ')}).`;row.fix=row.fix||'use one decorative on all shutter-finish panels';row.sw=`Different shutter laminates on one cabinet: ${list.map(c=>c+(nameOf(c,ctx)?" – "+nameOf(c,ctx):"")).join(', ')}`;row.sf='Use one shutter laminate on all shutter finish panels';row.short=row.sw+'. '+row.sf+'.'})}
   }
   const rank={ERROR:2,REVIEW:1,PASS:0};
@@ -630,10 +630,10 @@ function evalPart(x,finish,ctx,linerTxt){
  const decor=mains.filter(k=>['decor','glass','unknown'].includes(S[k].type));
  const carcL=typ('carcassLam'),sys=typ('system');
  if(!decor.length&&!carcL.length&&!sys.length){
-  row.kind='sfLiner';row.kcode=S[mains[0]].code;set('ERROR',`Named as shutter finish ("${p.name}") but every face is the carcass laminate ${label(S[mains[0]])}${S.PSM.type!=='none'?'':' and no decorative is set'}. Apply the decorative laminate, or rename it as a carcass part.`,'apply the decorative or rename the part',[`Shutter finish panel in carcass laminate ${nm(S[mains[0]])}`,'Set CZ and CZ1 to the shutter laminate, or replace it with the carcass part']);return row}
+  row.kind='sfLiner';row.kcode=S[mains[0]].code;set('ERROR',`Named as shutter finish ("${p.name}") but every face is the carcass laminate ${label(S[mains[0]])}${S.PSM.type!=='none'?'':' and no decorative is set'}. Apply the decorative laminate, or rename it as a carcass part.`,'apply the decorative or rename the part',[`This shutter finish panel is only in the inside colour ${nm(S[mains[0]])}; the outside colour is missing`,`Give it two finishes: the outside in the shutter colour and the inside in ${S[mains[0]].code} (like the other shutter finish panels)`]);return row}
  if(carcL.length&&!decor.length){set('REVIEW',`Shutter-finish part uses ${label(S[carcL[0]])} in ${carcL.join(', ')}, which the database lists as a carcass laminate. It is neither the approved liner nor a decorative laminate.`,'confirm the laminate',[`Carcass laminate ${nm(S[carcL[0]])} on a shutter finish panel`,`Change ${carcL.join(', ')} to the shutter laminate`]);return row}
  if(sys.length&&!decor.length){set('REVIEW',`Shutter-finish part uses a non-laminate material (${S[sys[0]].code}).`,'confirm the material',[`${S[sys[0]].code} is not a laminate`,`Set ${sys.join(', ')} to the shutter laminate, or confirm the material`]);return row}
- const codes=[...new Set(decor.map(k=>up(S[k].code)))];
+ const codes=[...new Set(decor.filter(k=>k!=='CZ3').map(k=>up(S[k].code)))]; // CZ3 is the third laminate of a 3-laminate panel, so it may differ
  if(codes.length>1){set('REVIEW',`Two different decoratives on one panel: ${decor.map(k=>k+' '+S[k].code).join(', ')}.`,'use one decorative',[`Two shutter laminates on one panel: ${decor.map(k=>k+' '+nm(S[k])).join(', ')}`,`Use one laminate on all faces`]);return row}
  const odd=mains.filter(k=>!decor.includes(k)&&S[k].type!=='liner');
  if(odd.length){set('REVIEW',`${odd.map(k=>k+' is '+label(S[k])).join('; ')}, alongside the decorative ${S[decor[0]].code}.`,`set ${odd.join(', ')} to ${linerTxt} or ${S[decor[0]].code}`,[`${odd[0]} is ${nm(S[odd[0]])}`,`Change ${odd.join(', ')} to ${L1} or to ${nm(S[decor[0]])}`]);return row}
