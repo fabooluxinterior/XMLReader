@@ -1187,7 +1187,7 @@ function rebuild(){
  [[O,grp[0]],[T,grp[1]]].forEach(([D,M])=>{D.U=new Float32Array(D.n*2);D.ranges=[];
   for(const[key,list]of M){const start=D.o,av=key&&LAM.avg.get(key);
    for(const[p,g,f]of list){
-    const rgb0=hex2rgb(av&&av!=='x'?av:legendOf(p).color),rgb=errU.has(p.unit)&&p.cat!=='hinge'&&state.errParts.has((p.pair||p).i)?[rgb0[0]*.35+.65*.93,rgb0[1]*.35+.65*.16,rgb0[2]*.35+.65*.16]:rgb0,a=X?.2:p.cat==='glass'?.32:p.cat==='hw'?.45:1,gs=glossOf(p),id=p.i+1,i0=(id&255)/255,i1=((id>>8)&255)/255,i2=((id>>16)&255)/255,o=D.o,v0=f<0?0:f*6,cnt=f<0?g.n:6;
+    const rgb0=hex2rgb(av&&av!=='x'?av:legendOf(p).color),rgb=errU.has(p.unit)&&p.cat!=='hinge'&&(state.errParts.has((p.pair||p).i)||(state.wholeErr&&state.wholeErr.has((p.pair||p).i)))?[rgb0[0]*.35+.65*.93,rgb0[1]*.35+.65*.16,rgb0[2]*.35+.65*.16]:rgb0,a=X?.2:p.cat==='glass'?.32:p.cat==='hw'?.45:1,gs=glossOf(p),id=p.i+1,i0=(id&255)/255,i1=((id>>8)&255)/255,i2=((id>>16)&255)/255,o=D.o,v0=f<0?0:f*6,cnt=f<0?g.n:6;
     D.P.set(g.pos.subarray(v0*3,(v0+cnt)*3),o*3);D.N.set(g.nor.subarray(v0*3,(v0+cnt)*3),o*3);D.U.set(g.uv.subarray(v0*2,(v0+cnt)*2),o*2);
     for(let k=0;k<cnt;k++){const c=(o+k)*4,j=(o+k)*3;D.C[c]=rgb[0];D.C[c+1]=rgb[1];D.C[c+2]=rgb[2];D.C[c+3]=a;D.Gl[o+k]=gs;D.I[j]=i0;D.I[j+1]=i1;D.I[j+2]=i2}
     D.o+=cnt}
@@ -1755,7 +1755,7 @@ function buildIssues(){setTimeout(buildCallouts,0);
  for(const u of(S.lamUsed||[]))if(!u.res.e)I.note.push({title:u.name||u.code||'Decor',msg:`${u.code||'No code'} is not in the laminate database`,ids:[...u.parts].map(i=>{const q=S.parts[i];return q.pair?q.pair.i:i}).filter(i=>drawn(S.parts[i]))});
  if(S.unplaced.length)I.note.push({title:plural(S.unplaced.length,'countertop'),msg:'No position in the file. Shown in a tray beside the model.',ids:S.unplaced.map(p=>p.i)});
  S.issues=I;
- S.errParts=new Set(I.error.map(o=>o.p.i));S.warnParts=new Set(I.warn.map(o=>o.p.i).filter(i=>!S.errParts.has(i)));
+ S.errParts=new Set(I.error.map(o=>o.p.i));{const ou=new Set(I.error.filter(o=>o.x.rule==='overlap'||o.x.rule==='frontovl').map(o=>o.p.unit).filter(u=>u&&u!=='—'));S.wholeErr=new Set(S.parts.filter(p=>ou.has(p.unit)&&p.cat!=='hinge'&&p.cat!=='cam').map(p=>p.i))}S.warnParts=new Set(I.warn.map(o=>o.p.i).filter(i=>!S.errParts.has(i)));
 }
 /* opening direction: two dashed lines from the handle-side corners meeting at the middle of the hinge side */
 function updateOpenGeo(){
@@ -1776,7 +1776,7 @@ function updateHingeGeo(){
  G.hng={n:m,bufs:[up('hP',LP),up('hC',LC)]};dirty=true}
 function updateErrGeo(){
  G.err=null;if(!state||!state.flags.outline||!state.errParts||!state.errParts.size)return;
- const ps=[...state.errParts].map(i=>state.parts[i]).filter(partVisible);let m=0;for(const p of ps)m+=geomOf(p).seg.length/3;if(!m)return;
+ const ps=[...new Set([...state.errParts,...(state.wholeErr||[])])].map(i=>state.parts[i]).filter(partVisible);let m=0;for(const p of ps)m+=geomOf(p).seg.length/3;if(!m)return;
  const LP=new Float32Array(m*3),LC=new Float32Array(m*4);let o=0;for(const p of ps){const g=geomOf(p);LP.set(g.seg,o*3);const k=g.seg.length/3;for(let j=0;j<k;j++){const c=(o+j)*4;LC[c]=1;LC[c+1]=.23;LC[c+2]=.19;LC[c+3]=.95}o+=k}
  G.err={n:m,bufs:[up('eP',LP),up('eC',LC)]};dirty=true;
 }
@@ -2588,8 +2588,8 @@ function problemRows(){const rooms=state.rooms||computeRooms()||[],seen=new Set(
  const rest=state.units.filter(u=>!seen.has(u.id));if(rest.length)add(rooms.length?'No room':'All cabinets',rest);return out}
 /* a picture of one cabinet on its own, seen from its front corner, with the parts in error in red */
 function cabSnapshots(list,progress){const keep={hidden:new Set(state.hidden),sel:new Set(state.sel),cam:{...cam,t:[...cam.t]},dims:prefs.dims};
- prefs.dims=false;keep.mode=prefs.mode;keep.err=[...state.errParts];prefs.mode='finish';const out=new Map(),PW=360;
- return new Promise(done=>{let k=0;const step=()=>{if(k>=list.length){prefs.mode=keep.mode;state.errParts=new Set(keep.err);state.hidden=keep.hidden;state.sel=keep.sel;Object.assign(cam,keep.cam);prefs.dims=keep.dims;rebuild();updateErrGeo();refreshDims();afterSel();dirty=true;done(out);return}
+ prefs.dims=false;keep.mode=prefs.mode;keep.err=[...state.errParts];keep.whole=state.wholeErr;state.wholeErr=new Set();prefs.mode='finish';const out=new Map(),PW=360;
+ return new Promise(done=>{let k=0;const step=()=>{if(k>=list.length){prefs.mode=keep.mode;state.errParts=new Set(keep.err);state.wholeErr=keep.whole;state.hidden=keep.hidden;state.sel=keep.sel;Object.assign(cam,keep.cam);prefs.dims=keep.dims;rebuild();updateErrGeo();refreshDims();afterSel();dirty=true;done(out);return}
   const u=list[k++];try{
    // which way the cabinet faces: towards its fronts, else towards the middle of the model (cabinets face into the room)
    const hb=q=>{const b=(q.base||q).box;return[(b[0]+b[3])/2,(b[1]+b[4])/2]},cb=bbNew();for(const p of u.parts)if(p.box&&p.cat!=='front')bbUnion(cb,(p.base||p).box);
@@ -2603,7 +2603,7 @@ function cabSnapshots(list,progress){const keep={hidden:new Set(state.hidden),se
     const wc=[(b[0]+b[3])/2,(b[1]+b[4])/2,(b[2]+b[5])/2],ahead=dot(sub(wc,uc),fd)>ud+150;if(Math.hypot(gx,gy)<=650&&gz<=700&&!ahead)near.add(w.id)}
    state.hidden=new Set(keep.hidden);for(const p of state.parts)if(!near.has(p.unit))state.hidden.add(p.i);for(const p of u.parts)state.hidden.delete(p.i);
    // the panels with the error are highlighted; the rest of the cabinet and its neighbours keep their finish colours
-   state.errParts=new Set();state.sel=new Set(keep.err.filter(i=>state.parts[i].unit===u.id&&drawn(state.parts[i])));if(!state.sel.size)state.sel=new Set(u.parts.filter(p=>drawn(p)).map(p=>p.i));
+   state.errParts=new Set();state.sel=new Set(keep.err.filter(i=>state.parts[i].unit===u.id&&drawn(state.parts[i])));if(keep.whole&&u.parts.some(p=>keep.whole.has(p.i)))state.sel=new Set(u.parts.filter(p=>drawn(p)).map(p=>p.i));if(!state.sel.size)state.sel=new Set(u.parts.filter(p=>drawn(p)).map(p=>p.i));
    cam.yaw=Math.atan2(fd[0],-fd[1])+Math.PI/5;cam.pitch=.5;rebuild();updateErrGeo();
    // frame the cabinet with the cabinets around it, so it is easy to find on site
    const b=bbNew();for(const p of u.parts)if(p.box&&partVisible(p))bbUnion(b,p.box);const gx=Math.max(600,(b[3]-b[0])*.45),gy=Math.max(600,(b[4]-b[1])*.45),gz=Math.max(150,(b[5]-b[2])*.1);
