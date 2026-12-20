@@ -551,8 +551,8 @@ function check(parts,opts){
   const struct=rows.filter(r=>!r.skip&&r.role!=='front'),bad=struct.filter(r=>r.status==='ERROR'&&r.kind);
   if(bad.length>=3&&bad.length===struct.length&&bad.every(r=>r.kind===bad[0].kind)){
    const codes=[...new Set(bad.map(r=>r.kcode).filter(Boolean))],cl=codes.map(c=>c+(nameOf(c,ctx)?' – '+nameOf(c,ctx):'')).join(', '),L1c=[...ctx.liners].includes('GL6965SUD')?'GL6965SUD':[...ctx.liners][0],L1n=L1c+(nameOf(L1c,ctx)?' – '+nameOf(L1c,ctx):'');
-   const w=bad[0].kind==='cfDecor'?{sw:`Whole carcass (${bad.length} parts) is in shutter laminate ${cl} on a carcass finish cabinet`,sf:`Change every carcass part to ${L1n}, or if this cabinet should be shutter finish, use the shutter finish cabinet (SF_ parts)`}
-    :{sw:`Shutter finish cabinet built in carcass laminate ${cl} (${bad.length} parts)`,sf:`Set the shutter laminate on every panel (CZ and CZ1), or if it should be carcass finish, use the carcass finish cabinet`};
+   const w=bad[0].kind==='cfDecor'?{sw:`The whole cabinet (${bad.length} parts) is in the shutter colour ${cl}, but it is a carcass (inside colour) cabinet`,sf:`Change the whole cabinet to ${L1n}, or if it should be in the shutter colour, use the shutter finish cabinet instead`}
+    :{sw:`This is a shutter finish cabinet, but all ${bad.length} panels are in the inside colour ${cl}`,sf:`Change every panel to the shutter colour, or if it should be in the inside colour, use the carcass finish cabinet instead`};
    cab.whole={n:bad.length,...w};for(const r of bad){r.whole=true;r.wsw=w.sw;r.wsf=w.sf}}
   // one decorative across the cabinet's shutter-finish panels
   if(finish==='Shutter Finish'){
@@ -591,21 +591,21 @@ function evalPart(x,finish,ctx,linerTxt){
  const isShelf=SHELF.test(p.code+' '+p.name),shBase=((p.code||'').match(/(AS|FS)/i)||['','FS'])[1].toUpperCase();
  if(r.role==='carcass'&&isShelf&&finish==='Shutter Finish'){const d=mains.find(k=>S[k].type!=='liner');
   if(d){set('ERROR',`Carcass shelf template ${p.code} coloured with shutter laminate ${label(S[d])} in a shutter finish cabinet.`,`replace it with a shutter finish shelf (SF_${shBase})`,[`Carcass shelf (${p.code}) changed to shutter laminate ${nm(S[d])}`,`Replace it with a shutter finish shelf (SF_${shBase}); do not recolour a carcass shelf`]);row.kind='sfShelf';return row}
-  set('ERROR',`Carcass finish shelf ${p.code} in a shutter finish cabinet.`,`replace it with a shutter finish shelf (SF_${shBase})`,[`Carcass finish shelf (${p.code}) in a shutter finish cabinet`,`Replace it with a shutter finish shelf (SF_${shBase}) in the cabinet's shutter laminate`]);row.kind='sfShelf';return row}
- if(r.role==='exposed'&&r.strong&&isShelf&&finish==='Carcass Finish'){set('ERROR',`Shutter finish shelf ${p.code} in a carcass finish cabinet.`,`replace it with a carcass shelf (${shBase}) in ${linerTxt}`,[`Shutter finish shelf (${p.code}) in a carcass finish cabinet`,`Replace it with a carcass shelf (${shBase}) in ${L1}`]);row.kind='cfShelf';return row}
+  set('ERROR',`Carcass finish shelf ${p.code} in a shutter finish cabinet.`,`replace it with a shutter finish shelf (SF_${shBase})`,[`This shelf is the inside (carcass) colour, but the cabinet is in the outside (shutter) colour`,`Replace it with a shutter finish shelf in the same colour as the cabinet`]);row.kind='sfShelf';return row}
+ if(r.role==='exposed'&&r.strong&&isShelf&&finish==='Carcass Finish'){set('ERROR',`Shutter finish shelf ${p.code} in a carcass finish cabinet.`,`replace it with a carcass shelf (${shBase}) in ${linerTxt}`,[`This shelf is in the outside (shutter) colour, but the cabinet is in the inside (carcass) colour`,`Replace it with a normal carcass shelf in ${L1}`]);row.kind='cfShelf';return row}
  if(r.role==='carcass'){
   const bad=mains.filter(k=>S[k].type!=='liner');
   if(!bad.length){set('PASS',`Carcass part on carcass laminate ${label(S.CZ.type!=='none'?S.CZ:S[mains[0]])}.${edgeNote}`);return row}
   const k=bad[0],ci=S[k];
   if(finish==='Carcass Finish'||finish==='Fronts only'||finish==='Unclear'){
    const what=ci.type==='carcassLam'?`${label(ci)}, a different carcass laminate,`:ci.type==='system'?`a non-laminate material (${ci.code})`:ci.type==='unknown'?`${ci.code}, a code not in the laminate database,`:label(ci);
-   set('ERROR',`Carcass-finish part uses ${what} in ${k}. Carcass parts must use ${linerTxt}.`,`change ${bad.join(', ')} to ${linerTxt}`,ci.type==='decor'||ci.type==='glass'?[`Shutter finish laminate ${nm(ci)} used on a carcass finish unit`,`Change ${bad.join(', ')} to the carcass laminate ${L1}`]:[`${nm(ci)} is not a carcass laminate${ci.type==='unknown'?' (not in the laminate database)':''}`,`Change ${bad.join(', ')} to the carcass laminate ${L1}`]);row.kind='cfDecor';row.kcode=ci.code;return row}
-  set('REVIEW',`${k} is ${label(ci)} on a part not named as shutter finish, inside a shutter-finish cabinet. Confirm this face is exposed, or change it to ${linerTxt}.`,`confirm, or change ${k} to ${linerTxt}`,[`Shutter laminate ${nm(ci)} on an inside part of a shutter finish unit`,`If this face is not seen, change ${k} to ${L1}`]);return row
+   set('ERROR',`Carcass-finish part uses ${what} in ${k}. Carcass parts must use ${linerTxt}.`,`change ${bad.join(', ')} to ${linerTxt}`,ci.type==='decor'||ci.type==='glass'?[`Wrong colour: ${nm(ci)} is a shutter colour, but this is a carcass (inside colour) cabinet`,`Change the colour of this part to ${L1}`]:[`Wrong colour: ${nm(ci)} can't be used inside a cabinet${ci.type==='unknown'?' (it is not in our laminate list)':''}`,`Change the colour of this part to ${L1}`]);row.kind='cfDecor';row.kcode=ci.code;return row}
+  set('REVIEW',`${k} is ${label(ci)} on a part not named as shutter finish, inside a shutter-finish cabinet. Confirm this face is exposed, or change it to ${linerTxt}.`,`confirm, or change ${k} to ${linerTxt}`,[`Shutter colour ${nm(ci)} used on a part inside the cabinet`,`If this side can't be seen, change it to ${L1}`]);return row
  }
 
  if(r.role==='openshelf'){
   const bad=mains.filter(k=>S[k].type!=='liner');
-  if(bad.length){const ci=S[bad[0]];set(finish==='Shutter Finish'?'REVIEW':'ERROR',`Open-shelf body ${bad[0]} is ${label(ci)}${ci.type==='carcassLam'?', a different carcass laminate':''}. The body must be ${linerTxt}; the decorative goes in PSM.`,`change ${bad.join(', ')} to ${linerTxt}`,[`Open shelf body is ${nm(ci)}`,`Change ${bad.join(', ')} to ${L1} and put ${ci.code} in PSM`]);return row}
+  if(bad.length){const ci=S[bad[0]];set(finish==='Shutter Finish'?'REVIEW':'ERROR',`Open-shelf body ${bad[0]} is ${label(ci)}${ci.type==='carcassLam'?', a different carcass laminate':''}. The body must be ${linerTxt}; the decorative goes in PSM.`,`change ${bad.join(', ')} to ${linerTxt}`,[`Open shelf unit is fully in ${nm(ci)}`,`Make the body ${L1} and add ${ci.code} only as the decorative (outside) colour`]);return row}
   if(S.PSM.type==='none'){set('PASS',`Open-shelf panel on the liner ${label(S.CZ)}; no decorative PSM is set.`);return row}
   set('PASS',`Carcass-laminate body ${label(S.CZ)} with decorative PSM ${label(S.PSM)}.`);return row
  }
@@ -614,19 +614,19 @@ function evalPart(x,finish,ctx,linerTxt){
  if(r.role==='front'){
   const what=r.why==='shutter-finish filler'?'Shutter-finish filler':'Front';
   if(face.type==='none'){set('ERROR',`${what} has no outer laminate: CZ and CZ1 are empty.`,'set CZ and CZ1 to the decorative laminate',['No outer laminate: CZ and CZ1 are empty','Set CZ and CZ1 to the shutter laminate']);return row}
-  if(face.type==='liner'){set('REVIEW',`${what} outer face ${faceK} is the carcass liner ${label(face)}. Fronts normally take a decorative laminate.`,`confirm, or set ${faceK} to the decorative laminate`,[`Carcass laminate ${nm(face)} on the outside of a ${what.toLowerCase()}`,`Change ${faceK} (and CZ) to the shutter laminate; keep ${L1code} only on CZ2, the inside face`]);return row}
-  if(face.type==='carcassLam'){set('REVIEW',`${what} outer face ${faceK} is ${label(face)}, which the database lists as a carcass laminate.`,`confirm the ${faceK} laminate`,[`Carcass laminate ${nm(face)} on the outside of a ${what.toLowerCase()}`,`Change ${faceK} (and CZ) to the shutter laminate`]);return row}
+  if(face.type==='liner'){set('REVIEW',`${what} outer face ${faceK} is the carcass liner ${label(face)}. Fronts normally take a decorative laminate.`,`confirm, or set ${faceK} to the decorative laminate`,[`The outside of this ${what.toLowerCase()} is in the inside colour ${nm(face)}`,`Change the outside colour to the shutter colour; keep ${L1code} only on the inside`]);return row}
+  if(face.type==='carcassLam'){set('REVIEW',`${what} outer face ${faceK} is ${label(face)}, which the database lists as a carcass laminate.`,`confirm the ${faceK} laminate`,[`The outside of this ${what.toLowerCase()} is in the inside colour ${nm(face)}`,`Change the outside colour to the shutter colour`]);return row}
   if(face.type==='system'){set('REVIEW',`${what} outer face ${faceK} is a non-laminate material (${face.code}${p.finish?', '+p.finish:''}).`,'confirm the front material',[`Front material ${face.code} is not a laminate`,'Set CZ and CZ1 to the shutter laminate, or confirm the material']);return row}
-  if(S.CZ.type!=='none'&&S.CZ1.type!=='none'&&up(S.CZ.code)!==up(S.CZ1.code)){set('REVIEW',`CZ (${S.CZ.code}) and CZ1 (${S.CZ1.code}) differ; on fronts they normally match.`,'make CZ and CZ1 the same',[`CZ ${nm(S.CZ)} and CZ1 ${nm(S.CZ1)} differ`,`Set CZ to the same laminate as CZ1 (${S.CZ1.code})`]);return row}
+  if(S.CZ.type!=='none'&&S.CZ1.type!=='none'&&up(S.CZ.code)!==up(S.CZ1.code)){set('REVIEW',`CZ (${S.CZ.code}) and CZ1 (${S.CZ1.code}) differ; on fronts they normally match.`,'make CZ and CZ1 the same',[`This part has two different outside colours (${nm(S.CZ)} and ${nm(S.CZ1)})`,`Use one colour, ${S.CZ1.code}, on the outside`]);return row}
   const inn=S.CZ2;
   if(inn.type!=='none'&&inn.type!=='liner'&&up(inn.code)!==up(face.code)){
-   set('REVIEW',`Inner face CZ2 is ${label(inn)}: not ${linerTxt} and not the outer decorative ${face.code}.`,`set CZ2 to ${linerTxt} or ${face.code}`,[`Inside face CZ2 is ${nm(inn)}`,`Change CZ2 to ${L1} or to the outside laminate ${nm(face)}`]);return row}
+   set('REVIEW',`Inner face CZ2 is ${label(inn)}: not ${linerTxt} and not the outer decorative ${face.code}.`,`set CZ2 to ${linerTxt} or ${face.code}`,[`The inside of this part is ${nm(inn)}`,`Change the inside colour to ${L1}, or to the same colour as the outside`]);return row}
   set('PASS',`${what}: outer ${label(face)}, inner ${inn.type==='none'?'not set':inn.type==='liner'?'liner '+inn.code:'same decorative'}.${face.type==='unknown'?' The code is not in the laminate database.':''}${S.CZ3.type!=='none'?' Third laminate CZ3 '+S.CZ3.code+'.':''}`);return row
  }
 
  // exposed (shutter-finish) panel
  if(S.CZ.type==='none'&&S.CZ1.type==='none'){set('ERROR','Shutter-finish panel has no outer laminate: CZ and CZ1 are empty.','set CZ and CZ1 to the decorative laminate',['No outer laminate: CZ and CZ1 are empty','Set CZ and CZ1 to the shutter laminate']);return row}
- if(r.soft&&finish!=='Shutter Finish'){set('REVIEW',`Two-face panel with decorative outer face ${label(face)} and liner inside, in a carcass-finish cabinet. If this panel is exposed it is fine; if it is a carcass part it must be ${linerTxt}.`,`confirm it is exposed, or set it to ${linerTxt}`,[`Shutter laminate ${nm(face)} on a panel in a carcass finish unit`,`If this panel is not seen, change CZ and CZ1 to ${L1}`]);return row}
+ if(r.soft&&finish!=='Shutter Finish'){set('REVIEW',`Two-face panel with decorative outer face ${label(face)} and liner inside, in a carcass-finish cabinet. If this panel is exposed it is fine; if it is a carcass part it must be ${linerTxt}.`,`confirm it is exposed, or set it to ${linerTxt}`,[`Shutter colour ${nm(face)} used on a panel of a carcass (inside colour) cabinet`,`If this panel can't be seen, change it to ${L1}`]);return row}
  const decor=mains.filter(k=>['decor','glass','unknown'].includes(S[k].type));
  const carcL=typ('carcassLam'),sys=typ('system');
  if(!decor.length&&!carcL.length&&!sys.length){
@@ -931,13 +931,14 @@ function checkLayout(parts,units){
    add_(F[i],cross?{...x,other:uj.id,side:sideOf(ui,bi,bj),mm:mmv}:x);add_(F[j],cross?{...x,other:ui.id,side:sideOf(uj,bj,bi),mm:mmv,msg:`Overlaps ${F[i].name} by ${fmt(mmv)} mm.`}:{...x,msg:`Overlaps ${F[i].name} by ${fmt(mmv)} mm.`});continue}
   const zg=Math.max(b[2]-a[5],a[2]-b[5]);
   const side=gap>-1&&gap<=10&&oz>Math.min(a[5]-a[2],b[5]-b[2])*.5,stack=zg>-1&&zg<=10&&ow>Math.min(a[w+3]-a[w],b[w+3]-b[w])*.5;
-  if((side||stack)&&F[i].unit===F[j].unit&&F[i].unit!=='—'){const g=side?gap:zg,GW=edgeOf(F[i])+edgeOf(F[j]);if(Math.abs(g-GW)>.2){const t=fmt(Math.round(g*10)/10);
-    add_(F[i],{sev:'error',rule:'gap',is:t+' mm',should:fmt(GW)+' mm',want:GW,msg:`Gap to ${F[j].name} is ${t} mm. These two fronts in one cabinet need a ${fmt(GW)} mm gap (${fmt(edgeOf(F[i]))} + ${fmt(edgeOf(F[j]))} mm).`});
-    add_(F[j],{sev:'error',rule:'gap',is:t+' mm',should:fmt(GW)+' mm',want:GW,msg:`Gap to ${F[i].name} is ${t} mm. These two fronts in one cabinet need a ${fmt(GW)} mm gap (${fmt(edgeOf(F[i]))} + ${fmt(edgeOf(F[j]))} mm).`})}}
+  if((side||stack)&&F[i].unit===F[j].unit&&F[i].unit!=='—'){const g=side?gap:zg,GW=edgeOf(F[i])+edgeOf(F[j]);if(Math.abs(g-GW)>.2){const t=fmt(Math.round(g*10)/10),at=[0,1,2].map(q=>(Math.max(a[q],b[q])+Math.min(a[q+3],b[q+3]))/2);
+    add_(F[i],{sev:'error',rule:'gap',at,is:t+' mm',should:fmt(GW)+' mm',want:GW,msg:`Gap to ${F[j].name} is ${t} mm. These two fronts in one cabinet need a ${fmt(GW)} mm gap (${fmt(edgeOf(F[i]))} + ${fmt(edgeOf(F[j]))} mm).`});
+    add_(F[j],{sev:'error',rule:'gap',at,is:t+' mm',should:fmt(GW)+' mm',want:GW,msg:`Gap to ${F[i].name} is ${t} mm. These two fronts in one cabinet need a ${fmt(GW)} mm gap (${fmt(edgeOf(F[i]))} + ${fmt(edgeOf(F[j]))} mm).`})}}
   if(F[i].unit!==F[j].unit&&gap>=-1&&gap<=10&&oz>Math.min(a[5]-a[2],b[5]-b[2])*.5){for(const[e,lab]of[[5,'Top'],[2,'Bottom']]){const d=Math.abs(a[e]-b[e]);if(d>1&&d<=15){add_(F[i],{sev:'warn',rule:'align',is:fmt(d)+' mm off',should:'In line',msg:`${lab} edge is ${fmt(d)} mm out of line with ${F[j].name} next to it.`});add_(F[j],{sev:'warn',rule:'align',is:fmt(d)+' mm off',should:'In line',msg:`${lab} edge is ${fmt(d)} mm out of line with ${F[i].name} next to it.`})}}}}
  // 5. outer edges: every shutter and drawer front sits 1 mm in from the cabinet's outer edge (top, bottom, both sides)
  for(const u of units.values())for(const a of frontReveals(u))for(const x of a.sides){if(!x.bad)continue;const w=x.s==='T'?'Top':x.s==='B'?'Bottom':'Side';
-  add_(a.f,{sev:'error',rule:'reveal',is:fmt(x.g)+' mm',should:fmt(x.want)+' mm',want:x.want,msg:`${w} edge is ${fmt(x.g)} mm from the cabinet edge. ${is25(a.f)?'25 mm shutters need 1.5 mm':'Shutters and drawer fronts need 1 mm'} on each outer edge.`})}
+  const r=a.r,c=a.car,mu=(r[0]+r[1])/2,mw=(r[4]+r[5])/2,at=x.s==='L'?a.P((r[0]+c[0])/2,r[3],mw):x.s==='R'?a.P((r[1]+c[1])/2,r[3],mw):x.s==='B'?a.P(mu,r[3],(r[4]+c[4])/2):a.P(mu,r[3],(r[5]+c[5])/2);
+  add_(a.f,{sev:'error',rule:'reveal',at,is:fmt(x.g)+' mm',should:fmt(x.want)+' mm',want:x.want,msg:`${w} edge is ${fmt(x.g)} mm from the cabinet edge. ${is25(a.f)?'25 mm shutters need 1.5 mm':'Shutters and drawer fronts need 1 mm'} on each outer edge.`})}
 }
 /* hinge type from the cabinet: L corner -> HT 5 (TH 52), blind corner (FP blind panel + FPA corner fillers) -> HT 4 (W90),
    inset (coverType 0) -> HT 3 (16 crank), 9 mm cover on the hinge side -> HT 2 (9.5 crank), otherwise full overlay -> HT 1 */
@@ -2571,30 +2572,39 @@ function zipStore(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
  return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
 /* errors only (no warnings), grouped room -> cabinet; the same problem on the same part is listed once (×n) */
 function issuePair(p,x){
- if(x.rule==='hinge'){const ht=String(x.is).replace(/\D/g,''),w=String(x.should).replace(/\s*\(HT \d\)/,'');return[`Hinge is ${HT_SHORT[ht]||'HT '+ht}`,`Change the hinge to ${w}`]}
- if(x.rule==='samelevel')return['A shelf is already at this level',`Replace it with a same-level shelf (${x.should})`];
+ if(x.rule==='hinge'){const ht=String(x.is).replace(/\D/g,''),w=String(x.should).replace(/\s*\(HT \d\)/,'');return[`Wrong hinge on this shutter (${HT_SHORT[ht]||'type '+ht} is fitted)`,`Fit the ${w} hinge instead`]}
+ if(x.rule==='samelevel')return['Two shelves are fitted at the same height',`Change this shelf to a same-level shelf (${x.should})`];
  if(x.rule==='lamfin'&&p.lamRow&&p.lamRow.whole)return[p.lamRow.wsw,p.lamRow.wsf];
  if(x.rule==='lamfin'&&p.lamRow&&p.lamRow.sw)return[p.lamRow.sw,p.lamRow.sf];
  const msg=String(x.msg||'');
- if(x.rule==='gap')return[`Gap to the next front is ${x.is}`,`Resize the fronts so the gap between them is ${fmt(x.want||FRONT_GAP)} mm`];
- if(x.rule==='reveal'){const w=(msg.match(/^(\w+) edge/)||[])[1]||'Edge';return[`${w} edge gap is ${x.is}`,`Resize or move the front so the ${w.toLowerCase()} edge gap is ${fmt(x.want||FRONT_EDGE)} mm`]}
+ if(x.rule==='gap')return[`Space between the two shutters is ${x.is}, it should be ${fmt(x.want||FRONT_GAP)} mm`,`Change the shutter size so the space between them is ${fmt(x.want||FRONT_GAP)} mm`];
+ if(x.rule==='reveal'){const w=(msg.match(/^(\w+) edge/)||[])[1]||'Edge';const at=w==='Top'?'at the top':w==='Bottom'?'at the bottom':'at the side';return[`Space ${at} of the shutter is ${x.is}, it should be ${fmt(x.want||FRONT_EDGE)} mm`,`Change the shutter size or position so the space ${at} is ${fmt(x.want||FRONT_EDGE)} mm`]}
  if(x.rule==='overlap'||(x.rule==='frontovl'&&x.other))return ovlPair(x);
- if(x.rule==='shsize')return[`Single shutter is ${x.is.replace(/^Shutter /,'')}`,/high/.test(x.is)?`Reduce the height to ${SWING_MAX_H} mm or split it`:`Split it into two shutters, each ${SWING_MAX_W} mm or less`];
- if(x.rule==='bpthk'){const g=msg.match(/gives ([\d.]+)(?: or ([\d.]+))? mm/);return[msg.split(/(?<=\.)\s+/)[0].replace(/\.$/,''),g?`Change the thickness to ${g[2]||g[1]} mm`:'Correct the back panel thickness']}
- if(x.rule==='frontovl')return['Overlaps the next front',`Resize the fronts so there is a ${FRONT_GAP} mm gap`];
+ if(x.rule==='shsize')return[/high/.test(x.is)?`This single door is too tall (${x.is.replace(/^Shutter /,'')}); the most is ${SWING_MAX_H} mm`:`This single door is too wide (${x.is.replace(/^Shutter /,'')}); the most is ${SWING_MAX_W} mm`,/high/.test(x.is)?`Make it ${SWING_MAX_H} mm or less, or split it into two doors`:`Split it into two doors, each ${SWING_MAX_W} mm or less`];
+ if(x.rule==='bpthk'){const g=msg.match(/gives ([\d.]+)(?: or ([\d.]+))? mm/);return['Back panel is the wrong thickness for this cabinet',g?`Change the back panel thickness to ${g[2]||g[1]} mm`:'Correct the back panel thickness']}
+ if(x.rule==='frontovl')return['Two shutters are overlapping each other',`Change the shutter sizes so there is a ${FRONT_GAP} mm space between them`];
+ const R=x.rule,th=p.pv&&p.pv.Thicknesss!=null&&p.pv.Thicknesss!==''?fmt(+p.pv.Thicknesss):null;
+ if(['carcass','front','sf184','double','thin','thick','lamvar'].includes(R)){const a1=msg.match(/should be ([\d.]+) mm/),a2=msg.match(/needs ([\d.]+) to ([\d.]+) mm/),want=a1?a1[1]+' mm':a2?`${a2[1]} to ${a2[2]} mm`:'';
+  return[`This board is ${th||'?'} mm thick${p.core?' ('+p.core+')':''}${want?', it should be '+want:''}`,want?`Change the thickness to ${a1?a1[1]:a2[1]} mm`:'Correct the thickness']}
+ if(R==='bpcore')return[`Back panel board ${p.core} is not allowed`,'Use BWP 6.4, BWR 6.4, Multiwood 8, HDHMR 8 or WPC 8 for the back panel'];
+ if(R==='grade')return[`Board type ${p.core} is not in our board list`,'Choose a board type from the FabSketch list'];
+ if(R==='code')return['The board type is missing (only a code is given)','Choose the board type for this part'];
+ if(R==='camdir'){const bot=/bottom/i.test(String(x.should));return['The screw fittings (cam locks) are on the wrong side of this panel',`Move them to the ${bot?'bottom':'top'} side`]}
+ if(R==='fascia')return x.is==='Shutter'?['A shutter front is used on a drawer','Use a drawer front instead']:['A drawer front is used as a door','Use a shutter front instead'];
+ if(R==='mixed')return['This part has two different board types','Use one board type for the whole part'];
  const t=actionText(p,x),m=t.match(/^(.*?\.)\s+([A-Z].*)$/);let w=m?m[1]:t,f=m?m[2]:'';w=w.replace(/\.$/,'');f=f.replace(/\.$/,'');
  // every row gets a fix: from the rule's 'should be' value, else from the rest of the full message
  f=f.replace(/^Make it ([\d.]+ mm)/,'Change the thickness to $1');
  if(!f){const rest=String(x.msg||'').split(/(?<=\.)\s+/).slice(1).join(' ').replace(/\.$/,'');f=x.should?`Change it to ${x.should}`:rest||'Correct this part as described'}
  return[w,f]}
 const SIDE_W={right:'on its right',left:'on its left',top:'above it',bottom:'below it',back:'behind it',front:'in front of it'};
-const ovlPair=x=>{const w=SIDE_W[x.side]||'next to it';return[`Cabinet overlaps the cabinet ${w} by ${fmt(Math.round((x.mm||0)*10)/10)} mm`,`Move this cabinet (or the cabinet ${w}) so they do not overlap`]};
+const ovlPair=x=>{const w=SIDE_W[x.side]||'next to it';return[`This cabinet goes ${fmt(Math.round((x.mm||0)*10)/10)} mm into the cabinet ${w}`,`Move this cabinet (or the cabinet ${w}) so they sit side by side without going into each other`]};
 function problemRows(){const rooms=state.rooms||computeRooms()||[],seen=new Set(),out=[];
  const add=(roomName,units)=>{const cabs=[];for(const u of units){seen.add(u.id);const m=new Map();
    const ov=new Map();
    for(const[p,x]of cabIssues(u)){if(x.sev!=='error')continue;
     if(x.other&&(x.rule==='overlap'||x.rule==='frontovl')){const o=ov.get(x.other);if(!o||(x.rule==='overlap'&&o.rule!=='overlap')||(x.rule===o.rule&&(x.mm||0)>(o.mm||0)))ov.set(x.other,x);continue}
-    const[w,f]=issuePair(p,x),part=x.whole?'Whole cabinet':p.name,k=part+'|'+w+'|'+f;if(m.has(k)){const o=m.get(k);if(!x.whole){o.n++;o.ids&&o.ids.push(p.i)}}else m.set(k,{part,wrong:w,fix:f,n:1,ids:x.whole?null:[p.i]})}
+    const[w,f]=issuePair(p,x),part=x.whole?'Whole cabinet':p.name,k=part+'|'+w+'|'+f;if(m.has(k)){const o=m.get(k);if(!x.whole){o.n++;o.ids&&o.ids.push(p.i)}if(x.at)o.ats.push(x.at)}else m.set(k,{part,wrong:w,fix:f,n:1,ids:x.whole?null:[p.i],ats:x.at?[x.at]:[],tag:x.at?`${x.is}  →  ${fmt(x.want)} mm`:''})}
    const ovRows=[...ov.values()].map(x=>{const[w,f]=ovlPair(x);return{part:'Whole cabinet',wrong:w,fix:f,n:1,ids:null}});for(const r of ovRows.reverse())m.set('ovl|'+r.wrong,r);
    if(ovRows.length){const e=[...m.entries()],o=e.filter(([k])=>k.startsWith('ovl|')),r=e.filter(([k])=>!k.startsWith('ovl|'));m.clear();for(const[k,v]of[...o,...r])m.set(k,v)}
    if(m.size)cabs.push({u,rows:[...m.values()]})}
@@ -2619,17 +2629,23 @@ function cabSnapshots(list,progress){const keep={hidden:new Set(state.hidden),se
    state.hidden=new Set(keep.hidden);for(const p of state.parts)if(!near.has(p.unit))state.hidden.add(p.i);for(const p of u.parts)state.hidden.delete(p.i);
    // the panels with the error are highlighted; the rest of the cabinet and its neighbours keep their finish colours
    state.errParts=new Set();state.sel=new Set(job.ids?job.ids.filter(i=>drawn(state.parts[i])):u.parts.filter(p=>drawn(p)).map(p=>p.i));if(!state.sel.size)state.sel=new Set(u.parts.filter(p=>drawn(p)).map(p=>p.i));
-   cam.yaw=Math.atan2(fd[0],-fd[1])+Math.PI/5;cam.pitch=.5;rebuild();updateErrGeo();
+   const close=!!job.ats;cam.yaw=Math.atan2(fd[0],-fd[1])+(close?.32:Math.PI/5);cam.pitch=close?.22:.5;rebuild();updateErrGeo();
    // frame the cabinet with the cabinets around it, so it is easy to find on site
    const b=bbNew();for(const p of u.parts)if(p.box&&partVisible(p))bbUnion(b,p.box);const gx=Math.max(600,(b[3]-b[0])*.45),gy=Math.max(600,(b[4]-b[1])*.45),gz=Math.max(150,(b[5]-b[2])*.1);
-   fitBox([b[0]-gx,b[1]-gy,b[2]-gz,b[3]+gx,b[4]+gy,b[5]+gz],true);afterSel();render();
+   if(close){const m=bbNew();for(const q of job.ats)bbUnion(m,[q[0],q[1],q[2],q[0],q[1],q[2]]);const pd=Math.max(260,Math.max(m[3]-m[0],m[4]-m[1],m[5]-m[2])*.25);fitBox([m[0]-pd,m[1]-pd,m[2]-pd,m[3]+pd,m[4]+pd,m[5]+pd],true)}
+   else fitBox([b[0]-gx,b[1]-gy,b[2]-gz,b[3]+gx,b[4]+gy,b[5]+gz],true);afterSel();render();
    const c=document.createElement('canvas'),ph=Math.round(PW*cv.height/cv.width);c.width=PW;c.height=ph;const g=c.getContext('2d');g.fillStyle='#e9edf2';g.fillRect(0,0,PW,ph);g.drawImage(cv,0,0,PW,ph);
+   if(close){const k2=PW/W,pts=job.ats.map(q=>project(q)).filter(Boolean).map(q=>[q[0]*k2,q[1]*k2]);g.lineWidth=3;g.strokeStyle='#e11d1d';
+    for(const q of pts){g.beginPath();g.arc(q[0],q[1],17,0,Math.PI*2);g.stroke()}
+    if(pts.length&&job.tag){const q=pts[0];g.font='bold 15px Calibri, Arial, sans-serif';const tw=g.measureText(job.tag).width,bx=Math.min(Math.max(6,q[0]-tw/2-8),PW-tw-22),by=q[1]>60?q[1]-52:q[1]+26;
+     g.fillStyle='#e11d1d';g.fillRect(bx,by,tw+16,24);g.fillStyle='#fff';g.fillText(job.tag,bx+8,by+17);
+     g.beginPath();g.moveTo(q[0],q[1]+(by<q[1]?-17:17));g.lineTo(Math.min(Math.max(q[0],bx+6),bx+tw+10),by<q[1]?by+24:by);g.stroke()}}
    out.set(job.key,{url:c.toDataURL('image/jpeg',.86),w:PW,h:ph})}catch(e){}
   progress&&progress(k,list.length);setTimeout(step,0)};step()})}
 async function exportProblemsXlsx(){if(!state)return;const btn=$('#bXls'),lab=btn.textContent;btn.disabled=true;
  try{const G=problemRows(),esx=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
  const units=G.flatMap(g=>g.cabs.map(c=>c.u)),jobs=[],seenK=new Set();
- for(const g of G)for(const c of g.cabs)for(const x of c.rows){x.key=c.u.id+'|'+(x.ids?[...x.ids].sort((a,b)=>a-b).join(','):'all');if(!seenK.has(x.key)){seenK.add(x.key);jobs.push({u:c.u,ids:x.ids,key:x.key})}}
+ for(const g of G)for(const c of g.cabs)for(const x of c.rows){x.key=c.u.id+'|'+(x.ids?[...x.ids].sort((a,b)=>a-b).join(','):'all')+(x.ats&&x.ats.length?'|'+x.wrong:'');if(!seenK.has(x.key)){seenK.add(x.key);jobs.push({u:c.u,ids:x.ids,key:x.key,ats:x.ats&&x.ats.length?x.ats:null,tag:x.tag})}}
  const pics=await cabSnapshots(jobs,(i,n)=>{btn.textContent=`Pictures ${i}/${n}`});btn.textContent='Saving…';
  const col=k=>'ABCDE'[k],cell=(r,k,v,s)=>`<c r="${col(k)}${r}" t="inlineStr" s="${s}"><is><t xml:space="preserve">${esx(v)}</t></is></c>`,blank=(r,k,s)=>`<c r="${col(k)}${r}" s="${s}"/>`;
  const nE=G.reduce((s,g)=>s+g.cabs.reduce((t,c)=>t+c.rows.reduce((q,x)=>q+x.n,0),0),0),nC=units.length;
