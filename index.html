@@ -288,7 +288,7 @@ details.raw td:first-child{color:var(--mute);width:42%}
  <header class="tb">
   <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg></div>
   <div class="ttl"><label class="sr" for="filesel">Open file</label><select id="filesel"></select><small id="sub">Loading…</small></div>
-  <label class="tbtn" title="Open XML files"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V6.5A1.5 1.5 0 0 1 5.5 5H10l2 2h6.5A1.5 1.5 0 0 1 20 8.5V10"/><path d="M4 19l2.6-7.2A1.5 1.5 0 0 1 8 11h12.2a1 1 0 0 1 .95 1.3L19 19z"/></svg><span>Open</span><input id="file" type="file" accept=".xml,text/xml" multiple hidden></label>
+  <label class="tbtn" title="Open XML files"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V6.5A1.5 1.5 0 0 1 5.5 5H10l2 2h6.5A1.5 1.5 0 0 1 20 8.5V10"/><path d="M4 19l2.6-7.2A1.5 1.5 0 0 1 8 11h12.2a1 1 0 0 1 .95 1.3L19 19z"/></svg><span>Open</span><input id="file" type="file" accept=".xml,text/xml,image/*" multiple hidden></label>
   <span class="dbst" title="Laminate database"><span class="dot" id="dbDot"></span></span>
   <button class="ib" id="tgLeft" title="Show or hide the scene panel" aria-label="Show or hide the scene panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9.5 4.5v15"/></svg></button>
   <button class="ib" id="tgRight" title="Show or hide the errors panel" aria-label="Show or hide the errors panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 12 20 7.5 20 16.5 12 21" fill="currentColor" fill-opacity=".9" stroke="none"/><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg></button><button class="ib" id="tgFull" title="Full view: hide all panels (Tab)" aria-label="Full view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -1566,12 +1566,10 @@ function unitRole(u){
 let planDoor=+(localStorage.getItem('fxPlanDoor')||1000),planDark=+(localStorage.getItem('fxPlanDark')||110);
 function planFrame(){const wb=bbNew();for(const u of state.units)if(u.id!=='—'&&bbOk(u.box))bbUnion(wb,u.box);const pad=600;return{wb,x0:wb[0]-pad,x1:wb[3]+pad,y0:wb[1]-pad,y1:wb[4]+pad}}
 function planLabels(){const pi=state.planImg;if(!pi||!pi.data)return null;
- const k=[pi.x,pi.y,pi.s,planDoor,planDark].join('|');if(pi.lab&&pi.labKey===k)return pi.lab;
+ const k=[pi.x,pi.y,pi.s,pi.rot||0,planDoor,planDark].join('|');if(pi.lab&&pi.labKey===k)return pi.lab;
  const W=pi.cw,H=pi.ch,D=pi.data.data,N=W*H,mmPx=pi.s*pi.w/W,r=planDoor/2/mmPx;
  // distance (px) to the nearest wall pixel, two-pass chamfer
- const dist=new Float32Array(N);for(let i=0;i<N;i++){const l=.3*D[i*4]+.59*D[i*4+1]+.11*D[i*4+2];dist[i]=D[i*4+3]>40&&l<planDark?0:1e9}
- const a=1,b=1.414;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;let v=dist[i];if(x>0)v=Math.min(v,dist[i-1]+a);if(y>0){v=Math.min(v,dist[i-W]+a);if(x>0)v=Math.min(v,dist[i-W-1]+b);if(x<W-1)v=Math.min(v,dist[i-W+1]+b)}dist[i]=v}
- for(let y=H-1;y>=0;y--)for(let x=W-1;x>=0;x--){const i=y*W+x;let v=dist[i];if(x<W-1)v=Math.min(v,dist[i+1]+a);if(y<H-1){v=Math.min(v,dist[i+W]+a);if(x<W-1)v=Math.min(v,dist[i+W+1]+b);if(x>0)v=Math.min(v,dist[i+W-1]+b)}dist[i]=v}
+ const dist=wallDist(pi);
  // enclosed areas
  const lab=new Int32Array(N).fill(-1),q=new Int32Array(N),minA=1e6/(mmPx*mmPx);let n=0;const areas=[];
  for(let s=0;s<N;s++){if(lab[s]!==-1||dist[s]<=r)continue;let h=0,t=0,edge=false;q[t++]=s;lab[s]=n;
@@ -1582,7 +1580,7 @@ function planLabels(){const pi=state.planImg;if(!pi||!pi.data)return null;
  while(h<t){const i=q[h++],x=i%W,y=(i-x)/W;for(const j of[x>0?i-1:-1,x<W-1?i+1:-1,y>0?i-W:-1,y<H-1?i+W:-1])if(j>=0&&lab[j]<0){lab[j]=lab[i];q[t++]=j}}
  pi.lab={lab,n,W,H,mmPx};pi.labKey=k;pi.overlay=null;return pi.lab}
 function planRoomOf(u){const L=planLabels(),pi=state.planImg;if(!L)return null;const F=planFrame(),b=u.box,cnt=new Map();
- for(let a=0;a<5;a++)for(let c=0;c<5;c++){const wx=b[0]+(b[3]-b[0])*(a+.5)/5,wy=b[1]+(b[4]-b[1])*(c+.5)/5,sy=F.y0+F.y1-wy,px=Math.floor((wx-pi.x)/(pi.s*pi.w)*L.W),py=Math.floor((sy-pi.y)/(pi.s*pi.h)*L.H);
+ for(let a=0;a<5;a++)for(let c=0;c<5;c++){const wx=b[0]+(b[3]-b[0])*(a+.5)/5,wy=b[1]+(b[4]-b[1])*(c+.5)/5,sy=F.y0+F.y1-wy,dd=svgToData(pi,wx,sy),px=Math.floor(dd[0]),py=Math.floor(dd[1]);
   if(px<0||py<0||px>=L.W||py>=L.H)continue;const v=L.lab[py*L.W+px];if(v>=0)cnt.set(v,(cnt.get(v)||0)+1)}
  let best=null,bn=0;for(const[v,c]of cnt)if(c>bn){bn=c;best=v}return best}
 function planOverlay(rooms){const pi=state.planImg,L=planLabels();if(!L)return'';if(pi.overlay&&pi.overlayKey===pi.labKey+rooms.map(r=>r.color+r.planLab).join())return pi.overlay;
@@ -1590,9 +1588,58 @@ function planOverlay(rooms){const pi=state.planImg,L=planLabels();if(!L)return''
  const cv=document.createElement('canvas');cv.width=L.W;cv.height=L.H;const g=cv.getContext('2d'),im=g.createImageData(L.W,L.H);
  for(let i=0;i<L.lab.length;i++){const c=col.get(L.lab[i]);if(!c)continue;im.data[i*4]=parseInt(c.slice(1,3),16);im.data[i*4+1]=parseInt(c.slice(3,5),16);im.data[i*4+2]=parseInt(c.slice(5,7),16);im.data[i*4+3]=70}
  g.putImageData(im,0,0);pi.overlay=cv.toDataURL();pi.overlayKey=pi.labKey+rooms.map(r=>r.color+r.planLab).join();return pi.overlay}
-function savePlan(){const pi=state.planImg;try{if(!pi){localStorage.removeItem('fxPlan:'+state.docName);return}const{url,w,h,s,s0,op,x,y}=pi;localStorage.setItem('fxPlan:'+state.docName,JSON.stringify({url,w,h,s,s0,op,x,y,group:!!state.planGroup}))}catch(e){}}
+function savePlan(){const pi=state.planImg;try{if(!pi){localStorage.removeItem('fxPlan:'+state.docName);return}const{url,w,h,s,s0,op,x,y,rot}=pi;localStorage.setItem('fxPlan:'+state.docName,JSON.stringify({url,w,h,s,s0,op,x,y,rot,group:!!state.planGroup}))}catch(e){}}
 function planPixels(pi,done){const im=new Image();im.onload=()=>{const k=Math.min(1,1000/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);const g=cv.getContext('2d');g.drawImage(im,0,0,cv.width,cv.height);pi.data=g.getImageData(0,0,cv.width,cv.height);pi.cw=cv.width;pi.ch=cv.height;pi.lab=null;done&&done(im)};im.src=pi.url}
 function loadPlan(){state.planImg=null;state.planGroup=false;try{const o=JSON.parse(localStorage.getItem('fxPlan:'+state.docName)||'null');if(o){state.planImg=o;state.planGroup=!!o.group;planPixels(o,()=>{if(tab==='room')renderTab()})}}catch(e){}}
+/* plan image placement: drawn at (x, y) with s mm per image pixel, turned rot degrees about its centre */
+function planC(pi){return[pi.x+pi.w*pi.s/2,pi.y+pi.h*pi.s/2]}
+function planTf(pi){const c=planC(pi);return pi.rot?` transform="rotate(${pi.rot} ${c[0]} ${c[1]})"`:''}
+// plan coordinates (the SVG frame) to data pixels of the plan image
+function svgToData(pi,sx,sy){const c=planC(pi),a=-(pi.rot||0)*Math.PI/180,dx=sx-c[0],dy=sy-c[1],rx=dx*Math.cos(a)-dy*Math.sin(a),ry=dx*Math.sin(a)+dy*Math.cos(a);return[(rx+pi.w*pi.s/2)/pi.s*pi.cw/pi.w,(ry+pi.h*pi.s/2)/pi.s*pi.ch/pi.h]}
+function wallDist(pi){if(pi.wd&&pi.wdK===planDark)return pi.wd;const W=pi.cw,H=pi.ch,D=pi.data.data,N=W*H,dist=new Float32Array(N);
+ for(let i=0;i<N;i++){const l=.3*D[i*4]+.59*D[i*4+1]+.11*D[i*4+2];dist[i]=D[i*4+3]>40&&l<planDark?0:1e9}
+ const a=1,b=1.414;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;let v=dist[i];if(x>0)v=Math.min(v,dist[i-1]+a);if(y>0){v=Math.min(v,dist[i-W]+a);if(x>0)v=Math.min(v,dist[i-W-1]+b);if(x<W-1)v=Math.min(v,dist[i-W+1]+b)}dist[i]=v}
+ for(let y=H-1;y>=0;y--)for(let x=W-1;x>=0;x--){const i=y*W+x;let v=dist[i];if(x<W-1)v=Math.min(v,dist[i+1]+a);if(y<H-1){v=Math.min(v,dist[i+W]+a);if(x<W-1)v=Math.min(v,dist[i+W+1]+b);if(x>0)v=Math.min(v,dist[i+W-1]+b)}dist[i]=v}
+ pi.wd=dist;pi.wdK=planDark;return dist}
+/* auto-align: cabinets stand with their backs on walls, so try the plan at each quarter turn and many sizes and positions,
+   and keep the placement where the cabinet edges lie closest to the plan's walls */
+function autoAlign(pi){
+ const D=wallDist(pi),W=pi.cw,H=pi.ch,k=pi.w/W,F=planFrame(),CAP=800;
+ // walls' extent (2nd to 98th percentile of dark pixels), in original image pixels
+ const hx=new Uint32Array(W),hy=new Uint32Array(H);let nw=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(D[y*W+x]===0){hx[x]++;hy[y]++;nw++}
+ if(nw<50)return false;
+ const pct=(h,p)=>{let c=0;for(let i=0;i<h.length;i++){c+=h[i];if(c>=p*nw)return i}return h.length-1};
+ const wu0=pct(hx,.02)*k,wu1=pct(hx,.98)*k,wv0=pct(hy,.02)*k,wv1=pct(hy,.98)*k;
+ // cabinet edge samples in the SVG frame
+ const U=state.units.filter(u=>u.id!=='—'&&bbOk(u.box)&&(u.role||unitRole(u))!=='trim'),S=[];const cb=[1e18,1e18,-1e18,-1e18];
+ for(const u of U){const b=u.box,x0=b[0],x1=b[3],y0=F.y0+F.y1-b[4],y1=F.y0+F.y1-b[1];cb[0]=Math.min(cb[0],x0);cb[1]=Math.min(cb[1],y0);cb[2]=Math.max(cb[2],x1);cb[3]=Math.max(cb[3],y1);
+  const ed=[[[x0,y0],[x1,y0]],[[x1,y0],[x1,y1]],[[x1,y1],[x0,y1]],[[x0,y1],[x0,y0]]].map(([p,q])=>[.2,.5,.8].map(t=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t]));S.push(ed)}
+ if(!S.length)return false;
+ const score=(rot,s,tx,ty)=>{const r=rot*Math.PI/180,ca=Math.cos(-r),sa=Math.sin(-r),f=1/(s*k);let tot=0;
+  for(const ed of S){let m=CAP;for(const e of ed){let sum=0;for(const p of e){const dx=p[0]-tx,dy=p[1]-ty,u=(dx*ca-dy*sa)*f,v=(dx*sa+dy*ca)*f,ix=u|0,iy=v|0;sum+=ix<0||iy<0||ix>=W||iy>=H?CAP:Math.min(CAP,D[iy*W+ix]*k*s)}if(sum/3<m)m=sum/3}tot+=m}return tot/S.length};
+ // placement maps image pixel (u,v) to t + s*R(rot)*(u,v); t is chosen so the walls' extent covers the cabinets
+ const ext=(rot,s)=>{const r=rot*Math.PI/180,c=Math.cos(r),sn=Math.sin(r),P=[[wu0,wv0],[wu1,wv0],[wu1,wv1],[wu0,wv1]].map(([u,v])=>[s*(u*c-v*sn),s*(u*sn+v*c)]);return[Math.min(...P.map(p=>p[0])),Math.min(...P.map(p=>p[1])),Math.max(...P.map(p=>p[0])),Math.max(...P.map(p=>p[1]))]};
+ let best={v:1e18};const cw=cb[2]-cb[0],ch=cb[3]-cb[1];
+ for(const rot of[0,90,180,270]){const sw=rot%180?wv1-wv0:wu1-wu0,sh=rot%180?wu1-wu0:wv1-wv0,s0=Math.max(cw/sw,ch/sh);
+  for(let si=0;si<=24;si++){const s=s0*Math.pow(3,si/24),e=ext(rot,s),fx=(e[2]-e[0])-cw,fy=(e[3]-e[1])-ch;
+   for(let a=0;a<=12;a++)for(let c=0;c<=12;c++){const tx=cb[0]-e[0]-fx*a/12,ty=cb[1]-e[1]-fy*c/12,v=score(rot,s,tx,ty);if(v<best.v)best={v,rot,s,tx,ty,st:Math.max(fx,fy,200)/12}}}}
+ // refine around the best placement
+ let{rot,s,tx,ty,st}=best,v=best.v,ds=.04;
+ for(let it=0;it<40;it++){let moved=false;for(const[a,b,c]of[[st,0,0],[-st,0,0],[0,st,0],[0,-st,0],[0,0,ds],[0,0,-ds]]){const s2=s*(1+c),t2x=tx+a,t2y=ty+b,v2=score(rot,s2,t2x,t2y);if(v2<v){v=v2;s=s2;tx=t2x;ty=t2y;moved=true}}if(!moved){st/=2;ds/=2;if(st<5)break}}
+ // back to x, y, s, rot about the image centre
+ const r=rot*Math.PI/180,mx=pi.w/2,my=pi.h/2,C=[tx+s*(mx*Math.cos(r)-my*Math.sin(r)),ty+s*(mx*Math.sin(r)+my*Math.cos(r))];
+ pi.s=s;pi.s0=s;pi.rot=rot;pi.x=C[0]-pi.w*s/2;pi.y=C[1]-pi.h*s/2;pi.lab=null;pi.fit=Math.round(v);return true}
+/* align by 2 points: two corners on the plan image and the two matching cabinet corners give scale, turn and position exactly */
+function alignBy2(pi,p,q){// p: image pixel points, q: SVG frame points
+ const dp=[p[1][0]-p[0][0],p[1][1]-p[0][1]],dq=[q[1][0]-q[0][0],q[1][1]-q[0][1]],lp=Math.hypot(...dp),lq=Math.hypot(...dq);if(lp<1||lq<1)return false;
+ const s=lq/lp,ang=Math.atan2(dq[1],dq[0])-Math.atan2(dp[1],dp[0]),c=Math.cos(ang),sn=Math.sin(ang),u=p[0][0]-pi.w/2,v=p[0][1]-pi.h/2;
+ const C=[q[0][0]-s*(u*c-v*sn),q[0][1]-s*(u*sn+v*c)];pi.s=s;pi.s0=s;pi.rot=Math.round(ang*180/Math.PI*10)/10;pi.x=C[0]-pi.w*s/2;pi.y=C[1]-pi.h*s/2;pi.lab=null;return true}
+function svgToImg(pi,sx,sy){const d=svgToData(pi,sx,sy);return[d[0]*pi.w/pi.cw,d[1]*pi.h/pi.ch]}
+/* one entry point for a plan image from the file picker, a drop, a paste or the Rooms tab */
+function setPlanImage(blob){if(!state||!blob)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const F=planFrame(),wb=F.wb,s=Math.max((wb[3]-wb[0])/im.width,(wb[4]-wb[1])/im.height)*1.15;
+  const pi={url:rd.result,w:im.width,h:im.height,s,s0:s,op:.6,rot:0,x:(wb[0]+wb[3])/2-im.width*s/2,y:(F.y0+F.y1)/2-im.height*s/2};state.planImg=pi;
+  planPixels(pi,()=>{const ok=autoAlign(pi);state.planGroup=ok;state.planMsg=ok?'The plan was lined up automatically. Check that the walls sit behind the cabinets; if not, use Align by 2 points.':'No walls were found on this image. Line it up by hand or with Align by 2 points.';savePlan();if(tab!=='room')showTab('room');else renderTab();if(ok&&!state.planBig){state.planBig=true;renderTab()}})};im.src=rd.result};rd.readAsDataURL(blob)}
+addEventListener('paste',e=>{if(!state||/INPUT|TEXTAREA/.test((e.target||{}).tagName||''))return;const it=[...(e.clipboardData||{}).items||[]].find(x=>x.type.startsWith('image/'));if(it){e.preventDefault();setPlanImage(it.getAsFile())}});
 function roomNames(){try{return JSON.parse(localStorage.getItem('fxRoomNames:'+(state.docName||''))||'{}')}catch(e){return{}}}
 function computeRooms(){
  const U=state.units.filter(u=>u.id!=='—'&&bbOk(u.box));U.forEach(u=>{if(!u.role)u.role=unitRole(u)});
@@ -1631,16 +1678,17 @@ function renderRooms(P){
  const wb=bbNew();rooms.forEach(r=>bbUnion(wb,r.box));const pad=600,x0=wb[0]-pad,x1=wb[3]+pad,y0=wb[1]-pad,y1=wb[4]+pad,vw=x1-x0,vh=y1-y0,fs=Math.max(vw,vh)/(state.planBig?55:24),Y=y=>y0+y1-y;
  const rect=(b,a)=>`x="${b[0]}" y="${Y(b[4])}" width="${b[3]-b[0]}" height="${b[4]-b[1]}"`+(a||'');
  let svg=`<svg id="plan" viewBox="${x0} ${y0} ${vw} ${vh}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Room plan">`;
- if(pi)svg+=`<image id="planImg" href="${pi.url}" x="${pi.x}" y="${pi.y}" width="${pi.w*pi.s}" height="${pi.h*pi.s}" opacity="${pi.op}" preserveAspectRatio="none" style="cursor:move"/>`;
- if(pi&&state.planGroup&&pi.data){const ov=planOverlay(rooms);if(ov)svg+=`<image href="${ov}" x="${pi.x}" y="${pi.y}" width="${pi.w*pi.s}" height="${pi.h*pi.s}" preserveAspectRatio="none" style="pointer-events:none" id="planOv"/>`}
+ if(pi)svg+=`<image id="planImg" href="${pi.url}" x="${pi.x}" y="${pi.y}" width="${pi.w*pi.s}" height="${pi.h*pi.s}" opacity="${pi.op}" preserveAspectRatio="none" style="cursor:move"${planTf(pi)}/>`;
+ if(pi&&state.planGroup&&pi.data){const ov=planOverlay(rooms);if(ov)svg+=`<image href="${ov}" x="${pi.x}" y="${pi.y}" width="${pi.w*pi.s}" height="${pi.h*pi.s}" preserveAspectRatio="none" style="pointer-events:none" id="planOv"${planTf(pi)}/>`}
  rooms.forEach((r,k)=>{const b=r.box,o=200;svg+=`<rect class="rm" data-r="${k}" x="${b[0]-o}" y="${Y(b[4])-o}" width="${b[3]-b[0]+2*o}" height="${b[4]-b[1]+2*o}" rx="${o}" fill="${r.color}" fill-opacity=".10" stroke="${r.color}" stroke-width="${fs/7}" stroke-dasharray="${fs/2} ${fs/3}"/>`;
   for(const u of r.units)svg+=`<rect data-r="${k}" ${rect(u.box)} fill="${r.color}" fill-opacity="${u.role==='trim'?.35:.8}" stroke="#0008" stroke-width="${fs/20}"/>`});
+ if(state.align)for(const m of state.align.marks)svg+=`<circle cx="${m[0]}" cy="${m[1]}" r="${fs/3}" fill="${m[2]}" stroke="#fff" stroke-width="${fs/12}"/>`;
  rooms.forEach((r,k)=>{const b=r.box;svg+=`<text data-r="${k}" x="${(b[0]+b[3])/2}" y="${Y(b[4])-200-fs*.45}" font-size="${fs}" text-anchor="middle" fill="currentColor" style="paint-order:stroke;stroke:#14161b;stroke-width:${fs/4}px">${esc(r.name.replace(/ \(.*\)/,""))}</text>`});
  svg+='</svg>';
  P.innerHTML=`<div class="ptop rooms"><div class="planbox${state.planBig?' big':''}">${svg}<button class="pbig" title="${state.planBig?'Smaller plan':'Bigger plan'}">${state.planBig?'Close large plan':'Large plan'}</button></div>
-  <p class="note">Rooms are guessed from where the cabinets stand and what they hold. Check them, then rename any that are wrong.</p>
+  <p class="note">Rooms are guessed from where the cabinets stand and what they hold. Check them, then rename any that are wrong. You can also paste a floor plan image (Ctrl+V) or open it together with the XML.</p>
   <label class="rg">Join cabinets closer than <b id="rgv">${(roomGap/1000).toFixed(1)} m</b><input id="rgap" type="range" min="200" max="3000" step="100" value="${roomGap}"></label>
-  <div class="dbbar"><label>${pi?'Change floor plan':'Add floor plan image'}<input id="planFile" type="file" accept="image/*" hidden></label>${pi?'<button id="planOff">Remove plan</button>':''}</div>
+  <div class="dbbar"><label>${pi?'Change floor plan':'Add floor plan image'}<input id="planFile" type="file" accept="image/*" hidden></label>${pi?'<button id="planOff">Remove plan</button>':''}</div>${pi?`<div class="dbbar"><button id="planAuto">Auto-align</button><button id="plan2">${state.align?'Cancel aligning':'Align by 2 points'}</button><button id="planRot">Turn 90°</button></div>${state.align?`<p class="note alignmsg">${['1 of 4: click a corner on the floor plan.','2 of 4: click the matching cabinet corner.','3 of 4: click a second corner on the floor plan, far from the first.','4 of 4: click the matching cabinet corner.'][state.align.marks.length]}</p>`:state.planMsg?`<p class="note">${esc(state.planMsg)}</p>`:''}`:''}
   ${pi?`<label class="rg">Plan size<input id="planS" type="range" min="-100" max="100" value="${Math.round(Math.log2(pi.s/pi.s0)*50)}"></label><label class="rg">Plan visibility<input id="planO" type="range" min="10" max="100" value="${Math.round(pi.op*100)}"></label><p class="note">Drag the plan image until its walls line up with the cabinets.</p><label class="ck note"><input type="checkbox" id="planGrp" ${state.planGroup?'checked':''}>Group rooms by this floor plan</label>${state.planGroup?`<label class="rg">Door openings up to <b id="pdv">${(planDoor/1000).toFixed(1)} m</b><input id="planDoor" type="range" min="500" max="2500" step="100" value="${planDoor}"></label><label class="rg">Wall darkness<input id="planDark" type="range" min="40" max="220" step="5" value="${planDark}"></label><p class="note">${pi.data?plural(planLabels().n,'enclosed area')+' found on the plan.':'Reading the plan…'} Cabinets outside every area keep the distance grouping.</p>`:''}`:''}
  </div><div class="gh">${plural(rooms.length,'room')}</div>`+
  rooms.map((r,k)=>{const nU=r.units.filter(u=>u.role!=='trim').length,bad=r.units.filter(u=>u.parts.some(p=>state.errParts.has(p.i))).length,vis=r.units.some(u=>u.parts.some(p=>!state.hidden.has(p.i)));
@@ -1655,16 +1703,23 @@ function renderRooms(P){
    inp.addEventListener('keydown',ev=>{if(ev.key==='Enter')done(true);if(ev.key==='Escape')done(false);ev.stopPropagation()});inp.addEventListener('blur',()=>done(true));inp.addEventListener('click',ev=>ev.stopPropagation())});
   row.addEventListener('click',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='BUTTON')return;pick(k)})});
  const rg=$('#rgap');rg.addEventListener('input',()=>{$('#rgv').textContent=(rg.value/1000).toFixed(1)+' m'});rg.addEventListener('change',()=>{roomGap=+rg.value;try{localStorage.setItem('fxRoomGap',roomGap)}catch(e){}const st=P.scrollTop;renderTab();P.scrollTop=st});
- $('#planFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.max((wb[3]-wb[0])/im.width,(wb[4]-wb[1])/im.height)*1.15;state.planImg={url:rd.result,w:im.width,h:im.height,s,s0:s,op:.6,x:(wb[0]+wb[3])/2-im.width*s/2,y:(y0+y1)/2-im.height*s/2};planPixels(state.planImg,()=>{savePlan();renderTab()})};im.src=rd.result};rd.readAsDataURL(f)});
+ $('#planFile').addEventListener('change',e=>{const f=e.target.files[0];if(f)setPlanImage(f)});
  if(!pi)return;
  $('#planOff').onclick=()=>{state.planImg=null;state.planGroup=false;savePlan();renderTab()};
+ $('#planAuto').onclick=()=>{if(!pi.data)return;const ok=autoAlign(pi);state.planMsg=ok?'Lined up again automatically.':'No walls were found on this image.';if(ok)state.planGroup=true;savePlan();renderTab()};
+ $('#planRot').onclick=()=>{pi.rot=((pi.rot||0)+90)%360;pi.lab=null;savePlan();renderTab()};
+ $('#plan2').onclick=()=>{state.align=state.align?null:{marks:[],p:[],q:[]};renderTab()};
  const reG=()=>{savePlan();if(state.planGroup){const st=P.scrollTop;renderTab();P.scrollTop=st}};
  $('#planGrp').addEventListener('change',e=>{state.planGroup=e.target.checked;savePlan();renderTab()});
  if($('#planDoor')){$('#planDoor').addEventListener('input',e=>{$('#pdv').textContent=(e.target.value/1000).toFixed(1)+' m'});$('#planDoor').addEventListener('change',e=>{planDoor=+e.target.value;try{localStorage.setItem('fxPlanDoor',planDoor)}catch(x){}reG()});$('#planDark').addEventListener('change',e=>{planDark=+e.target.value;try{localStorage.setItem('fxPlanDark',planDark)}catch(x){}reG()})}
  const img=$('#planImg'),sv=$('#plan');
+ if(state.align){sv.style.cursor='crosshair';sv.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();const A=state.align,m=sv.getScreenCTM().inverse(),pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);const step=A.marks.length;
+  if(step%2===0){A.p.push(svgToImg(pi,pt.x,pt.y));A.marks.push([pt.x,pt.y,'#F5A524'])}
+  else{const F=planFrame();let bx=pt.x,by=pt.y,bd=1e18;for(const u of state.units){if(u.id==='—'||!bbOk(u.box))continue;const b=u.box;for(const cx of[b[0],b[3]])for(const wy of[b[1],b[4]]){const cy=F.y0+F.y1-wy,d=Math.hypot(cx-pt.x,cy-pt.y);if(d<bd){bd=d;bx=cx;by=cy}}}A.q.push([bx,by]);A.marks.push([bx,by,'#2BB673'])}
+  if(A.marks.length===4){const ok=alignBy2(pi,A.p,A.q);state.align=null;state.planMsg=ok?'Lined up from your 2 points.':'Those points were too close together. Try again with corners further apart.';if(ok)state.planGroup=true;savePlan()}renderTab()},true)}
  $('#planO').addEventListener('input',e=>{pi.op=e.target.value/100;img.setAttribute('opacity',pi.op)});$('#planO').addEventListener('change',savePlan);$('#planS').addEventListener('change',reG);
  $('#planS').addEventListener('input',e=>{const cx=pi.x+pi.w*pi.s/2,cy=pi.y+pi.h*pi.s/2;pi.s=pi.s0*Math.pow(2,e.target.value/50);pi.x=cx-pi.w*pi.s/2;pi.y=cy-pi.h*pi.s/2;img.setAttribute('x',pi.x);img.setAttribute('y',pi.y);img.setAttribute('width',pi.w*pi.s);img.setAttribute('height',pi.h*pi.s)});
- img.addEventListener('pointerdown',e=>{e.preventDefault();img.setPointerCapture(e.pointerId);const m=sv.getScreenCTM().inverse(),p0=new DOMPoint(e.clientX,e.clientY).matrixTransform(m),ox=pi.x,oy=pi.y;
+ img.addEventListener('pointerdown',e=>{if(state.align)return;e.preventDefault();img.setPointerCapture(e.pointerId);const m=sv.getScreenCTM().inverse(),p0=new DOMPoint(e.clientX,e.clientY).matrixTransform(m),ox=pi.x,oy=pi.y;
   const mv=ev=>{const p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(m);pi.x=ox+p.x-p0.x;pi.y=oy+p.y-p0.y;img.setAttribute('x',pi.x);img.setAttribute('y',pi.y);const o=$('#planOv');if(o)o.remove()};
   const up=()=>{img.removeEventListener('pointermove',mv);img.removeEventListener('pointerup',up);reG()};img.addEventListener('pointermove',mv);img.addEventListener('pointerup',up)});
 }
@@ -1767,8 +1822,9 @@ function openDoc(i){
  }catch(err){msg(d.name+': '+err.message)}
 }
 function addFiles(list){
- const fs=[...list].filter(f=>/\.xml$/i.test(f.name)||/xml/.test(f.type));if(!fs.length)return;
- Promise.all(fs.map(f=>f.text().then(t=>({name:pretty(f.name),text:t})))).then(arr=>{const first=docs.length;arr.forEach(a=>docs.push(a));openDoc(first)});
+ const fs=[...list].filter(f=>/\.xml$/i.test(f.name)||/xml/.test(f.type)),ims=[...list].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|bmp|gif)$/i.test(f.name));
+ if(!fs.length){if(ims.length&&state)setPlanImage(ims[0]);return}
+ Promise.all(fs.map(f=>f.text().then(t=>({name:pretty(f.name),text:t})))).then(arr=>{const first=docs.length;arr.forEach(a=>docs.push(a));openDoc(first);if(ims.length&&state)setTimeout(()=>setPlanImage(ims[0]),50)});
 }
 $('#file').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
 $('#filesel').addEventListener('change',e=>openDoc(+e.target.value));
@@ -1778,7 +1834,7 @@ addEventListener('dragleave',()=>{if(--dc<=0){dc=0;$('#drop').classList.remove('
 addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();dc=0;$('#drop').classList.remove('show');addFiles(e.dataTransfer.files)});
 const emb=document.getElementById('xmldata');
-if(emb&&emb.textContent.trim()){docs.push({name:'PJ-1023 Dr Faisal Kitchen & Bath 1F R3',text:emb.textContent.trim()});setTimeout(()=>openDoc(0),20)}else{const m=$('#msg');m.style.display='grid';m.innerHTML=`<div class="empty0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg><h2>Open a FabSketch XML file</h2><p>Drag ListBuilder XML files here, or choose them. You can open several at once.</p><label class="tbtn big">Choose XML files<input type="file" accept=".xml,text/xml" multiple hidden id="file0"></label></div>`;$('#file0').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});$('#sub').textContent='No file open';$('#filesel').innerHTML='<option>No file open</option>'}
+if(emb&&emb.textContent.trim()){docs.push({name:'PJ-1023 Dr Faisal Kitchen & Bath 1F R3',text:emb.textContent.trim()});setTimeout(()=>openDoc(0),20)}else{const m=$('#msg');m.style.display='grid';m.innerHTML=`<div class="empty0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg><h2>Open a FabSketch XML file</h2><p>Drag ListBuilder XML files here, or choose them. You can open several at once, and add the floor plan image with them.</p><label class="tbtn big">Choose XML files<input type="file" accept=".xml,text/xml,image/*" multiple hidden id="file0"></label></div>`;$('#file0').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});$('#sub').textContent='No file open';$('#filesel').innerHTML='<option>No file open</option>'}
 })();
 </script>
 </body>
