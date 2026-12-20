@@ -1838,7 +1838,11 @@ function setPlanImage(file){if(!state||!file)return;const isPdf=/pdf/i.test(file
  if(isPdf){fpMsg('Reading the PDF…');pdfToImage(file).then(go).catch(()=>fpMsg('The PDF could not be read (this needs the internet the first time). Export the plan as JPG or PNG instead.'))}
  else{const rd=new FileReader();rd.onload=()=>go(rd.result);rd.readAsDataURL(file)}}
 function fpExport(){const o={type:'fabsketch-floorplan-mapping',version:2,xml:state.docName,saved:new Date().toISOString(),mapping:fpPlain(),image:FP.plan&&FP.plan.url||null};
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download=(state.docName||'plan').replace(/[^\w\- ]+/g,'')+' - floor plan mapping.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+ const name=(state.docName||'plan').replace(/[^\w\- ]+/g,'')+' - floor plan mapping.json',text=JSON.stringify(o);
+ const plain=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+ // inside the Claude artifact viewer files are saved through its downloads service; elsewhere a normal download
+ const dl=window.claude&&window.claude.use?window.claude.use('downloads'):null;if(!dl){plain();return}
+ Promise.race([dl,new Promise(r=>setTimeout(()=>r(null),1500))]).then(d=>{if(!d){plain();return}d.save({filename:name,data:text}).then(()=>fpMsg('Mapping saved.')).catch(()=>fpMsg('The mapping was not saved.'))}).catch(plain)}
 function fpImport(file){file.text().then(t=>{let o;try{o=JSON.parse(t)}catch(e){fpMsg('That file is not a floor plan mapping.');renderTab();return}if(!o||o.type!=='fabsketch-floorplan-mapping'){fpMsg('That file is not a floor plan mapping.');renderTab();return}
  FPH.undo=[];FPH.redo=[];FP=Object.assign(fpNew(),o.mapping||{});if(FP.plan&&o.image){FP.plan.url=o.image;IDB.put(fpKey(),o.image);planPixels(FP.plan,()=>{fpTouch();fpRender()})}fpTouch();fpMsg('Mapping loaded'+(o.xml&&o.xml!==state.docName?' (it was saved for '+o.xml+')':'')+'.');fpRender();renderTab()})}
 
