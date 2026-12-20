@@ -703,9 +703,9 @@ function makeCams(parts,i0){
   // flat panels: each edge's EC value gives its cam face (3 = top face, 4 = bottom face). LOCKD is not used for cams.
   // Other EC values use the 1460 mm rule (top face from 1460 mm up, bottom face below), which is also used to warn.
   const inHiE=[inHi,inHi,inHi,inHi];
-  if(Math.abs(za-zb)>S[T]*.7){const upHi=zb>za,zc=(za+zb)/2,want=zc>=CAM_H?'top':'bottom',edges=[];
+  if(Math.abs(za-zb)>S[T]*.7){const upHi=zb>za,zc=(za+zb)/2,slat=isTopSlat(d),want=slat||zc>=CAM_H?'top':'bottom',edges=[];
    ec.forEach((v,k)=>{if(!v)return;const got=v===3?'top':v===4?'bottom':want,src=v===3||v===4?'EC'+(k+1)+' = '+v:'height rule';inHiE[k]=got==='top'?upHi:!upHi;edges.push({e:k+1,v,got,src,bad:got!==want})});
-   const bad=edges.filter(x=>x.bad);d.camFace={edges,want,z:zc,got:edges.length&&edges.every(x=>x.got==='bottom')?'bottom':edges.every(x=>x.got==='top')?'top':'mixed',bad:bad.length>0,badEdges:bad}}
+   const bad=edges.filter(x=>x.bad);d.camFace={edges,want,slat,z:zc,got:edges.length&&edges.every(x=>x.got==='bottom')?'bottom':edges.every(x=>x.got==='top')?'top':'mixed',bad:bad.length>0,badEdges:bad}}
   const th=S[T];
   // edges: [axis across the edge, value at the edge, inward sign]
   const E={1:[Bx,lo[Bx],1],2:[A,hi[A],-1],3:[Bx,hi[Bx],-1],4:[A,lo[A],1]};
@@ -821,7 +821,9 @@ function effThk(p){const pv=p.pv,t=parseFloat(pv.Thicknesss);if(isFinite(t))retu
  return NaN}
 const isBPField=f=>/^BP_|^DR_BP_CM$/.test(f||'');
 function camIssues(p){const c=p.camFace;if(!c||!c.bad)return[];const B=c.badEdges,got=B[0].got;
- return[{sev:'warn',rule:'camdir',is:(got==='top'?'Top':'Bottom')+' ('+B.map(x=>'EC'+x.e).join(', ')+')',should:'Cams on '+c.want,msg:`Cam locks on ${B.map(x=>'edge '+x.e+' ('+x.src+')').join(', ')} are on the ${got} face but this panel is at ${mm(c.z)} mm. ${c.want==='top'?'At or above':'Below'} ${CAM_H} mm they should be on the ${c.want} face.`}]}
+ return[{sev:'warn',rule:'camdir',is:(got==='top'?'Top':'Bottom')+' ('+B.map(x=>'EC'+x.e).join(', ')+')',should:'Cams on '+c.want,msg:c.slat?`Cam locks on ${B.map(x=>'edge '+x.e+' ('+x.src+')').join(', ')} are on the ${got} face. Top slats keep their cam locks on the top face.`:`Cam locks on ${B.map(x=>'edge '+x.e+' ('+x.src+')').join(', ')} are on the ${got} face but this panel is at ${mm(c.z)} mm. ${c.want==='top'?'At or above':'Below'} ${CAM_H} mm they should be on the ${c.want} face.`}]}
+/* base-cabinet top slats (TS, "Top Slat", "slat for sink") always take cam locks on the top face, whatever their height; shelves, top and bottom panels keep the 1460 mm rule */
+const isTopSlat=d=>/^TS(\d|_|$)/i.test(d.code||'')||/top\s*slat|slat for sink/i.test(d.name||'')
 /* single swing shutter (hinged on the left or right edge): fixed limits of 600 mm wide and 2400 mm high */
 const SWING_MAX_W=600,SWING_MAX_H=2400;
 function swingDirOf(p){if(p.hdirD!=null)return p.hdirD;const od=p.pv&&p.pv.openDirection;return od!=null&&od!==''&&isFinite(parseFloat(od))?Math.round(parseFloat(od)):null}
