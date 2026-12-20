@@ -278,6 +278,9 @@ details.raw td:first-child{color:var(--mute);width:42%}
 .moved{transition:none!important}
 .callout,.selbar,.ddbar{user-select:none;-webkit-user-select:none}
 .callout.moved>i{display:none}
+.planbox{background:var(--bg2,#14161b);border:1px solid var(--line,#2a2e37);border-radius:8px;overflow:hidden;margin-bottom:8px}.planbox svg{display:block;width:100%;height:300px;color:var(--fg,#e8eaf0)}#plan [data-r]{cursor:pointer}.rooms .rg{display:grid;gap:4px;font-size:12px;margin:8px 0}.rooms .rg input{width:100%}.row .ren{background:none;border:0;color:inherit;opacity:.6;font-size:14px;cursor:pointer;padding:4px}.row .ren:hover{opacity:1}
+.gtag{font-size:10px;font-weight:500;padding:1px 6px;border-radius:9px;background:#F5A52422;color:#F5A524;margin-left:4px}
+.planbox{position:relative}.pbig{position:absolute;right:6px;top:6px;font-size:11px;padding:4px 8px;border-radius:6px;border:1px solid var(--line,#2a2e37);background:#1c1f26;color:inherit;cursor:pointer}.planbox.big{position:fixed;left:calc(var(--sbw,260px) + 12px);right:12px;top:130px;bottom:40px;z-index:40;box-shadow:0 12px 40px #000a}.planbox.big svg{height:100%}@media(max-width:900px){.planbox.big{left:8px;right:8px;top:70px;bottom:20px}}
 </style>
 </head>
 <body>
@@ -304,7 +307,7 @@ details.raw td:first-child{color:var(--mute);width:42%}
  <aside class="sb" id="sb">
   <div class="ptitle">Scene</div>
   <nav class="stabs" aria-label="Scene lists">
-   <button class="si on" data-tab="mat">Materials <em id="cMat"></em></button><button class="si" data-tab="cab">Cabinets <em id="cCab"></em></button><button class="si" data-tab="parts">Parts <em id="cParts"></em></button><button class="si" data-tab="lam">Laminates <em id="cLam"></em></button>
+   <button class="si on" data-tab="mat">Materials <em id="cMat"></em></button><button class="si" data-tab="cab">Cabinets <em id="cCab"></em></button><button class="si" data-tab="parts">Parts <em id="cParts"></em></button><button class="si" data-tab="room">Rooms <em id="cRoom"></em></button><button class="si" data-tab="lam">Laminates <em id="cLam"></em></button>
   </nav>
   <div class="pane" id="pane"></div>
  </aside>
@@ -1486,7 +1489,7 @@ function renderChrome(){
  const e=state.errParts.size,w=state.warnParts.size;
  $('#bErr').textContent=e;$('#bErr').className='bd '+(e?'e':'z');$('#bWarn').textContent=w;$('#bWarn').className='bd '+(w?'w':'z');
  $('#cErr').textContent=state.issues.error.length;$('#cWarn').textContent=state.issues.warn.length;$('#cNote').textContent=state.issues.note.length;
- $('#cMat').textContent=list.length;$('#cCab').textContent=state.units.filter(u=>u.id!=='—').length;$('#cParts').textContent=state.parts.length;$('#cLam').textContent=(state.lamUsed||[]).length;
+ $('#cMat').textContent=list.length;$('#cCab').textContent=state.units.filter(u=>u.id!=='—').length;$('#cParts').textContent=state.parts.length;$('#cLam').textContent=(state.lamUsed||[]).length;{const e=$('#cRoom');if(e)e.textContent=computeRooms().length};
  const miss=(state.lamUsed||[]).filter(u=>!u.res.e).length,d=$('#dbDot');d.className='dot'+(miss?' bad':'');d.title=miss?plural(miss,'decor')+' missing from the database':'Every decor found in the database';
  const nh=state.parts.filter(p=>p.cat==='hinge'&&p.kind!=='cam').length,nc=state.parts.filter(p=>p.kind==='cam').length,ng=state.parts.filter(p=>p.cat==='glass').length;$('#sub').textContent=`${plural(state.parts.length-nh-nc-ng,'part')}, ${plural(state.units.filter(u=>u.id!=='—').length,'cabinet')}${nh?', '+plural(nh,'hinge'):''}${nc?', '+plural(nc,'cam lock'):''}`;
  $('#mCore').classList.toggle('on',core);$('#mFin').classList.toggle('on',!core);
@@ -1539,6 +1542,95 @@ function showTab(t){tab=t;document.querySelectorAll('.si[data-tab]').forEach(x=>
 document.querySelectorAll('.si[data-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 document.querySelectorAll('.si[data-chk]').forEach(b=>b.onclick=()=>{if(innerWidth<=860)scrollTo({top:0,behavior:'smooth'});if(openDD!=='warn')toggleDD('warn')});
 function legendRow(f,meta){return`<div class="row" data-k="${esc(f.name)}"><span class="sw" style="width:22px;height:22px;border-radius:50%;background:${esc(f.color)}"><input type="color" value="${esc(f.color)}" aria-label="Change colour for ${esc(f.name)}"></span><span class="t"><b>${esc(f.name)}</b><span>${meta}</span></span><input class="eye" type="checkbox" ${f.visible?'checked':''} aria-label="Show ${esc(f.name)}"></div>`}
+/* Rooms are a guess. Cabinets that stand close together on the plan form one room, and the name comes from what the room holds
+   (wardrobes = bedroom, glass display = dining, low units = living, kitchen file base + wall units = kitchen, small vanity = bathroom).
+   The user can rename rooms and change the joining distance, and lay a floor plan image under the plan to check the groups. */
+let roomGap=+(localStorage.getItem('fxRoomGap')||800);
+const ROOM_COL=['#4C8DFF','#F5A524','#2BB673','#E5484D','#A26BFA','#12B5CB','#F76B15','#D6409F','#7BB33A','#8E9AAF'];
+function unitRole(u){
+ const P=u.parts.filter(p=>p.cat!=='hinge'&&p.cat!=='glass'&&p.cat!=='asm'&&p.kind!=='cam');if(!P.length)return'trim';
+ const txt=P.map(p=>p.code+' '+p.name+' '+(p.pv.modelName||'')).join(' '),b=u.box,h=b[5]-b[2],D=Math.min(b[3]-b[0],b[4]-b[1]);
+ const fronts=P.filter(p=>p.cat==='front'),carcass=P.some(p=>/(^|_)(LSP|RSP)/.test(p.code))&&P.some(p=>/(^|_)(TP|BP)/.test(p.code));
+ if(/sink|hob|chimney|countertop/i.test(txt))return'kitchen';
+ if(/MIRROR|MI_RE/i.test(txt))return'dresser';
+ if(!carcass&&!fronts.length)return/TTP|LEDGE|TABLE/i.test(txt)?'table':'trim';
+ if(fronts.some(p=>p.glassDoor))return'display';
+ if(u.kind==='Loft')return'loft';
+ if(h>=1500&&D>=450)return'wardrobe';
+ if(u.kind==='Wall unit')return'wall';
+ if(u.kind==='Base unit'&&D>=500)return'base';
+ if(h<=950&&D<480)return'low';
+ return'unit'}
+function roomNames(){try{return JSON.parse(localStorage.getItem('fxRoomNames:'+(state.docName||''))||'{}')}catch(e){return{}}}
+function computeRooms(){
+ const U=state.units.filter(u=>u.id!=='—'&&bbOk(u.box));U.forEach(u=>{if(!u.role)u.role=unitRole(u)});
+ const gap2=(a,b)=>Math.hypot(Math.max(0,a[0]-b[3],b[0]-a[3]),Math.max(0,a[1]-b[4],b[1]-a[4]));
+ const par=U.map((_,i)=>i),f=i=>par[i]===i?i:(par[i]=f(par[i]));
+ for(let i=0;i<U.length;i++)for(let j=i+1;j<U.length;j++)if(gap2(U[i].box,U[j].box)<=roomGap)par[f(i)]=f(j);
+ const G=new Map();U.forEach((u,i)=>{const r=f(i);if(!G.has(r))G.set(r,[]);G.get(r).push(u)});
+ let rooms=[...G.values()].map(us=>({units:us}));
+ // fillers and trims standing alone belong to the nearest room with cabinets
+ const real=r=>r.units.some(u=>u.role!=='trim'),boxOf=r=>{const b=bbNew();r.units.forEach(u=>bbUnion(b,u.box));return b};
+ const R=rooms.filter(real),T=rooms.filter(r=>!real(r));
+ if(R.length)for(const t of T){const tb=boxOf(t);let best=R[0],bd=1e18;for(const r of R){const d=gap2(tb,boxOf(r));if(d<bd){bd=d;best=r}}best.units.push(...t.units)}
+ rooms=R.length?R:T;
+ const kit=/kitchen/i.test(state.docName||''),W=u=>Math.max(u.box[3]-u.box[0],u.box[4]-u.box[1]);
+ for(const r of rooms){r.box=boxOf(r);r.roles={};for(const u of r.units)r.roles[u.role]=(r.roles[u.role]||0)+1;r.wardW=r.units.filter(u=>u.role==='wardrobe').reduce((s,u)=>s+W(u),0);r.baseW=r.units.filter(u=>u.role==='base'||u.role==='kitchen').reduce((s,u)=>s+W(u),0);r.sig=r.units.map(u=>u.id).sort().join(',')}
+ const ro=r=>r.roles;
+ for(const r of rooms){
+  if(ro(r).kitchen||kit&&(ro(r).base&&ro(r).wall||r.baseW>=1500))r.kind='Kitchen';
+  else if(kit&&(ro(r).base||ro(r).low||ro(r).unit)&&!r.wardW)r.kind='Bathroom';
+  else if(r.wardW)r.kind='Bedroom';
+  else if(ro(r).display)r.kind='Dining';
+  else if(ro(r).low)r.kind='Living';
+  else if(ro(r).table)r.kind='Study';
+  else if(ro(r).dresser)r.kind='Dresser';
+  else r.kind='Area'}
+ const beds=rooms.filter(r=>r.kind==='Bedroom').sort((a,b)=>b.wardW-a.wardW);beds.forEach((r,k)=>r.guess=k===0?'Master bedroom':'Bedroom '+(k+1));
+ const cnt={};for(const r of rooms){if(r.guess)continue;const base={Kitchen:'Kitchen',Bathroom:'Bathroom',Dining:'Dining (crockery)',Living:'Living (TV unit)',Study:'Study',Dresser:'Dresser',Area:'Area'}[r.kind];cnt[base]=(cnt[base]||0)+1;r.guess=base+'#'+cnt[base]}
+ for(const r of rooms)if(r.guess.includes('#')){const[b,n]=r.guess.split('#');r.guess=cnt[b]>1||b==='Area'?b+' '+n:b}
+ const N=roomNames();rooms.sort((a,b)=>(a.kind==='Area')-(b.kind==='Area')||a.box[0]-b.box[0]);
+ rooms.forEach((r,k)=>{r.color=ROOM_COL[k%ROOM_COL.length];r.user=N[r.sig]||null;r.name=r.user||r.guess;for(const u of r.units)u.room=r});
+ state.rooms=rooms;return rooms}
+function renderRooms(P){
+ const rooms=computeRooms(),pi=state.planImg;
+ if(!rooms.length){P.innerHTML='<p class="note" style="padding:12px">No cabinets in this file.</p>';return}
+ const wb=bbNew();rooms.forEach(r=>bbUnion(wb,r.box));const pad=600,x0=wb[0]-pad,x1=wb[3]+pad,y0=wb[1]-pad,y1=wb[4]+pad,vw=x1-x0,vh=y1-y0,fs=Math.max(vw,vh)/(state.planBig?55:24),Y=y=>y0+y1-y;
+ const rect=(b,a)=>`x="${b[0]}" y="${Y(b[4])}" width="${b[3]-b[0]}" height="${b[4]-b[1]}"`+(a||'');
+ let svg=`<svg id="plan" viewBox="${x0} ${y0} ${vw} ${vh}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Room plan">`;
+ if(pi)svg+=`<image id="planImg" href="${pi.url}" x="${pi.x}" y="${pi.y}" width="${pi.w*pi.s}" height="${pi.h*pi.s}" opacity="${pi.op}" preserveAspectRatio="none" style="cursor:move"/>`;
+ rooms.forEach((r,k)=>{const b=r.box,o=200;svg+=`<rect class="rm" data-r="${k}" x="${b[0]-o}" y="${Y(b[4])-o}" width="${b[3]-b[0]+2*o}" height="${b[4]-b[1]+2*o}" rx="${o}" fill="${r.color}" fill-opacity=".10" stroke="${r.color}" stroke-width="${fs/7}" stroke-dasharray="${fs/2} ${fs/3}"/>`;
+  for(const u of r.units)svg+=`<rect data-r="${k}" ${rect(u.box)} fill="${r.color}" fill-opacity="${u.role==='trim'?.35:.8}" stroke="#0008" stroke-width="${fs/20}"/>`});
+ rooms.forEach((r,k)=>{const b=r.box;svg+=`<text data-r="${k}" x="${(b[0]+b[3])/2}" y="${Y(b[4])-200-fs*.45}" font-size="${fs}" text-anchor="middle" fill="currentColor" style="paint-order:stroke;stroke:#14161b;stroke-width:${fs/4}px">${esc(r.name.replace(/ \(.*\)/,""))}</text>`});
+ svg+='</svg>';
+ P.innerHTML=`<div class="ptop rooms"><div class="planbox${state.planBig?' big':''}">${svg}<button class="pbig" title="${state.planBig?'Smaller plan':'Bigger plan'}">${state.planBig?'Close large plan':'Large plan'}</button></div>
+  <p class="note">Rooms are guessed from where the cabinets stand and what they hold. Check them, then rename any that are wrong.</p>
+  <label class="rg">Join cabinets closer than <b id="rgv">${(roomGap/1000).toFixed(1)} m</b><input id="rgap" type="range" min="200" max="3000" step="100" value="${roomGap}"></label>
+  <div class="dbbar"><label>${pi?'Change floor plan':'Add floor plan image'}<input id="planFile" type="file" accept="image/*" hidden></label>${pi?'<button id="planOff">Remove plan</button>':''}</div>
+  ${pi?`<label class="rg">Plan size<input id="planS" type="range" min="-100" max="100" value="${Math.round(Math.log2(pi.s/pi.s0)*50)}"></label><label class="rg">Plan visibility<input id="planO" type="range" min="10" max="100" value="${Math.round(pi.op*100)}"></label><p class="note">Drag the plan image until its walls line up with the cabinets.</p>`:''}
+ </div><div class="gh">${plural(rooms.length,'room')}</div>`+
+ rooms.map((r,k)=>{const nU=r.units.filter(u=>u.role!=='trim').length,bad=r.units.filter(u=>u.parts.some(p=>state.errParts.has(p.i))).length,vis=r.units.some(u=>u.parts.some(p=>!state.hidden.has(p.i)));
+  return`<div class="row" data-room="${k}"><span class="sw" style="width:16px;height:16px;border-radius:4px;background:${r.color}"></span><span class="t"><b>${bad?'<span class="alert">! </span>':''}<span class="rn">${esc(r.name)}</span>${r.user?'':' <span class="gtag">guess</span>'}</b><span>${plural(nU,'cabinet')}${bad?', <span class="alert">'+bad+' with errors</span>':''}</span></span><button class="ren" title="Rename room" aria-label="Rename ${esc(r.name)}">✎</button><input class="eye" type="checkbox" ${vis?'checked':''} aria-label="Show ${esc(r.name)}"></div>`}).join('');
+ P.querySelector('.pbig').onclick=()=>{state.planBig=!state.planBig;renderTab()};
+ const pick=k=>{const r=rooms[k];setSel(r.units.flatMap(u=>u.parts.filter(p=>drawn(p)).map(p=>p.i)),true)};
+ P.querySelectorAll('#plan [data-r]').forEach(el=>el.addEventListener('click',()=>pick(+el.dataset.r)));
+ P.querySelectorAll('[data-room]').forEach(row=>{const k=+row.dataset.room,r=rooms[k];
+  row.querySelector('.eye').addEventListener('change',e=>{for(const u of r.units)for(const p of u.parts){if(e.target.checked)state.hidden.delete(p.i);else{state.hidden.add(p.i);state.sel.delete(p.i)}}afterVis();updateSelGeo()});
+  row.querySelector('.ren').addEventListener('click',e=>{e.stopPropagation();const s=row.querySelector('.rn'),inp=document.createElement('input');inp.className='search';inp.value=r.name;s.replaceWith(inp);inp.focus();inp.select();
+   const done=save=>{if(save){const N=roomNames(),v=inp.value.trim();if(v&&v!==r.guess)N[r.sig]=v;else delete N[r.sig];try{localStorage.setItem('fxRoomNames:'+(state.docName||''),JSON.stringify(N))}catch(e){}}renderTab()};
+   inp.addEventListener('keydown',ev=>{if(ev.key==='Enter')done(true);if(ev.key==='Escape')done(false);ev.stopPropagation()});inp.addEventListener('blur',()=>done(true));inp.addEventListener('click',ev=>ev.stopPropagation())});
+  row.addEventListener('click',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='BUTTON')return;pick(k)})});
+ const rg=$('#rgap');rg.addEventListener('input',()=>{$('#rgv').textContent=(rg.value/1000).toFixed(1)+' m'});rg.addEventListener('change',()=>{roomGap=+rg.value;try{localStorage.setItem('fxRoomGap',roomGap)}catch(e){}const st=P.scrollTop;renderTab();P.scrollTop=st});
+ $('#planFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.max((wb[3]-wb[0])/im.width,(wb[4]-wb[1])/im.height)*1.15;state.planImg={url:rd.result,w:im.width,h:im.height,s,s0:s,op:.6,x:(wb[0]+wb[3])/2-im.width*s/2,y:(y0+y1)/2-im.height*s/2};renderTab()};im.src=rd.result};rd.readAsDataURL(f)});
+ if(!pi)return;
+ $('#planOff').onclick=()=>{state.planImg=null;renderTab()};
+ const img=$('#planImg'),sv=$('#plan');
+ $('#planO').addEventListener('input',e=>{pi.op=e.target.value/100;img.setAttribute('opacity',pi.op)});
+ $('#planS').addEventListener('input',e=>{const cx=pi.x+pi.w*pi.s/2,cy=pi.y+pi.h*pi.s/2;pi.s=pi.s0*Math.pow(2,e.target.value/50);pi.x=cx-pi.w*pi.s/2;pi.y=cy-pi.h*pi.s/2;img.setAttribute('x',pi.x);img.setAttribute('y',pi.y);img.setAttribute('width',pi.w*pi.s);img.setAttribute('height',pi.h*pi.s)});
+ img.addEventListener('pointerdown',e=>{e.preventDefault();img.setPointerCapture(e.pointerId);const m=sv.getScreenCTM().inverse(),p0=new DOMPoint(e.clientX,e.clientY).matrixTransform(m),ox=pi.x,oy=pi.y;
+  const mv=ev=>{const p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(m);pi.x=ox+p.x-p0.x;pi.y=oy+p.y-p0.y;img.setAttribute('x',pi.x);img.setAttribute('y',pi.y)};
+  const up=()=>{img.removeEventListener('pointermove',mv);img.removeEventListener('pointerup',up)};img.addEventListener('pointermove',mv);img.addEventListener('pointerup',up)});
+}
 function renderTab(){
  const P=$('#pane');if(!state){P.innerHTML='';return}
  if(tab==='mat'){
@@ -1568,6 +1660,7 @@ function renderTab(){
   $('#lamFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const rows=parseDBText(t);if(!rows.length){$('#lamMsg').textContent='No laminate rows were found. Export the Laminate_Data tab as CSV and try again.';return}useRows(rows,f.name+', loaded '+new Date().toLocaleDateString(),true);buildIssues();renderChrome();const m=$('#lamMsg');if(m)m.textContent='Loaded '+rows.length+' rows from '+f.name+'.'})});
   $('#lamImg').addEventListener('change',e=>{LAM.useImg=e.target.checked;applyLamColors()});
   P.querySelectorAll('[data-l]').forEach(r=>r.onclick=()=>{const u=U[+r.dataset.l];setSel([...new Set([...u.parts].map(i=>{const q=state.parts[i];return q.pair?q.pair.i:i}).filter(i=>drawn(state.parts[i])))],true)});
+ }else if(tab==='room'){renderRooms(P)
  }else{
   const q=query.trim().toLowerCase(),list=state.parts.filter(p=>!q||(p.name+' '+p.code+' '+p.finish+' '+p.core+' cabinet '+p.unit+' '+(p.pv.CZ||'')+' '+(p.lam&&p.lam.CZ&&p.lam.CZ.e?p.lam.CZ.e.name:'')).toLowerCase().includes(q));
   P.innerHTML=`<div class="ptop"><input id="q" class="search" type="search" placeholder="Search parts, codes, cores, cabinets" value="${esc(query)}" aria-label="Search parts"><p class="note">${list.length===state.parts.length?plural(list.length,'part'):list.length+' of '+state.parts.length+' parts'}</p></div>`+
@@ -1630,7 +1723,7 @@ function renderFiles(){$('#filesel').innerHTML=docs.map((d,i)=>`<option value="$
 function openDoc(i){
  const d=docs[i];if(!d)return;
  try{const parts=parseXML(d.text);cur=i;d.n=parts.filter(p=>p.cat!=='hinge').length;
-  build(parts);linkLam();$('#msg').style.display='none';
+  build(parts);state.docName=d.name;linkLam();$('#msg').style.display='none';
   ['#bFronts','#bTops','#bHw','#bEdges'].forEach(i=>$(i).classList.add('on'));$('#bOutline').classList.toggle('on',state.flags.outline);$('#bShaded').classList.add('on');$('#bWire').classList.remove('on');$('#bHingeThru').classList.remove('on');$('#bCams').classList.add('on');$('#bOpen').classList.add('on');$('#bXray').classList.remove('on');
   closeDD();rebuild();renderStats();partsShown=150;renderTab();renderInfo();updateChrome();isoStep=0;document.querySelector('[data-view=iso]').classList.remove('on');setView('iso');renderFiles();document.title=d.name+' | FabSketch XML Viewer';
   window.__viewer={state,cam,pick,afterSel,focusSel,dbg:{rotP}};
