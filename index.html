@@ -2564,9 +2564,9 @@ function problemRows(){const rooms=state.rooms||computeRooms()||[],seen=new Set(
  const rest=state.units.filter(u=>!seen.has(u.id));if(rest.length)add(rooms.length?'No room':'All cabinets',rest);return out}
 /* a picture of one cabinet on its own, seen from its front corner, with the parts in error in red */
 function cabSnapshots(list,progress){const keep={hidden:new Set(state.hidden),sel:new Set(state.sel),cam:{...cam,t:[...cam.t]},dims:prefs.dims};
- prefs.dims=false;keep.mode=prefs.mode;prefs.mode='finish';const out=new Map(),PW=360;
- return new Promise(done=>{let k=0;const step=()=>{if(k>=list.length){prefs.mode=keep.mode;state.hidden=keep.hidden;state.sel=keep.sel;Object.assign(cam,keep.cam);prefs.dims=keep.dims;rebuild();updateErrGeo();refreshDims();afterSel();dirty=true;done(out);return}
-  const u=list[k++];try{state.hidden=new Set(keep.hidden);for(const p of u.parts)state.hidden.delete(p.i);state.sel=new Set(u.parts.filter(p=>drawn(p)&&!state.errParts.has(p.i)).map(p=>p.i));
+ prefs.dims=false;keep.mode=prefs.mode;keep.err=[...state.errParts];prefs.mode='finish';const out=new Map(),PW=360;
+ return new Promise(done=>{let k=0;const step=()=>{if(k>=list.length){prefs.mode=keep.mode;state.errParts=new Set(keep.err);state.hidden=keep.hidden;state.sel=keep.sel;Object.assign(cam,keep.cam);prefs.dims=keep.dims;rebuild();updateErrGeo();refreshDims();afterSel();dirty=true;done(out);return}
+  const u=list[k++];try{state.hidden=new Set(keep.hidden);for(const p of u.parts)state.hidden.delete(p.i);state.errParts=new Set(keep.err.filter(i=>state.parts[i].unit===u.id));state.sel=new Set(u.parts.filter(p=>drawn(p)&&!state.errParts.has(p.i)).map(p=>p.i));
    const ps=u.parts.filter(p=>p.ori&&p.boxes&&p.cat!=='hinge'),ref=ps.find(p=>/SP$|side panel/i.test(p.code+' '+p.name))||ps[0],fd=ref?scl(rotP([0,1,0],ref.ori),-1):[0,-1,0];
    cam.yaw=Math.atan2(fd[0],-fd[1])+Math.PI/5;cam.pitch=.42;rebuild();updateErrGeo();
    // frame the cabinet with the cabinets around it, so it is easy to find on site
