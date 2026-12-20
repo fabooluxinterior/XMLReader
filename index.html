@@ -418,12 +418,16 @@ function makeCams(parts,i0){
   // flat panels: cams go on the top face from 1460 mm up and on the bottom face below it (out of sight).
   // LOCKD in the file is read as the face FabSketch used: 3 = top face, 4 = bottom face.
   const wlo=[...lo],whi=[...hi];const mid=[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,(lo[2]+hi[2])/2],pa=[...mid],pb=[...mid];pa[T]=lo[T];pb[T]=hi[T];const za=W(pa)[2],zb=W(pb)[2];
-  if(Math.abs(za-zb)>S[T]*.7){const upHi=zb>za,zc=(za+zb)/2,want=zc>=CAM_H?'top':'bottom',lk=String(pv.LOCKD||'').trim(),has=lk==='3'||lk==='4',got=has?(lk==='3'?'top':'bottom'):want;
-   inHi=got==='top'?upHi:!upHi;d.camFace={got,want,z:zc,lockd:has?lk:null,bad:got!==want}}
-  const tIn=inHi?hi[T]:lo[T],tSg=inHi?1:-1,th=S[T];
+  // flat panels: each edge's EC value gives its cam face (3 = top face, 4 = bottom face); other values fall back to LOCKD (3 top, 4 bottom), then the 1460 mm rule.
+  // The 1460 mm rule (top face from 1460 mm up, bottom face below) is only used to warn.
+  const inHiE=[inHi,inHi,inHi,inHi];
+  if(Math.abs(za-zb)>S[T]*.7){const upHi=zb>za,zc=(za+zb)/2,want=zc>=CAM_H?'top':'bottom',lk=String(pv.LOCKD||'').trim(),hasL=lk==='3'||lk==='4',edges=[];
+   ec.forEach((v,k)=>{if(!v)return;const got=v===3?'top':v===4?'bottom':hasL?(lk==='3'?'top':'bottom'):want,src=v===3||v===4?'EC'+(k+1)+' = '+v:hasL?'LOCKD '+lk:'height rule';inHiE[k]=got==='top'?upHi:!upHi;edges.push({e:k+1,v,got,src,bad:got!==want})});
+   const bad=edges.filter(x=>x.bad);d.camFace={edges,want,z:zc,got:edges.length&&edges.every(x=>x.got==='bottom')?'bottom':edges.every(x=>x.got==='top')?'top':'mixed',bad:bad.length>0,badEdges:bad}}
+  const th=S[T];
   // edges: [axis across the edge, value at the edge, inward sign]
   const E={1:[Bx,lo[Bx],1],2:[A,hi[A],-1],3:[Bx,hi[Bx],-1],4:[A,lo[A],1]};
-  ec.forEach((type,k)=>{if(!type)return;const[ax,ev,ins]=E[k+1],along=[0,1,2].find(q=>q!==ax&&q!==T),L=S[along],a0=lo[along];
+  ec.forEach((type,k)=>{if(!type)return;const tIn=inHiE[k]?hi[T]:lo[T],tSg=inHiE[k]?1:-1,bE=!!(d.camFace&&d.camFace.edges.some(x=>x.e===k+1&&x.bad));const[ax,ev,ins]=E[k+1],along=[0,1,2].find(q=>q!==ax&&q!==T),L=S[along],a0=lo[along];
    camPos(L).forEach((sp,j)=>{const boxes=[],segs=[];
     // P(a, s, h): a = mm in from the edge, s = mm along the edge, h = mm out of the inner face
     const P=(a,sv,h)=>{const q=[0,0,0];q[ax]=ev+ins*a;q[along]=a0+sv;q[T]=tIn+tSg*h;return q};
@@ -445,7 +449,7 @@ function makeCams(parts,i0){
     bl(2.2,CAM_IN-3.3,CAM_IN-6);bl(3.4,CAM_IN-6,.4);
     // collar at the edge, threaded sleeve in the next panel
     bl(4.7,.4,-1.2);for(let q=0;q<3;q++){bl(5.5,-1.2-q*3.4,-2.6-q*3.4);bl(4.5,-2.6-q*3.4,-4.6-q*3.4)}
-    out.push({i:i++,line:d.line+'.C'+(k+1)+'.'+(j+1),code:'CAM',kind:'cam',name:'Cam lock, edge '+(k+1)+' ('+(j+1)+' of '+camPos(L).length+')',finish:'Cam lock',count:1,pv:{EC:String(type),edge:String(k+1)},ins:d.ins,ori:d.ori,unit:d.unit,size:[15,15,15],cat:'hinge',panel:d,bad:!!(d.camFace&&d.camFace.bad),cpos:sp,clen:L,fixedBoxes:boxes.slice(0,nHead),fixedSegs:segs.slice(0,nSeg),xBoxes:boxes.slice(nHead),xSegs:segs.slice(nSeg),markSegs:mark})});
+    out.push({i:i++,line:d.line+'.C'+(k+1)+'.'+(j+1),code:'CAM',kind:'cam',name:'Cam lock, edge '+(k+1)+' ('+(j+1)+' of '+camPos(L).length+')',finish:'Cam lock',count:1,pv:{EC:String(type),edge:String(k+1)},ins:d.ins,ori:d.ori,unit:d.unit,size:[15,15,15],cat:'hinge',panel:d,bad:bE,cpos:sp,clen:L,fixedBoxes:boxes.slice(0,nHead),fixedSegs:segs.slice(0,nSeg),xBoxes:boxes.slice(nHead),xSegs:segs.slice(nSeg),markSegs:mark})});
   });
   d.cams=ec}
  return out}
@@ -534,8 +538,8 @@ function effThk(p){const pv=p.pv,t=parseFloat(pv.Thicknesss);if(isFinite(t))retu
  if(p.cat==='front'){const T=parseFloat(pv.T);if(isFinite(T))return T;const y=Math.abs(parseFloat(pv.ART_SIZEY));if(isFinite(y)&&y<=40)return y}
  return NaN}
 const isBPField=f=>/^BP_|^DR_BP_CM$/.test(f||'');
-function camIssues(p){const c=p.camFace;if(!c||!c.bad)return[];
- return[{sev:'warn',rule:'camdir',is:c.got==='top'?'Top':'Bottom',should:c.want==='top'?'Cams on top':'Cams on bottom',msg:`Cam locks are on the ${c.got} face (LOCKD ${c.lockd}) but this panel is at ${mm(c.z)} mm. ${c.want==='top'?'At or above':'Below'} ${CAM_H} mm they should be on the ${c.want} face.`}]}
+function camIssues(p){const c=p.camFace;if(!c||!c.bad)return[];const B=c.badEdges,got=B[0].got;
+ return[{sev:'warn',rule:'camdir',is:(got==='top'?'Top':'Bottom')+' ('+B.map(x=>'EC'+x.e).join(', ')+')',should:'Cams on '+c.want,msg:`Cam locks on ${B.map(x=>'edge '+x.e+' ('+x.src+')').join(', ')} are on the ${got} face but this panel is at ${mm(c.z)} mm. ${c.want==='top'?'At or above':'Below'} ${CAM_H} mm they should be on the ${c.want} face.`}]}
 function checkPart(p){return checkPart0(p).concat(camIssues(p),p.hingeIssue?[p.hingeIssue]:[],p.layoutIssues||[])}
 /* ---------- layout checks ---------- */
 const FRONT_GAP=2;
@@ -1429,7 +1433,7 @@ function hingeProps(p){const d=p.door,n=d.hinges;
  <div class="note">Hinge positions are ${HINGE_EDGE} mm from the top and bottom of the door, with the rest spaced evenly. The cup, arm and plate sizes are typical for Hettich concealed hinges, not read from the file.</div></div>`}
 function camProps(p){const d=p.panel,n=camPos(p.clen).length;
  return `<header class="ph2"><div><p class="k">Cam lock</p><h2>Edge ${esc(p.pv.edge)}, connection type ${esc(p.pv.EC)}</h2></div><button class="x" aria-label="Close">×</button></header><div class="acts"><button class="pri" data-act="zoom">Zoom</button><button data-act="hide">Hide</button><button data-act="part" data-i="${d.i}">Select panel</button></div>
- <div class="pb"><div class="grp"><dl class="kv"><dt>Panel</dt><dd>${esc(d.name)} (${esc(d.code)})</dd><dt>Edge</dt><dd>EC${esc(p.pv.edge)} = ${esc(p.pv.EC)}</dd><dt>All edges</dt><dd>EC1 ${d.cams[0]}, EC2 ${d.cams[1]}, EC3 ${d.cams[2]}, EC4 ${d.cams[3]}</dd>${d.camFace?`<dt>Face</dt><dd>${d.camFace.got==='top'?'Top':'Bottom'} face${d.camFace.lockd?' (LOCKD '+d.camFace.lockd+')':' (by height rule)'}, panel at ${mm(d.camFace.z)} mm${d.camFace.bad?` <b style="color:var(--orange)">should be ${d.camFace.want}</b>`:''}</dd>`:''}<dt>This cam</dt><dd>${p.line.split('.').pop()} of ${n}, ${mm(p.cpos)} mm along a ${mm(p.clen)} mm edge</dd></dl></div>
+ <div class="pb"><div class="grp"><dl class="kv"><dt>Panel</dt><dd>${esc(d.name)} (${esc(d.code)})</dd><dt>Edge</dt><dd>EC${esc(p.pv.edge)} = ${esc(p.pv.EC)}</dd><dt>All edges</dt><dd>EC1 ${d.cams[0]}, EC2 ${d.cams[1]}, EC3 ${d.cams[2]}, EC4 ${d.cams[3]}</dd>${(()=>{const x=d.camFace&&d.camFace.edges.find(q=>q.e===+p.pv.edge);return x?`<dt>Face</dt><dd>${x.got==='top'?'Top':'Bottom'} face (${esc(x.src)}), panel at ${mm(d.camFace.z)} mm${x.bad?` <b style="color:var(--orange)">should be ${d.camFace.want}</b>`:''}</dd>`:''})()}<dt>This cam</dt><dd>${p.line.split('.').pop()} of ${n}, ${mm(p.cpos)} mm along a ${mm(p.clen)} mm edge</dd></dl></div>
  <div class="note">Cams are ${CAM_IN} mm in from the edge, Ø15 × ${CAM_D} mm deep in the inside face, 50 mm from each end of the edge, with more added on edges over 700 mm. These are standard minifix sizes, not read from the file.</div></div>`}
 function partProps(p){if(p.cat==='glass')return partProps(p.door);if(p.cat==='hinge')return p.kind==='cam'?camProps(p):hingeProps(p);
  const pv=p.pv,t=p.pair||p,u=state.unitMap.get(p.unit),L=p.lam||{},core=state.cores.get(p.core);
