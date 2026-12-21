@@ -2615,32 +2615,63 @@ function problemRows(){const rooms=state.rooms||computeRooms()||[],seen=new Set(
  for(const r of rooms)add(r.name||'Room',r.units||[]);
  const rest=state.units.filter(u=>!seen.has(u.id));if(rest.length)add(rooms.length?'No room':'All cabinets',rest);return out}
 /* a picture of one cabinet on its own, seen from its front corner, with the parts in error in red */
+/* which way a cabinet faces (a unit vector on the floor) */
+function unitFacing(u,depth){depth=depth||0;const B0=q=>(q.base||q).box,hb=q=>{const b=B0(q);return[(b[0]+b[3])/2,(b[1]+b[4])/2]},cb=bbNew();
+ for(const p of u.parts)if(p.box&&p.cat!=='front'&&p.cat!=='hinge'&&p.cat!=='cam')bbUnion(cb,B0(p));
+ const cc=bbOk(cb)?[(cb[0]+cb[3])/2,(cb[1]+cb[4])/2]:u.box&&bbOk(u.box)?[(u.box[0]+u.box[3])/2,(u.box[1]+u.box[4])/2]:null;
+ // the middle of the room this cabinet is in (cabinets face into their room)
+ const rc=(()=>{const rs=state.rooms||[],r=rs.find(r=>(r.units||[]).includes(u)),us=r?r.units:state.units,m=bbNew();for(const w of us)if(w.box&&bbOk(w.box))bbUnion(m,w.box);return bbOk(m)?[(m[0]+m[3])/2,(m[1]+m[4])/2]:null})();
+ // the thin direction of a flat panel or a shallow box, or null
+ const thinN=b=>{const dx=b[3]-b[0],dy=b[4]-b[1];if(Math.max(dx,dy)<2.2*Math.min(dx,dy))return null;return dx<dy?[1,0,0]:[0,1,0]};
+ const pick=(n,from,to)=>{const d=n[0]*(to[0]-from[0])+n[1]*(to[1]-from[1]);return Math.abs(d)<5?null:d>0?n:scl(n,-1)};
+ const toRoom=(n,at)=>rc?(pick(n,at,rc)||n):n;
+ // 1. the biggest shutter or drawer front: it faces out, away from the cabinet body
+ const fr=u.parts.filter(p=>p.cat==='front'&&p.box).sort((a,b)=>{const A=B0(a),Bb=B0(b);return(Bb[5]-Bb[2])*Math.max(Bb[3]-Bb[0],Bb[4]-Bb[1])-(A[5]-A[2])*Math.max(A[3]-A[0],A[4]-A[1])});
+ let axis=null;if(fr.length){const n=thinN(B0(fr[0]));if(n){const fc=hb(fr[0]),f=cc&&pick(n,cc,fc);if(f)return f;axis=n}}
+ // 2. away from its back panel
+ const bk=u.parts.filter(p=>p.box&&/^(RP|BACK)|back panel/i.test(p.code+' '+p.name));
+ if(bk.length){const n=thinN(B0(bk[0]));if(n){const c=hb(bk[0]),f=cc&&pick(n,c,cc);if(f)return f;axis=axis||n}}
+ axis=axis||(u.box&&bbOk(u.box)?thinN(u.box):null);
+ // 3. a loose item (rail, rod, single panel, shelf): the way the cabinet it sits in or next to faces
+ if(depth<1&&u.box&&bbOk(u.box)){let best=null,bd=1e9;const a=u.box;for(const w of state.units){if(w===u||!w.box||!bbOk(w.box))continue;const b=w.box,g=Math.hypot(Math.max(0,b[0]-a[3],a[0]-b[3]),Math.max(0,b[1]-a[4],a[1]-b[4]))+Math.max(0,b[2]-a[5],a[2]-b[5]);
+   if(g<bd&&w.parts.some(p=>p.cat==='front'||/^(RP|BACK)|back panel/i.test(p.code+' '+p.name))){bd=g;best=w}}
+  if(best&&bd<300){const f=unitFacing(best,depth+1);if(f&&(!axis||Math.abs(f[0]*axis[0]+f[1]*axis[1])>.7))return f}}
+ // 4. a shallow unit (wall panel, open shelf, loft): its thin side, towards the room
+ if(axis&&u.box&&bbOk(u.box))return toRoom(axis,[(u.box[0]+u.box[3])/2,(u.box[1]+u.box[4])/2]);
+ if(depth)return null;
+ // 5. towards the middle of the room
+ if(rc&&cc){const v=[rc[0]-cc[0],rc[1]-cc[1]],l=Math.hypot(v[0],v[1]);if(l>50){const ax=Math.abs(v[0])>Math.abs(v[1])?[Math.sign(v[0]),0,0]:[0,Math.sign(v[1]),0];return ax}}
+ return[0,-1,0]}
 function cabSnapshots(list,progress){const keep={hidden:new Set(state.hidden),sel:new Set(state.sel),cam:{...cam,t:[...cam.t]},dims:prefs.dims};
  prefs.dims=false;keep.mode=prefs.mode;keep.err=[...state.errParts];keep.whole=state.wholeErr;state.wholeErr=new Set();prefs.mode='finish';const out=new Map(),PW=360;
  return new Promise(done=>{let k=0;const step=()=>{if(k>=list.length){prefs.mode=keep.mode;state.errParts=new Set(keep.err);state.wholeErr=keep.whole;state.hidden=keep.hidden;state.sel=keep.sel;Object.assign(cam,keep.cam);prefs.dims=keep.dims;rebuild();updateErrGeo();refreshDims();afterSel();dirty=true;done(out);return}
   const job=list[k++],u=job.u;try{
-   // which way the cabinet faces: towards its fronts, else towards the middle of the model (cabinets face into the room)
-   const hb=q=>{const b=(q.base||q).box;return[(b[0]+b[3])/2,(b[1]+b[4])/2]},cb=bbNew();for(const p of u.parts)if(p.box&&p.cat!=='front')bbUnion(cb,(p.base||p).box);
-   const fr=u.parts.filter(p=>p.cat==='front'&&p.box),cc=bbOk(cb)?[(cb[0]+cb[3])/2,(cb[1]+cb[4])/2]:null;let fd=null;
-   if(fr.length&&cc){const m=fr.map(hb).reduce((a,c)=>[a[0]+c[0]/fr.length,a[1]+c[1]/fr.length],[0,0]),v=[m[0]-cc[0],m[1]-cc[1]],l=Math.hypot(v[0],v[1]);if(l>20)fd=[v[0]/l,v[1]/l,0]}
-   if(!fd&&state.wb&&cc){const wb=state.wb,v=[(wb[0]+wb[3])/2-cc[0],(wb[1]+wb[4])/2-cc[1]],l=Math.hypot(v[0],v[1]);if(l>50)fd=[v[0]/l,v[1]/l,0]}
-   if(!fd){const ps=u.parts.filter(p=>p.ori&&p.boxes&&p.cat!=='hinge'),ref=ps.find(p=>/SP$|side panel/i.test(p.code+' '+p.name))||ps[0];fd=ref?scl(rotP([0,1,0],ref.ori),-1):[0,-1,0]}
+   const fd=unitFacing(u),hb=q=>{const b=(q.base||q).box;return[(b[0]+b[3])/2,(b[1]+b[4])/2]};
    // only the cabinets right next to this one stay; anything farther away, or standing in front of it, is hidden
    const ub=bbNew();for(const p of u.parts)if(p.box&&drawn(p))bbUnion(ub,p.box);const uc=[(ub[0]+ub[3])/2,(ub[1]+ub[4])/2,(ub[2]+ub[5])/2],ud=Math.abs(dot([(ub[3]-ub[0])/2,(ub[4]-ub[1])/2,0],[Math.abs(fd[0]),Math.abs(fd[1]),0]));
    const near=new Set([u.id]);for(const w of state.units){if(w===u||!w.box||!bbOk(w.box))continue;const b=w.box,gx=Math.max(0,b[0]-ub[3],ub[0]-b[3]),gy=Math.max(0,b[1]-ub[4],ub[1]-b[4]),gz=Math.max(0,b[2]-ub[5],ub[2]-b[5]);
-    const wc=[(b[0]+b[3])/2,(b[1]+b[4])/2,(b[2]+b[5])/2],ahead=dot(sub(wc,uc),fd)>ud+150;if(Math.hypot(gx,gy)<=650&&gz<=700&&!ahead)near.add(w.id)}
+    const wc=[(b[0]+b[3])/2,(b[1]+b[4])/2,(b[2]+b[5])/2],ahead=dot(sub(wc,uc),fd)>ud+150;if(Math.hypot(gx,gy)<=650&&gz<=1300&&!ahead)near.add(w.id)}
    state.hidden=new Set(keep.hidden);for(const p of state.parts)if(!near.has(p.unit))state.hidden.add(p.i);for(const p of u.parts)state.hidden.delete(p.i);
    // the panels with the error are highlighted; the rest of the cabinet and its neighbours keep their finish colours
    state.errParts=new Set();state.sel=new Set(job.ids?job.ids.filter(i=>drawn(state.parts[i])):u.parts.filter(p=>drawn(p)).map(p=>p.i));if(!state.sel.size)state.sel=new Set(u.parts.filter(p=>drawn(p)).map(p=>p.i));
-   const close=!!job.ats;cam.yaw=Math.atan2(fd[0],-fd[1])+(close?.32:Math.PI/5);cam.pitch=close?.22:.5;rebuild();updateErrGeo();
+   const close=!!job.ats;cam.yaw=Math.atan2(fd[0],-fd[1])+.42;cam.pitch=.3;rebuild();updateErrGeo();
    // frame the cabinet with the cabinets around it, so it is easy to find on site
-   const b=bbNew();for(const p of u.parts)if(p.box&&partVisible(p))bbUnion(b,p.box);const gx=Math.max(600,(b[3]-b[0])*.45),gy=Math.max(600,(b[4]-b[1])*.45),gz=Math.max(150,(b[5]-b[2])*.1);
-   if(close){const m=bbNew();for(const q of job.ats)bbUnion(m,[q[0],q[1],q[2],q[0],q[1],q[2]]);const pd=Math.max(260,Math.max(m[3]-m[0],m[4]-m[1],m[5]-m[2])*.25);fitBox([m[0]-pd,m[1]-pd,m[2]-pd,m[3]+pd,m[4]+pd,m[5]+pd],true)}
-   else fitBox([b[0]-gx,b[1]-gy,b[2]-gz,b[3]+gx,b[4]+gy,b[5]+gz],true);afterSel();render();
+   const b=bbNew();for(const p of u.parts)if(p.box&&partVisible(p))bbUnion(b,p.box);
+   // a small item (rail, rod, shelf, single panel) is shown with the cabinet it belongs to, so it can be found
+   const big=Math.max(b[3]-b[0],b[4]-b[1],b[5]-b[2]),thin=Math.min(b[3]-b[0],b[4]-b[1],b[5]-b[2]);
+   if(big<700||thin<60||(b[5]-b[2])<450||Math.min(b[3]-b[0],b[4]-b[1])<260){for(const w of state.units){if(w===u||!near.has(w.id)||!w.box||!bbOk(w.box))continue;const c=w.box,gap=Math.max(0,c[0]-b[3],b[0]-c[3])+Math.max(0,c[1]-b[4],b[1]-c[4])+Math.max(0,c[2]-b[5],b[2]-c[5]);if(gap<1300)bbUnion(b,c)}}
+   const gx=Math.max(450,(b[3]-b[0])*.35),gy=Math.max(450,(b[4]-b[1])*.35),gz=Math.max(150,(b[5]-b[2])*.12);
+   fitBox([b[0]-gx,b[1]-gy,b[2]-gz,b[3]+gx,b[4]+gy,b[5]+gz],true);afterSel();render();
+   // zoom so the cabinet (with what it belongs to) fills about three quarters of the picture, never cut off
+   for(let it=0;it<4;it++){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,bad=false;for(let c=0;c<8;c++){const q=project([b[c&1?3:0],b[c&2?4:1],b[c&4?5:2]]);if(!q){bad=true;break}x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}
+    if(bad){cam.dist*=1.4;render();continue}
+    const cx=(x0+x1)/2,cy=(y0+y1)/2,f=Math.max((x1-x0)/(W*.78),(y1-y0)/(H*.78)),off=Math.max(Math.abs(cx-W/2)/(W/2),Math.abs(cy-H/2)/(H/2));
+    if(Math.abs(f-1)<.06&&off<.1)break;cam.dist*=Math.min(3,Math.max(.4,f));render()}
    const c=document.createElement('canvas'),ph=Math.round(PW*cv.height/cv.width);c.width=PW;c.height=ph;const g=c.getContext('2d');g.fillStyle='#e9edf2';g.fillRect(0,0,PW,ph);g.drawImage(cv,0,0,PW,ph);
-   if(close){const k2=PW/W,pts=job.ats.map(q=>project(q)).filter(Boolean).map(q=>[q[0]*k2,q[1]*k2]);g.lineWidth=3;g.strokeStyle='#e11d1d';
-    for(const q of pts){g.beginPath();g.arc(q[0],q[1],17,0,Math.PI*2);g.stroke()}
-    if(pts.length&&job.tag){const q=pts[0];g.font='bold 15px Calibri, Arial, sans-serif';const tw=g.measureText(job.tag).width,bx=Math.min(Math.max(6,q[0]-tw/2-8),PW-tw-22),by=q[1]>60?q[1]-52:q[1]+26;
+   const spots=close?job.ats:(job.ids||[]).map(i=>state.parts[i]).filter(p=>p&&p.box&&partVisible(p)).map(p=>{const b=p.box;return[(b[0]+b[3])/2,(b[1]+b[4])/2,(b[2]+b[5])/2]});
+   if(spots.length){const k2=PW/W,pts=spots.map(q=>project(q)).filter(Boolean).map(q=>[q[0]*k2,q[1]*k2]);g.lineWidth=3;g.strokeStyle='#e11d1d';
+    const seen=[];for(const q of pts){if(seen.some(o=>Math.hypot(o[0]-q[0],o[1]-q[1])<14))continue;seen.push(q);g.beginPath();g.arc(q[0],q[1],close?14:18,0,Math.PI*2);g.stroke()}
+    if(close&&pts.length&&job.tag){const q=pts[0];g.font='bold 15px Calibri, Arial, sans-serif';const tw=g.measureText(job.tag).width,bx=Math.min(Math.max(6,q[0]-tw/2-8),PW-tw-22),by=q[1]>60?q[1]-52:q[1]+26;
      g.fillStyle='#e11d1d';g.fillRect(bx,by,tw+16,24);g.fillStyle='#fff';g.fillText(job.tag,bx+8,by+17);
      g.beginPath();g.moveTo(q[0],q[1]+(by<q[1]?-17:17));g.lineTo(Math.min(Math.max(q[0],bx+6),bx+tw+10),by<q[1]?by+24:by);g.stroke()}}
    out.set(job.key,{url:c.toDataURL('image/jpeg',.86),w:PW,h:ph})}catch(e){}
