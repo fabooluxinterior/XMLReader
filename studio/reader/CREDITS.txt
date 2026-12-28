@@ -5,3 +5,4 @@ text-find.onnx, text-read.onnx: PaddleOCR PP-OCRv4 text models, Apache License 2
 (https://github.com/PaddlePaddle/PaddleOCR), in the ONNX form of RapidOCR (https://github.com/RapidAI/RapidOCR, Apache License 2.0).
 Changed for Modular Studio: the reading model was cut down to Latin letters, digits and signs.
 Plan reader 6, 28 December 2026.
+Stairs tool, 28 December 2026.
