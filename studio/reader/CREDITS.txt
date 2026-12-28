@@ -1,3 +1,6 @@
 Plan reader: trained for Modular Studio on drawings generated from the home layouts of ResPlan
 (https://github.com/m-agour/ResPlan), used under CC BY 4.0. The layouts were redrawn in many styles.
 ort.wasm: ONNX Runtime Web, MIT licence, Microsoft.
+text-find.onnx, text-read.onnx: PaddleOCR PP-OCRv4 text models, Apache License 2.0, PaddlePaddle Authors
+(https://github.com/PaddlePaddle/PaddleOCR), in the ONNX form of RapidOCR (https://github.com/RapidAI/RapidOCR, Apache License 2.0).
+Changed for Modular Studio: the reading model was cut down to Latin letters, digits and signs.
