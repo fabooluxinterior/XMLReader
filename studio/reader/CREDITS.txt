@@ -1,0 +1,3 @@
+Plan reader: trained for Modular Studio on drawings generated from the home layouts of ResPlan
+(https://github.com/m-agour/ResPlan), used under CC BY 4.0. The layouts were redrawn in many styles.
+ort.wasm: ONNX Runtime Web, MIT licence, Microsoft.
