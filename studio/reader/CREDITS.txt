@@ -8,3 +8,4 @@ Plan reader 6, 28 December 2026.
 Stairs tool, 28 December 2026.
 Plan reader 7, 28 December 2026.
 Stairs snapping and railings, 28 December 2026.
+Wall, floor and ceiling editing, 28 December 2026.
