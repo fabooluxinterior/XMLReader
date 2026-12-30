@@ -710,7 +710,7 @@ function hingeZs(H,n){if(n<=1)return[H/2];const m=H>=400?HINGE_EDGE:Math.max(40,
 /* cam lock fittings from EC1..EC4: each non-zero edge gets cam housings in the panel's inner face
    and a bolt running out through that edge into the neighbouring panel.
    Edge 2 / 4 are the ends of the panel's first axis (X, or Z when X is the thickness), edge 1 / 3 the ends of the other axis. */
-const CAM_H=1460,CAM_IN=24,CAM_R=7.5,CAM_D=12.5;
+const CAM_H=1400,CAM_IN=24,CAM_R=7.5,CAM_D=12.5;
 function camPos(L){if(L<=140)return[L/2];if(L<=700)return[50,L-50];const n=Math.ceil((L-100)/450)+1;return Array.from({length:n},(_,k)=>50+k*(L-100)/(n-1))}
 function makeCams(parts,i0){
  const out=[];let i=i0;const uc=new Map();
@@ -728,9 +728,13 @@ function makeCams(parts,i0){
   // flat panels: each edge's EC value gives its cam face (3 = top face, 4 = bottom face). LOCKD is not used for cams.
   // Other EC values use the 1460 mm rule (top face from 1460 mm up, bottom face below), which is also used to warn.
   const inHiE=[inHi,inHi,inHi,inHi];
-  if(Math.abs(za-zb)>S[T]*.7){const upHi=zb>za,zc=(za+zb)/2,slat=isTopSlat(d),want=slat||zc>=CAM_H?'top':'bottom',edges=[];
-   ec.forEach((v,k)=>{if(!v)return;const got=v===3?'top':v===4?'bottom':want,src=v===3||v===4?'EC'+(k+1)+' = '+v:'height rule';inHiE[k]=got==='top'?upHi:!upHi;edges.push({e:k+1,v,got,src,bad:got!==want})});
-   const bad=edges.filter(x=>x.bad);d.camFace={edges,want,slat,z:zc,got:edges.length&&edges.every(x=>x.got==='bottom')?'bottom':edges.every(x=>x.got==='top')?'top':'mixed',bad:bad.length>0,badEdges:bad}}
+  // which panel this is decides the cam face it must use:
+  //   top slat and cabinet top panel: always the top face; fixed shelf and bottom panel: top face from 1400 mm up, bottom face below;
+  //   adjustable shelf: no cam locks at all (only shelf pins / dowels and holes); any other flat panel: not checked
+  if(Math.abs(za-zb)>S[T]*.7){const upHi=zb>za,zc=(za+zb)/2,kind=camKind(d),slat=kind==='slat',want=kind==='slat'||kind==='top'?'top':kind==='bottom'||kind==='fixed'?(zc>=CAM_H?'top':'bottom'):null,edges=[];
+   if(kind==='adj'){d.camFace={edges:[],adj:true,kind,z:zc,bad:false,badEdges:[]};ec.forEach((v,k)=>{inHiE[k]=!upHi})}else{
+   ec.forEach((v,k)=>{if(!v)return;const got=v===3?'top':v===4?'bottom':(want||(zc>=CAM_H?'top':'bottom')),src=v===3||v===4?'EC'+(k+1)+' = '+v:'height rule';inHiE[k]=got==='top'?upHi:!upHi;edges.push({e:k+1,v,got,src,bad:!!want&&got!==want})});
+   const bad=edges.filter(x=>x.bad);d.camFace={edges,want,slat,kind,z:zc,got:edges.length&&edges.every(x=>x.got==='bottom')?'bottom':edges.every(x=>x.got==='top')?'top':'mixed',bad:bad.length>0,badEdges:bad}}}
   const th=S[T];
   // edges: [axis across the edge, value at the edge, inward sign]
   const E={1:[Bx,lo[Bx],1],2:[A,hi[A],-1],3:[Bx,hi[Bx],-1],4:[A,lo[A],1]};
@@ -744,6 +748,9 @@ function makeCams(parts,i0){
     const box=(a0_,a1,s0,s1,h0,h1)=>{const c=[];for(let m=0;m<8;m++)c.push(P(m&1?a1:a0_,m&2?s1:s0,m&4?h1:h0));const w=c.map(W);boxes.push(w);for(const e of EDGES)segs.push([w[e[0]],w[e[1]]])};
     // cam housing sunk in the inner face, cross head on top
     const hd=(r,h0,h1,n)=>prism(ring(t=>P(CAM_IN+r*Math.cos(t),sp+r*Math.sin(t),h0),n),sub(P(0,0,h1),P(0,0,h0)),n);
+    // adjustable shelf: no cam lock, only a shelf pin (dowel) under the shelf going into a hole in the side panel
+    if(d.camFace&&d.camFace.adj){const r=2.5,hc=r+.2,pin=(a0p,a1p)=>prism(ring(t=>P(a0p,sp+r*Math.cos(t),hc+r*Math.sin(t)),12),sub(P(a1p,0,0),P(a0p,0,0)),12);pin(14,-10);
+     out.push({tip:W(P(-6,sp,hc)),i:i++,line:d.line+'.P'+(k+1)+'.'+(j+1),code:'PIN',kind:'cam',pin:true,name:'Shelf pin, edge '+(k+1)+' ('+(j+1)+' of '+camPos(L).length+')',finish:'Shelf pin (dowel)',count:1,pv:{edge:String(k+1)},ins:d.ins,ori:d.ori,unit:d.unit,size:[10,10,10],cat:'hinge',panel:d,bad:false,cpos:sp,clen:L,fixedBoxes:boxes,fixedSegs:segs,xBoxes:[],xSegs:[],markSegs:[]});return}
     hd(CAM_R,-1.2,.3,20);                    // rim, flush with the face
     hd(CAM_R-1.3,.3,.75,16);                 // slightly domed top
     box(CAM_IN-4.4,CAM_IN+4.4,sp-1,sp+1,.75,1.15);box(CAM_IN-1,CAM_IN+1,sp-4.4,sp+4.4,.75,1.15); // cross
@@ -845,9 +852,24 @@ function effThk(p){const pv=p.pv,t=parseFloat(pv.Thicknesss);if(isFinite(t))retu
  if(p.cat==='front'){const T=parseFloat(pv.T);if(isFinite(T))return T;const y=Math.abs(parseFloat(pv.ART_SIZEY));if(isFinite(y)&&y<=40)return y}
  return NaN}
 const isBPField=f=>/^BP_|^DR_BP_CM$/.test(f||'');
-function camIssues(p){const c=p.camFace;if(!c||!c.bad)return[];const B=c.badEdges,got=B[0].got;
- return[{sev:'warn',rule:'camdir',is:(got==='top'?'Top':'Bottom')+' ('+B.map(x=>'EC'+x.e).join(', ')+')',should:'Cams on '+c.want,msg:c.slat?`Cam locks on ${B.map(x=>'edge '+x.e+' ('+x.src+')').join(', ')} are on the ${got} face. Top slats keep their cam locks on the top face.`:`Cam locks on ${B.map(x=>'edge '+x.e+' ('+x.src+')').join(', ')} are on the ${got} face but this panel is at ${mm(c.z)} mm. ${c.want==='top'?'At or above':'Below'} ${CAM_H} mm they should be on the ${c.want} face.`}]}
-/* base-cabinet top slats (TS, "Top Slat", "slat for sink") always take cam locks on the top face, whatever their height; shelves, top and bottom panels keep the 1460 mm rule */
+function camIssues(p){const c=p.camFace;if(!c||!c.bad)return[];
+ if(c.adj)return[{sev:'error',rule:'camadj',is:'Cam locks ('+c.edges.map(x=>'EC'+x.e).join(', ')+')',should:'No cam locks',msg:'An adjustable shelf has cam locks. Adjustable shelves only use shelf pins (dowels) in holes, no cam locks.'}];
+ const B=c.badEdges,got=B[0].got;
+ return[{sev:'error',rule:'camdir',is:(got==='top'?'Top':'Bottom')+' ('+B.map(x=>'EC'+x.e).join(', ')+')',should:'Cams on '+c.want,msg:c.slat||c.kind==='top'?`Cam locks on ${B.map(x=>'edge '+x.e+' ('+x.src+')').join(', ')} are on the ${got} face. ${c.slat?'Top slats':'Cabinet top panels'} always keep their cam locks on the top face.`:`Cam locks on ${B.map(x=>'edge '+x.e+' ('+x.src+')').join(', ')} are on the ${got} face but this panel is at ${mm(c.z)} mm. ${c.want==='top'?'At or above':'Below'} ${CAM_H} mm they should be on the ${c.want} face.`}]}
+/* cam lock face rules: top slats and cabinet top panels always top; fixed shelves and bottom panels by the 1400 mm eye level; adjustable shelves none; others not checked */
+function camKind(d){const c=(d.code||'')+' ',n=d.name||'',t=c+n;
+ if(/^DR_|^DB_|drawer box/i.test(t))return'other';
+ if(isTopSlat(d))return'slat';
+ // the panel's name decides first (FabSketch names are clearer than codes), then its code
+ if(/adjustable shelf|adj\.? shelf/i.test(n))return'adj';
+ if(/fixed shelf/i.test(n))return'fixed';
+ if(/bottom panel/i.test(n))return'bottom';
+ if(/top panel/i.test(n))return'top';
+ if(/(^|_)AS(\d|_|\s|$)/i.test(c))return'adj';
+ if(/(^|_)FS(\d|_|\s|$)/i.test(c))return'fixed';
+ if(/(^|_)(TP|TTP)(\d|_|\s|$)/i.test(c))return'top';
+ if(/(^|_)BP(\d|_|\s|$)/i.test(c)&&!/back/i.test(n))return'bottom';
+ return'other'}
 const isTopSlat=d=>/^TS(\d|_|$)/i.test(d.code||'')||/top\s*slat|slat for sink/i.test(d.name||'')
 /* single swing shutter (hinged on the left or right edge): fixed limits of 600 mm wide and 2400 mm high */
 const SWING_MAX_W=600,SWING_MAX_H=2400;
@@ -1820,6 +1842,9 @@ function hingeProps(p){const d=p.door,n=d.hinges;
  <div class="pb"><div class="grp"><dl class="kv"><dt>Hinge type (HT)</dt><dd>${esc(p.pv.HT)}</dd><dt>Hinges on this door (HQ)</dt><dd>${n}</dd><dt>This hinge</dt><dd>${p.line.split('.H')[1]} of ${n}, ${mm(p.hz)} mm from the ${p.hdir>1?'left':'bottom'} of the door</dd><dt>Door</dt><dd>${esc(d.name)}, ${mm(Math.abs(d.size[2]))} mm high</dd><dt>Hinge side</dt><dd>${['Left','Right','Top (lift-up flap)','Bottom (drop-down flap)'][p.hdir]||'—'}</dd>${d.hingeGuess?'<dt>Source</dt><dd>No HT / HQ in the file for this flap, so 2 standard hinges are shown</dd>':''}</dl></div>
  <div class="note">Hinge positions are ${HINGE_EDGE} mm from the top and bottom of the door, with the rest spaced evenly. The cup, arm and plate sizes are typical for Hettich concealed hinges, not read from the file.</div></div>`}
 function camProps(p){const d=p.panel,n=camPos(p.clen).length;
+ if(p.pin)return `<header class="ph2"><div><p class="k">Shelf pin</p><h2>Edge ${esc(p.pv.edge)} of an adjustable shelf</h2></div><button class="x" aria-label="Close">×</button></header><div class="acts"><button class="pri" data-act="zoom">Zoom</button><button data-act="hide">Hide</button><button data-act="part" data-i="${d.i}">Select panel</button></div>
+ <div class="pb"><div class="grp"><dl class="kv"><dt>Panel</dt><dd>${esc(d.name)} (${esc(d.code)})</dd><dt>This pin</dt><dd>${p.line.split('.').pop()} of ${n}, ${mm(p.cpos)} mm along a ${mm(p.clen)} mm edge</dd></dl></div>
+ <div class="note">Adjustable shelves have no cam locks. They sit on shelf pins (dowels) in holes in the side panels, so the shelf can be moved up or down.</div></div>`;
  return `<header class="ph2"><div><p class="k">Cam lock</p><h2>Edge ${esc(p.pv.edge)}, connection type ${esc(p.pv.EC)}</h2></div><button class="x" aria-label="Close">×</button></header><div class="acts"><button class="pri" data-act="zoom">Zoom</button><button data-act="hide">Hide</button><button data-act="part" data-i="${d.i}">Select panel</button></div>
  <div class="pb"><div class="grp"><dl class="kv"><dt>Panel</dt><dd>${esc(d.name)} (${esc(d.code)})</dd><dt>Edge</dt><dd>EC${esc(p.pv.edge)} = ${esc(p.pv.EC)}</dd><dt>All edges</dt><dd>EC1 ${d.cams[0]}, EC2 ${d.cams[1]}, EC3 ${d.cams[2]}, EC4 ${d.cams[3]}</dd>${(()=>{const x=d.camFace&&d.camFace.edges.find(q=>q.e===+p.pv.edge);return x?`<dt>Face</dt><dd>${x.got==='top'?'Top':'Bottom'} face (${esc(x.src)}), panel at ${mm(d.camFace.z)} mm${x.bad?` <b style="color:var(--orange)">should be ${d.camFace.want}</b>`:''}</dd>`:''})()}<dt>This cam</dt><dd>${p.line.split('.').pop()} of ${n}, ${mm(p.cpos)} mm along a ${mm(p.clen)} mm edge</dd></dl></div>
  <div class="note">Cams are ${CAM_IN} mm in from the edge, Ø15 × ${CAM_D} mm deep in the inside face, 50 mm from each end of the edge, with more added on edges over 700 mm. These are standard minifix sizes, not read from the file.</div></div>`}
@@ -1879,7 +1904,7 @@ function renderChrome(){
  $('#cErr').textContent=state.issues.error.length;$('#cWarn').textContent=state.issues.warn.length;$('#cNote').textContent=state.issues.note.length;
  $('#cMat').textContent=list.length;$('#cCab').textContent=state.units.filter(u=>u.id!=='—').length;$('#cParts').textContent=state.parts.length;$('#cLam').textContent=(state.lamUsed||[]).length;{const e=$('#cRoom');if(e)e.textContent=computeRooms().length};
  const miss=(state.lamUsed||[]).filter(u=>!u.res.e).length,d=$('#dbDot');d.className='dot'+(miss?' bad':'');d.title=miss?plural(miss,'decor')+' missing from the database':'Every decor found in the database';
- const nh=state.parts.filter(p=>p.cat==='hinge'&&p.kind!=='cam').length,nc=state.parts.filter(p=>p.kind==='cam').length,ng=state.parts.filter(p=>p.cat==='glass').length;$('#sub').textContent=`${plural(state.parts.length-nh-nc-ng,'part')}, ${plural(state.units.filter(u=>u.id!=='—').length,'cabinet')}${nh?', '+plural(nh,'hinge'):''}${nc?', '+plural(nc,'cam lock'):''}`;
+ const nh=state.parts.filter(p=>p.cat==='hinge'&&p.kind!=='cam').length,nc=state.parts.filter(p=>p.kind==='cam'&&!p.pin).length,ng=state.parts.filter(p=>p.cat==='glass').length;$('#sub').textContent=`${plural(state.parts.length-nh-nc-ng,'part')}, ${plural(state.units.filter(u=>u.id!=='—').length,'cabinet')}${nh?', '+plural(nh,'hinge'):''}${nc?', '+plural(nc,'cam lock'):''}`;
  $('#mCore').classList.toggle('on',core);$('#mFin').classList.toggle('on',!core);
  $('#stErr').textContent=e?plural(e,'panel')+' with errors':'No errors';$('#stErr').style.color=e?'':'var(--green)';
  renderIssues();vpLabel();updateStatus();
@@ -2491,6 +2516,7 @@ function shortIssue(p,i){const m=String(i.msg||''),t=p.pv&&p.pv.Thicknesss!=null
  if(i.rule==='gap')return{t:`Gap ${i.is}`,f:'make it 2 mm'};
  if(i.rule==='overlap'||(i.rule==='frontovl'&&i.other))return{t:`Overlaps the cabinet ${SIDE_W[i.side]||'next to it'}`,f:'move it clear'};
  if(i.rule==='samelevel')return{t:`${i.is} at a shelf level already used`,f:`use ${i.should}`};
+ if(i.rule==='camadj')return{t:'Cam locks on an adjustable shelf',f:'remove them, use shelf pins only'};
  if(i.rule==='camdir')return{t:`Cam locks on the ${/^top/i.test(String(i.is))?'top':'bottom'} face`,f:/bottom/i.test(String(i.should))?'put them on the bottom face':'put them on the top face'};
  if(i.rule==='mixed'){const c=m.match(/CM1 is (\S+), CM2 is (\S+)/);return{t:c?`Cores differ: ${c[1]} / ${c[2]}`:'Core fields differ',f:'use one core'}}
  if(i.is&&i.should)return{t:String(i.is),f:'use '+i.should};
@@ -2592,6 +2618,7 @@ function issuePair(p,x){
  if(R==='bpcore')return[`Back panel board ${p.core} is not allowed`,'Use BWP 6.4, BWR 6.4, Multiwood 8, HDHMR 8 or WPC 8 for the back panel'];
  if(R==='grade')return[`Board type ${p.core} is not in our board list`,'Choose a board type from the FabSketch list'];
  if(R==='code')return['The board type is missing (only a code is given)','Choose the board type for this part'];
+ if(R==='camadj')return['This adjustable shelf has screw fittings (cam locks)','Remove the cam locks; an adjustable shelf only sits on shelf pins (dowels) in holes'];
  if(R==='camdir'){const bot=/bottom/i.test(String(x.should));return['The screw fittings (cam locks) are on the wrong side of this panel',`Move them to the ${bot?'bottom':'top'} side`]}
  if(R==='fascia')return x.is==='Shutter'?['A shutter front is used on a drawer','Use a drawer front instead']:['A drawer front is used as a door','Use a shutter front instead'];
  if(R==='mixed')return['This part has two different board types','Use one board type for the whole part'];
