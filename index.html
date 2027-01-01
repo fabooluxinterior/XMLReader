@@ -874,7 +874,15 @@ const isTopSlat=d=>/^TS(\d|_|$)/i.test(d.code||'')||/top\s*slat|slat for sink/i.
 /* single swing shutter (hinged on the left or right edge): fixed limits of 600 mm wide and 2400 mm high */
 const SWING_MAX_W=600,SWING_MAX_H=2400;
 function swingDirOf(p){if(p.hdirD!=null)return p.hdirD;const od=p.pv&&p.pv.openDirection;return od!=null&&od!==''&&isFinite(parseFloat(od))?Math.round(parseFloat(od)):null}
-function shutterSizeIssues(p){if(p.cat!=='front'||isDrawerFascia(p))return[];
+/* lift-up and flap-down shutters: 300 to 600 mm high; drawers wider than 1000 mm get a warning to check the fittings */
+const FLAP_MIN_H=300,FLAP_MAX_H=600,DRAWER_WARN_W=1000,FLAP_ON=false; // flap size rule waits for Anil's sample files (height or width?)
+function flapDirOf(p){const d=swingDirOf(p),t=p.code+' '+p.name;if(d===2||/FL_UP|lift[\s_-]*up/i.test(t))return'up';if(d===3||/FL_DOWN|flap[\s_-]*down|fall[\s_-]*down/i.test(t))return'down';return null}
+function shutterSizeIssues(p){if(p.cat!=='front')return[];
+ if(isDrawerFascia(p)){const W=Math.abs(p.size[0]);return W>DRAWER_WARN_W+.5?[{sev:'warn',rule:'drwide',is:`Drawer ${fmt(W)} mm wide`,should:`${DRAWER_WARN_W} mm or less`,msg:`This drawer is ${fmt(W)} mm wide, more than ${DRAWER_WARN_W} mm. It may be heavy, so check its runners and fittings.`}]:[]}
+ const fl=FLAP_ON&&flapDirOf(p);if(fl){const H=Math.abs(p.size[2]),nm=fl==='up'?'Lift-up shutter':'Flap-down shutter',out=[];
+  if(H>FLAP_MAX_H+.5)out.push({sev:'error',rule:'flapsize',is:`${nm} ${fmt(H)} mm high`,should:`${FLAP_MIN_H} to ${FLAP_MAX_H} mm`,msg:`${nm} is ${fmt(H)} mm high. It must be ${FLAP_MIN_H} to ${FLAP_MAX_H} mm high.`});
+  if(H<FLAP_MIN_H-.5)out.push({sev:'error',rule:'flapsize',is:`${nm} ${fmt(H)} mm high`,should:`${FLAP_MIN_H} to ${FLAP_MAX_H} mm`,msg:`${nm} is only ${fmt(H)} mm high. It must be ${FLAP_MIN_H} to ${FLAP_MAX_H} mm high.`});
+  return out}
  const d=swingDirOf(p),swing=d===0||d===1||(d==null&&isShutterFascia(p)&&!/^FL_|^LF_DR|^G_FL|flap|lift/i.test(p.code+' '+p.name));if(!swing)return[];
  const W=Math.abs(p.size[0]),H=Math.abs(p.size[2]),out=[];
  if(W>SWING_MAX_W+.5)out.push({sev:'error',rule:'shsize',msg:`Single swing shutter is ${fmt(W)} mm wide. The maximum is ${SWING_MAX_W} mm.`,is:`Shutter ${fmt(W)} mm wide`,should:`split it into two shutters, each at most ${SWING_MAX_W} mm`});
@@ -890,7 +898,7 @@ const is25=f=>{const pv=f.pv||{},n=v=>parseFloat(v),c=v=>{const m=String(v||'').
 const edgeOf=f=>is25(f)?1.5:1;
 // drawer boxes and pull-outs (bottle, spice, broom, cargo, tandem, wicker baskets) all make the front a drawer
 const DRAWER_BOX=/^DR_(?!F)|^AT_|^DB_|drawer box|bottle|spice|broom|pull[\s-]*out|cargo|tandem|basket|wicker/i;
-const isDrawerFascia=p=>p.cat==='front'&&/^DR_F|drawer front|drawer fascia/i.test(p.code+' '+p.name);
+const isDrawerFascia=p=>p.cat==='front'&&/^DR_F|^DRAW_?FAC|drawer front|drawer fascia|draw(er)?[ _]?facia/i.test(p.code+' '+p.name);
 const isShutterFascia=p=>p.cat==='front'&&!isDrawerFascia(p)&&(/DOOR|shutter/i.test(p.code+' '+p.name)||p.pv.HT!=null);
 const ovl=(a0,a1,b0,b1)=>Math.min(a1,b1)-Math.max(a0,b0);
 /* fronts against the cabinet: gap from each front edge to the carcass outer edge, in the cabinet's own frame.
@@ -2502,6 +2510,8 @@ function actionText(p,x){const r=x.rule,m=String(x.msg||''),cap=t=>t.replace(/^.
  if(r==='fascia')return x.is==='Shutter'?'Shutter fascia used on a drawer. Use a drawer fascia.':'Drawer fascia used as a shutter. Use a shutter fascia.';
  if(r==='gap')return`Gap to the next front is ${x.is}. Make it ${fmt(x.want||FRONT_GAP)} mm.`;
  if(r==='reveal'){const w=(m.match(/^(\w+) edge/)||[])[1]||'Edge';return`${w} edge gap ${x.is}. Make it ${fmt(x.want||FRONT_EDGE)} mm.`}
+ if(r==='flapsize')return`${x.is}. Must be ${FLAP_MIN_H}–${FLAP_MAX_H} mm high.`;
+ if(r==='drwide')return`${x.is}. Check the runners and fittings, it may be heavy.`;
  if(r==='shsize')return`${x.is}. Max ${/high/.test(x.is)?SWING_MAX_H:SWING_MAX_W} mm, ${/high/.test(x.is)?'reduce or split it':'split into two shutters'}.`;
  if(r==='overlap'||(r==='frontovl'&&x.other))return`Cabinet overlaps the cabinet ${SIDE_W[x.side]||'next to it'} by ${fmt(Math.round((x.mm||0)*10)/10)} mm. Move it clear.`;
  if(r==='frontovl')return`Overlaps the next front. Leave a ${FRONT_GAP} mm gap.`;
@@ -2609,6 +2619,8 @@ function issuePair(p,x){
  if(x.rule==='gap')return[`Space between the two shutters is ${x.is}, it should be ${fmt(x.want||FRONT_GAP)} mm`,`Change the shutter size so the space between them is ${fmt(x.want||FRONT_GAP)} mm`];
  if(x.rule==='reveal'){const w=(msg.match(/^(\w+) edge/)||[])[1]||'Edge';const at=w==='Top'?'at the top':w==='Bottom'?'at the bottom':'at the side';return[`Space ${at} of the shutter is ${x.is}, it should be ${fmt(x.want||FRONT_EDGE)} mm`,`Change the shutter size or position so the space ${at} is ${fmt(x.want||FRONT_EDGE)} mm`]}
  if(x.rule==='overlap'||(x.rule==='frontovl'&&x.other))return ovlPair(x);
+ if(x.rule==='flapsize'){const up=/Lift/.test(x.is),big=x.msg.includes('must')&&!x.msg.includes('only');return[`This ${up?'lift-up':'flap-down'} shutter is ${big?'too tall':'too short'} (${x.is.replace(/^.*? (\d)/,'$1')}); it must be ${FLAP_MIN_H} to ${FLAP_MAX_H} mm high`,big?`Make it ${FLAP_MAX_H} mm or less, or split it into two flaps`:`Make it at least ${FLAP_MIN_H} mm high, or use a normal shutter`]}
+ if(x.rule==='drwide')return[`This drawer is very wide (${x.is.replace('Drawer ','')}) and may be heavy`,'Check the runners and fittings can carry it, or split it into two drawers'];
  if(x.rule==='shsize')return[/high/.test(x.is)?`This single door is too tall (${x.is.replace(/^Shutter /,'')}); the most is ${SWING_MAX_H} mm`:`This single door is too wide (${x.is.replace(/^Shutter /,'')}); the most is ${SWING_MAX_W} mm`,/high/.test(x.is)?`Make it ${SWING_MAX_H} mm or less, or split it into two doors`:`Split it into two doors, each ${SWING_MAX_W} mm or less`];
  if(x.rule==='bpthk'){const g=msg.match(/gives ([\d.]+)(?: or ([\d.]+))? mm/);return['Back panel is the wrong thickness for this cabinet',g?`Change the back panel thickness to ${g[2]||g[1]} mm`:'Correct the back panel thickness']}
  if(x.rule==='frontovl')return['Two shutters are overlapping each other',`Change the shutter sizes so there is a ${FRONT_GAP} mm space between them`];
