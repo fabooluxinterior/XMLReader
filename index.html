@@ -930,8 +930,10 @@ function checkLayout(parts,units){
  for(const f of parts){if(f.cat!=='front'||!f.box)continue;const u=units.get(f.unit);if(!u||f.unit==='—')continue;const b=B(f);
   const boxes=u.parts.filter(q=>q!==f&&q.cat!=='front'&&DRAWER_BOX.test(q.code+' '+q.name)&&q.box&&(()=>{const c=B(q),zc=(c[2]+c[5])/2;return zc>=b[2]-5&&zc<=b[5]+5&&(ovl(c[0],c[3],b[0],b[3])>10||ovl(c[1],c[4],b[1],b[4])>10)})());
   const box=boxes.length>0;let bz0=1e9,bz1=-1e9;for(const q of boxes){const c=B(q);bz0=Math.min(bz0,c[2]);bz1=Math.max(bz1,c[5])}
-  const actsAsDrawer=box&&(b[5]-b[2])<=(bz1-bz0)+120;
-  if(isShutterFascia(f)&&actsAsDrawer&&!f.glassDoor)add_(f,{sev:'error',rule:'fascia',is:'Shutter',should:'Drawer fascia',msg:'A shutter fascia is used on a drawer. Drawers need a drawer fascia (DR_F).'});
+  // a pull-out (spice, bottle, broom, cargo, basket, wicker) behind the front always needs a drawer fascia, whatever its height
+  const PULLOUT=/bottle|spice|broom|pull[\s-]*out|cargo|basket|wicker/i,po=boxes.find(q=>PULLOUT.test(q.code+' '+q.name));
+  const actsAsDrawer=box&&(!!po||(b[5]-b[2])<=(bz1-bz0)+120);
+  if(isShutterFascia(f)&&actsAsDrawer&&!f.glassDoor)add_(f,{sev:'error',rule:'fascia',is:'Shutter',should:'Drawer fascia',pull:po?po.name:'',msg:po?`A shutter fascia is used on a pull-out unit (${po.name}). Pull-outs need a drawer fascia (DR_F).`:'A shutter fascia is used on a drawer. Drawers need a drawer fascia (DR_F).'});
   else if(isDrawerFascia(f)&&(f.pv.HT!=null||!box))add_(f,{sev:'error',rule:'fascia',is:'Drawer fascia',should:'Shutter',msg:f.pv.HT!=null?'A drawer fascia has hinges, so it is being used as a shutter. Use a shutter fascia.':'A drawer fascia has no drawer box behind it, so it is being used as a shutter. Use a shutter fascia.'})}
  // 2. same-level shelves inside one cabinet: one plain shelf per height, the rest must be the _OP version
  const SH=/^(SF_)?(FS|AS)(_OP)?$/i;
@@ -2632,7 +2634,7 @@ function issuePair(p,x){
  if(R==='code')return['The board type is missing (only a code is given)','Choose the board type for this part'];
  if(R==='camadj')return['This adjustable shelf has screw fittings (cam locks)','Remove the cam locks; an adjustable shelf only sits on shelf pins (dowels) in holes'];
  if(R==='camdir'){const bot=/bottom/i.test(String(x.should));return['The screw fittings (cam locks) are on the wrong side of this panel',`Move them to the ${bot?'bottom':'top'} side`]}
- if(R==='fascia')return x.is==='Shutter'?['A shutter front is used on a drawer','Use a drawer front instead']:['A drawer front is used as a door','Use a shutter front instead'];
+ if(R==='fascia')return x.is==='Shutter'?[x.pull?`A shutter front is used on a pull-out unit (${x.pull})`:'A shutter front is used on a drawer',x.pull?'Use a drawer front (drawer fascia) for the pull-out instead of a shutter':'Use a drawer front instead']:['A drawer front is used as a door','Use a shutter front instead'];
  if(R==='mixed')return['This part has two different board types','Use one board type for the whole part'];
  const t=actionText(p,x),m=t.match(/^(.*?\.)\s+([A-Z].*)$/);let w=m?m[1]:t,f=m?m[2]:'';w=w.replace(/\.$/,'');f=f.replace(/\.$/,'');
  // every row gets a fix: from the rule's 'should be' value, else from the rest of the full message
